@@ -2,8 +2,7 @@ import type { BarStore } from "@/types/bar";
 
 const footerLinks = [
   { label: "Night", href: "#concept" },
-  { label: "Drinks", href: "#drinks" },
-  { label: "Food", href: "#food" },
+  { label: "Menu", href: "#drinks" },
   { label: "Space", href: "#space" },
   { label: "Notes", href: "#news" },
   { label: "Visit", href: "#access" },

@@ -72,7 +72,7 @@
 .managed-store.managed-store .luxury-dish-feature--text-only { padding-block:1rem; }
 .managed-store.managed-store .luxury-dish-name { font-size:clamp(1.15rem,2vw,1.7rem); line-height:1.6; }
 .managed-store.managed-store .luxury-dish-desc { line-height:1.8; }
-.managed-store.managed-store :is(.luxury-dish-price,.luxury-section-label) { color:#c4a769; }
+.managed-store.managed-store :is(.luxury-dish-price,.luxury-section-label) { color:#80622e; }
 @media(min-width:1440px){.managed-store.managed-store .bal-tapas-track{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:900px){
  .managed-store.managed-store .bar-space { grid-template-columns:1fr; }
@@ -95,3 +95,14 @@
 
 .managed-store.managed-store .cafe-concept:not(:has(.cafe-concept-photo-wrap)){grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 @media(max-width:767px){.managed-store.managed-store .cafe-concept:not(:has(.cafe-concept-photo-wrap)){grid-template-columns:1fr}}
+
+.managed-store.managed-store .luxury-section--dark :is(.luxury-dish-price,.luxury-section-label){color:#dec795}
+.managed-store.managed-store .bar-cocktail-row .bar-cocktail-copy{order:0;width:100%;max-width:none}
+.managed-store.managed-store .bar-cocktail-row .bar-cocktail-photo-wrap{order:1;width:100%}
+
+.managed-store.managed-store .luxury-dish-leader{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:baseline}
+.managed-store.managed-store .luxury-dish-name{white-space:normal;overflow-wrap:anywhere;min-width:0;letter-spacing:.06em}
+.managed-store.managed-store .luxury-dish-leader-dots{display:none}
+.managed-store.managed-store span[aria-disabled="true"]{display:none}
+.managed-store.managed-store .bar-access-map-col:not(:has(iframe)){display:none}
+.managed-store.managed-store .bar-access:not(:has(iframe)){grid-template-columns:1fr}

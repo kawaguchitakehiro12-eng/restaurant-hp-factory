@@ -443,10 +443,10 @@ export function resolveDemoStore(rawDemo: DemoSite): ResolvedDemoStore {
   store.courses=[];
   const ext=store.templateExtensions;
   if(ext.templateType==='luxury-izakaya')store.templateExtensions={...ext,exclusivity:'',seats:'',useCases:[],commitments:[]};
-  if(ext.templateType==='cafe')store.templateExtensions={...ext,interior:{title:'店内',description:store.concept,features:[],photoId:'photo-interior'}};
-  if(ext.templateType==='bar')store.templateExtensions={...ext,space:{title:'店内',description:store.concept,features:[],photoId:'photo-interior'}};
-  if(ext.templateType==='izakaya-casual')store.templateExtensions={...ext,space:{title:'店内',description:store.concept,features:[],photoId:'photo-interior'}};
-  if(ext.templateType==='bal')store.templateExtensions={...ext,happyHour:{time:'',offer:''},table:{title:'店内',description:store.concept,features:[],photoId:'photo-interior'}};
+  if(ext.templateType==='cafe')store.templateExtensions={...ext,interior:{title:'店内',description:'',features:[],photoId:'photo-interior'}};
+  if(ext.templateType==='bar')store.templateExtensions={...ext,space:{title:'店内',description:'',features:[],photoId:'photo-interior'}};
+  if(ext.templateType==='izakaya-casual')store.templateExtensions={...ext,space:{title:'店内',description:'',features:[],photoId:'photo-interior'}};
+  if(ext.templateType==='bal')store.templateExtensions={...ext,happyHour:{time:'',offer:''},table:{title:'店内',description:'',features:[],photoId:'photo-interior'}};
 
   // Demo samples may illustrate layout, but must never dial or navigate to fictional contacts.
   if(flags.basicInfo.phone)store.phone='';

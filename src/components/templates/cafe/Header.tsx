@@ -7,9 +7,7 @@ import type { CafeStore } from "@/types/cafe";
 
 const navItems = [
   { label: "Story", href: "#concept" },
-  { label: "Menu", href: "#menu" },
-  { label: "Food", href: "#food" },
-  { label: "Coffee", href: "#drink" },
+  { label: "Menu", href: "#food" },
   { label: "Gallery", href: "#gallery" },
   { label: "Journal", href: "#news" },
   { label: "Visit", href: "#info" },

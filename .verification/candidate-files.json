@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "013c5e8d52c1a7e9947de118de2c3be4da0cabff",
+  "sourceCommit": "e94adb7478b82e8dff4f2b33f0dc6e8a2e1dbbb2",
   "files": [
     {
       "path": ".gitignore",
@@ -907,7 +907,7 @@
     },
     {
       "path": "src/components/public/managed-content.css",
-      "sha256": "e08d79e8fa333303e4a66d604cb3e5101abe391c7004a30c5fe8b4a5714d7d45"
+      "sha256": "38fb7a493c2f8b3c721132e86ec23cf1bc7222121ae442955aba931f0e9f1b12"
     },
     {
       "path": "src/components/share/ShareDemoBanner.tsx",
@@ -979,7 +979,7 @@
     },
     {
       "path": "src/components/templates/bal/nav.ts",
-      "sha256": "3df89ff65fef71cc7b0951a376e9044c352973d02e61989a7e2f35b90ae5fb30"
+      "sha256": "521ff2c017897007d673cd0a94f4ffe46eb7208b8a06d853c97b7f8674e9838c"
     },
     {
       "path": "src/components/templates/bal/ui/BalFillImage.tsx",
@@ -1007,7 +1007,7 @@
     },
     {
       "path": "src/components/templates/bar/Footer.tsx",
-      "sha256": "9b072782340aa9d489be63e1b02ea8b6d4165dda055000c34cafc00d837bddc1"
+      "sha256": "cfa7987b56667aa2e4d8d61c41a8c9609f519358fc4f41f531d18b52d7664a2b"
     },
     {
       "path": "src/components/templates/bar/Header.tsx",
@@ -1071,7 +1071,7 @@
     },
     {
       "path": "src/components/templates/cafe/Header.tsx",
-      "sha256": "6b24b76702f451aa68d07794ae8ec163834df7ddb29ea40ab09b8ec13535a54a"
+      "sha256": "5297dd3685f9e65336b3e97ce9cf98fe05045830f37ccd7f5a3d390481b14888"
     },
     {
       "path": "src/components/templates/cafe/Hero.tsx",
@@ -1647,7 +1647,7 @@
     },
     {
       "path": "src/lib/data/site-data-client.ts",
-      "sha256": "2f438ea9ae751e8279f672ce2f54af69d80717ab48ae19d3081d16b25295ca08"
+      "sha256": "dd3cd90794dd3de26445c9d406db4550951b8164f5b0460b26acc2cdc2a5e9b6"
     },
     {
       "path": "src/lib/delivery/core.ts",
@@ -1883,7 +1883,7 @@
     },
     {
       "path": "src/lib/stores/demo-content-resolver.ts",
-      "sha256": "0c2426660dd923c6b4eab450203d4f994f544c0c69f5ac0f14d8e72fec0f7e98"
+      "sha256": "70ec293b36bdfbff8617bd1b9cd1215b3bdf753bb4c539415963875a828389b2"
     },
     {
       "path": "src/lib/stores/demo-samples.ts",

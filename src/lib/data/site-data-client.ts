@@ -55,13 +55,13 @@ export async function createDemoSiteViaApi(site: DemoSite): Promise<DemoSite> {
 }
 
 export async function updateDemoSiteViaApi(site: DemoSite): Promise<DemoSite> {
-  try { return await parseJson<DemoSite>(
+  try { const saved=await parseJson<DemoSite>(
     await browserApiFetch(`/api/demo-sites/${encodeURIComponent(site.id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: serializeSaveBody(site),
     })
-  ); } catch(error) {
+  ); if(!isConfirmedSiteSave(site,saved))throw new SaveResultUnknownError();return saved; } catch(error) {
     if(!(error instanceof SaveResultUnknownError))throw error;
     try {
       const fresh=await parseJson<DemoSite>(await browserApiFetch('/api/demo-sites/'+encodeURIComponent(site.id),{cache:'no-store'}));

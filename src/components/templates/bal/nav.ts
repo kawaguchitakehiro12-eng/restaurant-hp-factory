@@ -1,7 +1,5 @@
 export const balNavItems = [
-  { en: "TAPAS", ja: "タパス", href: "#tapas" },
-  { en: "WINE", ja: "ワイン", href: "#wine" },
-  { en: "BOARD", ja: "本日の黒板", href: "#board" },
+  { en: "MENU", ja: "メニュー", href: "#tapas" },
   { en: "TABLE", ja: "店内", href: "#table" },
   { en: "ACCESS", ja: "アクセス", href: "#access" },
 ];
