@@ -127,3 +127,14 @@
  .managed-store.managed-store .bal-hero-arch { aspect-ratio:4/3; }
 }
 .managed-store.managed-store .izk-space-scene-label--caption { padding:.5rem 0; background:none; }
+
+/* Registered images paint without filter/compositing or scroll-triggered visibility. */
+.managed-store.managed-store img[data-store-image="true"] { filter:none; opacity:1; transform:none; }
+.managed-store.managed-store :is(.cafe-hero-media,.bar-hero-media,.bal-hero-arch) { animation:none; opacity:1; transform:none; }
+@media(max-width:767px){
+ .managed-store.managed-store .cafe-hero { padding-top:4.5rem; }
+ .managed-store.managed-store .cafe-hero-media-wrap { order:0; height:clamp(210px,55vw,300px); }
+ .managed-store.managed-store .cafe-hero-panel { order:1; padding-top:1.5rem; }
+}
+
+.managed-store.managed-store .atm-photo-frame::after,.managed-store.managed-store .cafe-hero-media-grain { mix-blend-mode:normal; }

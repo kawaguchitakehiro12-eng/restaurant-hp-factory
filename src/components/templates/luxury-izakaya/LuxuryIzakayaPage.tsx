@@ -48,7 +48,6 @@ export function LuxuryIzakayaPage({ data }: LuxuryIzakayaPageProps) {
         }}
       />
       <div className="relative z-10">
-        <div className="h-[100svh]" aria-hidden />
         <div className="bg-washi atm-surface atm-surface--warm">
           <main>
             {/* 白っぽい和紙 */}

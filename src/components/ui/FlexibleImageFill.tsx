@@ -31,12 +31,13 @@ export function FlexibleImageFill({
   if (shouldUseNativeImg(resolved)) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img loading="eager" fetchPriority={priority?"high":"auto"} decoding="async" data-image-fallback={isPlaceholder?"true":undefined} onError={handleError} src={resolved} alt={displayAlt} className={`absolute inset-0 h-full w-full ${className}`} />
+      <img loading="eager" fetchPriority={priority?"high":"auto"} decoding={priority?"sync":"auto"} data-store-image="true" data-image-fallback={isPlaceholder?"true":undefined} onError={handleError} src={resolved} alt={displayAlt} className={`absolute inset-0 h-full w-full ${className}`} />
     );
   }
 
   return (
     <Image
+      data-store-image="true"
       onError={handleError}
       src={resolved}
       alt={displayAlt}
