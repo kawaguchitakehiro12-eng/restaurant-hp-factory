@@ -3,7 +3,7 @@ import { buildBalData } from "@/lib/stores/bal-data";
 import { splitBarMenu } from "@/lib/stores/bar-menu-split";
 import { splitCafeMenu } from "@/lib/stores/cafe-menu-split";
 import { splitIzakayaCasualMenu } from "@/lib/stores/izakaya-casual-menu-split";
-import { getPhotoById, getPhotoByRole, getPhotosByRole } from "@/lib/stores/helpers";
+import { getPhotoById, getPhotoByRole, getGalleryPhotos } from "@/lib/stores/helpers";
 import {
   buildLuxuryPhotoSections,
   resolveCommitmentItems,
@@ -107,7 +107,7 @@ export function toLuxuryIzakayaDataWithSamples(
         note: item.note,
         featured: item.isFeatured,
       })),
-    galleryImages: getPhotosByRole(store, "gallery").map((photo) => ({
+    galleryImages: getGalleryPhotos(store,!sampleFlags.photos.hero).map((photo) => ({
       src: photo.url,
       alt: photo.alt,
       caption: photo.caption,
@@ -186,7 +186,7 @@ export function toCafeDataWithSamples(
     popularMenu,
     foodMenu,
     drinkMenu,
-    galleryImages: getPhotosByRole(store, "gallery").map((photo) => ({
+    galleryImages: getGalleryPhotos(store,!sampleFlags.photos.hero).map((photo) => ({
       src: photo.url,
       alt: photo.alt,
       caption: photo.caption,
@@ -274,7 +274,7 @@ export function toBarDataWithSamples(
     },
     signatureDrinks,
     foodSnacks,
-    galleryImages: getPhotosByRole(store, "gallery").map((photo) => ({
+    galleryImages: getGalleryPhotos(store,!sampleFlags.photos.hero).map((photo) => ({
       src: photo.url,
       alt: photo.alt,
       caption: photo.caption,
@@ -382,7 +382,7 @@ export function toIzakayaCasualDataWithSamples(
       features: ext.space.features,
       isSample: Boolean(sampleFlags.photos.interior),
     },
-    galleryImages: getPhotosByRole(store, "gallery").map((photo) => ({
+    galleryImages: getGalleryPhotos(store,!sampleFlags.photos.hero).map((photo) => ({
       src: photo.url,
       alt: photo.alt,
       caption: photo.caption,

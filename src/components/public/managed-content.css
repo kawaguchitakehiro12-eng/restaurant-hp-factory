@@ -106,3 +106,6 @@
 .managed-store.managed-store span[aria-disabled="true"]{display:none}
 .managed-store.managed-store .bar-access-map-col:not(:has(iframe)){display:none}
 .managed-store.managed-store .bar-access:not(:has(iframe)){grid-template-columns:1fr}
+
+.managed-store.managed-store .luxury-mosaic:has(> :only-child){grid-template-columns:minmax(0,1fr);max-width:65rem;margin-inline:auto}
+.managed-store.managed-store .luxury-mosaic > :only-child{grid-column:1/-1;grid-row:auto}

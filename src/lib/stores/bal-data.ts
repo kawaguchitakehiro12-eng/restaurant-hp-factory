@@ -1,6 +1,6 @@
 import {formatMenuPrice} from './format-menu-price';
 import { splitBalMenu } from "@/lib/stores/bal-menu-split";
-import { getPhotoById, getPhotoByRole, getPhotosByRole } from "@/lib/stores/helpers";
+import { getPhotoById, getPhotoByRole, getPhotosByRole, getGalleryPhotos } from "@/lib/stores/helpers";
 import type { HeroImageFit, HeroObjectPosition } from "@/types/hero-display";
 import {
   DEFAULT_HERO_FIT,
@@ -136,7 +136,7 @@ export function buildBalData(
       features: ext.table.features,
       photos: tablePhotos,
     },
-    galleryImages: gallery.map(toPhoto),
+    galleryImages: getGalleryPhotos(store,!sampleFlags?.photos.hero).map(toPhoto),
     topics: [...store.topics]
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((item) => ({

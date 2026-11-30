@@ -28,3 +28,10 @@ export function getPhotoById(
 export function isPublished(store: StoreRecord): boolean {
   return store.publishStatus === "published";
 }
+
+/** Registered food/exterior photos must remain visible even without per-menu images. */
+export function getGalleryPhotos(store:StoreRecord,includeRegisteredExtras=false):StorePhoto[]{
+ const hero=getPhotoByRole(store,'hero')?.url,seen=new Set<string>();
+ const photos=includeRegisteredExtras?[...getPhotosByRole(store,'gallery'),...getPhotosByRole(store,'food'),...getPhotosByRole(store,'exterior')]:getPhotosByRole(store,'gallery');
+ return photos.filter(photo=>{if(!photo.url||photo.url===hero||seen.has(photo.url))return false;seen.add(photo.url);return true;});
+}

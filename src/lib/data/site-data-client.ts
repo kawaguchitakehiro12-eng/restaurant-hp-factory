@@ -73,7 +73,7 @@ export async function updateDemoSiteViaApi(site: DemoSite): Promise<DemoSite> {
 
 export function isConfirmedSiteSave(expected:DemoSite,fresh:DemoSite):boolean {
   const canonical=(value:unknown):string=>JSON.stringify(value,(_key,item)=>item && typeof item==='object' && !Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
-  const keys=['storeName','storeSlug','templateId','address','phone','salesStatus','salesMemo','content'] as const;
+  const keys=['storeName','storeSlug','templateId','businessType','sourceUrl','prospectName','contactPersonName','email','address','phone','salesStatus','salesMemo','content'] as const;
   return fresh.id===expected.id && Boolean(fresh.contentRevision) && fresh.contentRevision!==expected.contentRevision && keys.every(key=>canonical(fresh[key])===canonical(expected[key]));
 }
 

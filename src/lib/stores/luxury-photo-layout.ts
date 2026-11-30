@@ -165,7 +165,7 @@ export function buildPhotoShowcaseImages(
     ],
     max,
     interiorUrls
-  );
+  ).filter(image=>!store.managedContent || image.url!==getPhotoByRole(store,'hero')?.url);
 
   return photos.map((photo) => toGalleryImage(photo, sampleFlags));
 }
@@ -174,6 +174,7 @@ export function shouldShowPhotoShowcase(
   store: StoreRecord,
   showcaseImages: GalleryImage[]
 ): boolean {
+  if(store.managedContent)return showcaseImages.some(image=>image.src!==getPhotoByRole(store,'hero')?.url);
   if (showcaseImages.length >= 4) return true;
   return dedupePhotos(store.photos).length > 6;
 }
