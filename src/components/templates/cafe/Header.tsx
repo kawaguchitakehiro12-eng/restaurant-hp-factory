@@ -52,12 +52,12 @@ export function Header({ store }: HeaderProps) {
                 {item.label}
               </a>
             ))}
-            <CafeLink
+            {store.instagramUrl ? <CafeLink
               href={store.instagramUrl}
               variant="header"
               label="Instagram"
               external
-            />
+            /> : null}
           </nav>
 
           <button
@@ -90,14 +90,14 @@ export function Header({ store }: HeaderProps) {
           label="ご予約"
           onClick={() => setMenuOpen(false)}
         />
-        <CafeLink
+        {store.instagramUrl ? <CafeLink
           href={store.instagramUrl}
           variant="hero"
           label="Instagram"
           sublabel={store.instagramHandle}
           external
           onClick={() => setMenuOpen(false)}
-        />
+        /> : null}
       </div>
     </>
   );

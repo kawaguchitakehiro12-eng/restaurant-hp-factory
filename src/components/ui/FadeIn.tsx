@@ -37,7 +37,7 @@ export function FadeIn({
   });
 
   const variants: Variants = {
-    hidden: { opacity: 0, ...directionOffset[direction] },
+    hidden: { opacity: 1, ...directionOffset[direction] },
     visible: {
       opacity: 1,
       x: 0,
@@ -49,7 +49,7 @@ export function FadeIn({
   return (
     <motion.div
       ref={ref}
-      initial="hidden"
+      initial={false}
       animate={isInView ? "visible" : "hidden"}
       variants={variants}
       className={className}
@@ -78,7 +78,7 @@ export function StaggerContainer({
   return (
     <motion.div
       ref={ref}
-      initial="hidden"
+      initial={false}
       animate={isInView ? "visible" : "hidden"}
       variants={{
         hidden: {},
@@ -101,7 +101,7 @@ export function StaggerItem({
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 10 },
+        hidden: { opacity: 1, y: 10 },
         visible: {
           opacity: 1,
           y: 0,

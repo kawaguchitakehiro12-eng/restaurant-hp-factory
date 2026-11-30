@@ -77,6 +77,7 @@ export function buildBalData(
   const mappedMenu = [...store.menu]
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((item) => ({
+      registered: store.managedContent,
       name: item.name,
       nameEn: item.nameEn,
       price: item.price,
@@ -85,7 +86,7 @@ export function buildBalData(
       badge: item.badge,
       isSample: sampleFlags ? sampleFlags.menuItemIds.includes(item.id) : undefined,
     }));
-  const { tapas, wines, boardItems } = splitBalMenu(mappedMenu);
+  const { tapas, wines, boardItems } = store.managedContent?{tapas:mappedMenu,wines:[],boardItems:[]}:splitBalMenu(mappedMenu);
 
   const subCopy = Array.isArray(store.subCopy) ? store.subCopy.join(" ") : store.subCopy;
 
@@ -140,6 +141,7 @@ export function buildBalData(
       .map((item) => ({
         date: item.date,
         category: item.category ?? "",
+        body: item.body,
         title: item.title,
         isSample: sampleFlags ? sampleFlags.topicIds.includes(item.id) : undefined,
       })),

@@ -32,7 +32,7 @@ export function IzakayaCasualPage({ data }: IzakayaCasualPageProps) {
 
   return (
     <div className="izakaya-casual-template">
-      <Header store={store} />
+      <Header store={store} hasCourses={courses.length>0} />
       <Hero
         data={{
           store,
@@ -45,6 +45,7 @@ export function IzakayaCasualPage({ data }: IzakayaCasualPageProps) {
         }}
       />
       <main>
+        {store.concept&&<section className="izk-section registered-concept"><h2>お店について</h2><p>{store.concept}</p></section>}
         <SpecialtyDishes specialtyDishes={specialtyDishes} />
         <TodaysSpecials todaysSpecials={todaysSpecials} />
         <MenuBoard menuItems={menuItems} />
@@ -56,7 +57,7 @@ export function IzakayaCasualPage({ data }: IzakayaCasualPageProps) {
         <PhotoGallery galleryImages={galleryImages} />
         <News topics={topics} />
         <Access store={store} />
-        <Footer store={store} />
+        <Footer store={store} hasCourses={courses.length>0} />
       </main>
       <MobileCta store={store} />
     </div>

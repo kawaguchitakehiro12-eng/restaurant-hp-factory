@@ -45,6 +45,7 @@ function buildScenes(
   galleryImages: IzakayaCasualGalleryImage[],
 ): Scene[] {
   const g = galleryImages;
+  if(space.features.length===0)return [{key:"registered",title:space.title,line:space.description,image:space.image,alt:space.title,isSample:space.isSample}];
   return [
     {
       key: "solo",

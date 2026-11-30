@@ -17,6 +17,7 @@ export type BarStore = {
 };
 
 export type BarMenuItem = {
+  registered?: boolean;
   name: string;
   nameEn?: string;
   price: string;
@@ -34,6 +35,7 @@ export type BarGalleryImage = {
 };
 
 export type BarTopic = {
+  body?: string;
   date: string;
   category: string;
   title: string;

@@ -94,9 +94,10 @@ export function Hero({ data }: HeroProps) {
         >
           <p className="izk-hero-eyebrow">
             {store.location ? `${store.location} · ` : ""}
-            炭火やきとり
+            店舗のご案内
           </p>
           <h1 className="izk-hero-name">{store.name}</h1>
+          {store.heroMessage&&<p className="registered-subcopy">{store.heroMessage}</p>}
           <p className="izk-hero-catch">
             {store.tagline}
           </p>

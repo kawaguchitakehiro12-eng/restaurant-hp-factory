@@ -44,8 +44,8 @@ export function Recommendations({ recommendations }: RecommendationsProps) {
 
           return (
             <StaggerItem key={item.name}>
-              <article className={`luxury-dish-feature ${dishLayoutClass(index)}`}>
-                <figure className={`luxury-dish-photo atm-photo-frame ${photoClass(index)}`}>
+              <article className={`luxury-dish-feature ${dishLayoutClass(index)} ${item.image ? "" : "luxury-dish-feature--text-only"}`}>
+                {item.image ? <figure className={`luxury-dish-photo atm-photo-frame ${photoClass(index)}`}>
                   <FlexibleImageFill
                     src={item.image}
                     alt={item.name}
@@ -55,7 +55,7 @@ export function Recommendations({ recommendations }: RecommendationsProps) {
                   {item.isSample ? (
                     <SampleLabel className="demo-sample-label--image" />
                   ) : null}
-                </figure>
+                </figure> : null}
 
                 <div className="luxury-dish-copy">
                   <div className="luxury-dish-leader">

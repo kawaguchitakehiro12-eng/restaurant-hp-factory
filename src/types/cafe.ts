@@ -18,6 +18,7 @@ export type CafeStore = {
 };
 
 export type CafeMenuItem = {
+  registered?: boolean;
   name: string;
   nameEn?: string;
   price: string;
@@ -35,10 +36,10 @@ export type CafeGalleryImage = {
 };
 
 export type CafeTopic = {
+  body?: string;
   date: string;
   category: string;
   title: string;
-  body?: string;
   isSample?: boolean;
 };
 

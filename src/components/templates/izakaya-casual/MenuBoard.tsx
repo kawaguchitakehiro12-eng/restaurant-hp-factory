@@ -26,7 +26,7 @@ const GENRE_MARK: Record<string, string> = {
 export function MenuBoard({ menuItems }: MenuBoardProps) {
   if (menuItems.length === 0) return null;
 
-  const genres = groupMenuByGenre(menuItems);
+  const genres = menuItems.some(i=>i.registered)?[{name:'メニュー',items:menuItems}]:groupMenuByGenre(menuItems);
   const spotlight = menuItems.filter((item) => item.image).slice(0, 3);
 
   return (
@@ -34,7 +34,7 @@ export function MenuBoard({ menuItems }: MenuBoardProps) {
       <IzakayaSectionHeading
         kicker="MENU"
         title="メニュー"
-        subtitle="串から一杯まで。見ているだけでお腹が空く。"
+        subtitle="お料理・お飲み物"
       />
 
       {spotlight.length > 0 ? (

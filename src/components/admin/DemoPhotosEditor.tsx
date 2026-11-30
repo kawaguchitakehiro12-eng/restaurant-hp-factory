@@ -1,4 +1,5 @@
 "use client";
+import {ConfirmDeleteButton} from "@/components/ui/ConfirmDeleteButton";
 
 import { useMemo } from "react";
 import { DemoPhotoAssignmentPanel } from "@/components/admin/operator/DemoPhotoAssignmentPanel";
@@ -191,13 +192,7 @@ export function DemoPhotosEditor({
                   />
                 </div>
               </div>
-              <button
-                type="button"
-                className="admin-btn admin-btn--ghost admin-btn--danger-text mt-2"
-                onClick={() => removeGalleryPhoto(photo.id)}
-              >
-                ギャラリーから削除
-              </button>
+              <ConfirmDeleteButton className="admin-btn admin-btn--ghost admin-btn--danger-text mt-2" onConfirm={()=>removeGalleryPhoto(photo.id)}>ギャラリーから削除</ConfirmDeleteButton>
             </div>
           ))}
         </div>

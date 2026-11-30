@@ -24,6 +24,8 @@ import type {
   StoreTopic,
 } from "@/types/store";
 
+function instagramHandle(value:string):string|null {try{const u=new URL(value);if(!/(^|\.)instagram\.com$/.test(u.hostname))return null;const name=u.pathname.split('/').filter(Boolean)[0];return name&&!['p','reel','reels','stories','explore'].includes(name)?'@'+name:null;}catch{return null;}}
+
 function cloneStore(store: StoreRecord): StoreRecord {
   return structuredClone(store);
 }
@@ -71,7 +73,7 @@ function resolveMenus(
       name: m.name.trim(),
       price: m.price.trim() || "¥—",
       description: m.description.trim() || undefined,
-      imageUrl: m.imageUrl.trim() || getTemplateSamples(templateId).food,
+      imageUrl: m.imageUrl.trim() || "",
     }));
   }
 
@@ -104,7 +106,7 @@ function resolveTopics(
       sortOrder: i + 1,
       date: t.date.trim(),
       title: t.title.trim(),
-      category: t.body.trim() || undefined,
+      body: t.body.trim() || undefined,
     }));
   }
 
@@ -116,7 +118,7 @@ function resolveTopics(
       sortOrder: i + 1,
       date: t.date,
       title: t.title,
-      category: t.body,
+      body: t.body,
     };
   });
 }
@@ -325,6 +327,7 @@ export function resolveDemoStore(rawDemo: DemoSite): ResolvedDemoStore {
 
   const store: StoreRecord = {
     ...base,
+    managedContent: true,
     id: demo.storeId,
     slug: demo.storeSlug,
     templateType: demo.templateType,
@@ -341,7 +344,7 @@ export function resolveDemoStore(rawDemo: DemoSite): ResolvedDemoStore {
     access,
     mapEmbedUrl,
     instagramUrl: instagramUrl || null,
-    instagramHandle: instagramUrl.includes("instagram") ? `@${demo.storeSlug}` : base.instagramHandle,
+    instagramHandle: bi.instagramUrl ? instagramHandle(bi.instagramUrl) : null,
     reservationUrl,
     businessHours,
     closedDays,
@@ -409,17 +412,18 @@ export function resolveDemoStore(rawDemo: DemoSite): ResolvedDemoStore {
 
   // 契約後のサイトに、別店舗の住所・電話・価格やサンプルメニューを混ぜない。
   // 顧客が全件削除／非表示にした項目も、サンプルへ差し戻さない。
-  if (demo.siteContractStatus === "contracted") {
+  const registered = (demo.siteContractStatus !== "demo" && Boolean(demo.siteContractStatus)) || Object.values(bi).some(v=>Array.isArray(v)?v.some(Boolean):Boolean(v?.trim())) || content.menus.length>0 || content.topics.length>0 || Object.entries(content.photos).some(([k,v])=>!["heroFit","heroObjectPosition"].includes(k)&&(Array.isArray(v)?v.length>0:typeof v==="string"&&Boolean(v)));
+  if (registered) {
     Object.assign(store, {
       nameEn: bi.nameEn || toNameEn(demo.storeName),
       catchCopy: bi.catchCopy, subCopy: bi.subCopyLines.filter(Boolean).length ? bi.subCopyLines : bi.subCopy,
       concept: bi.concept, address: bi.address, phone: bi.phone, closedDays: bi.closedDays,
       access: bi.access, mapEmbedUrl: bi.mapEmbedUrl, instagramUrl: bi.instagramUrl || null,
-      instagramHandle: null, reservationUrl: bi.reservationUrl,
+      instagramHandle: instagramHandle(bi.instagramUrl), reservationUrl: bi.reservationUrl,
       location: bi.address ? locationFromAddress(bi.address) : "",
-      businessHours: { dinner: bi.businessHours, weekday: bi.weekdayHours, weekend: bi.weekendHours },
-      menu: content.menus.filter(m=>m.visible && m.name.trim()).map(m=>({id:m.id,sortOrder:m.sortOrder,name:m.name,price:m.price,description:m.description,imageUrl:m.imageUrl || "/branding/site-placeholder.svg"})),
-      topics: content.topics.filter(t=>t.visible && t.title.trim()).map((t,i)=>({id:t.id,sortOrder:i,date:t.date,title:t.title,category:t.body})),
+      businessHours: { dinner: bi.businessHours, weekday: bi.weekdayHours || bi.businessHours, weekend: bi.weekendHours },
+      menu: content.menus.filter(m=>m.visible && m.name.trim()).map(m=>({id:m.id,sortOrder:m.sortOrder,name:m.name,price:m.price,description:m.description,imageUrl:m.imageUrl || ""})),
+      topics: content.topics.filter(t=>t.visible && t.title.trim()).map((t,i)=>({id:t.id,sortOrder:i,date:t.date,title:t.title,body:t.body})),
       courses: [],
     });
     store.photos = photos.filter(p=>p.role!=="gallery" || galleryUser.some(g=>g.id===p.id)).map(p=>{
@@ -435,6 +439,14 @@ export function resolveDemoStore(rawDemo: DemoSite): ResolvedDemoStore {
     if(ext.templateType === "bal")store.templateExtensions={...ext,highlights:[],happyHour:{time:"",offer:""},table:{title:"店内",description:bi.concept,features:[],photoId:"photo-interior"}};
     Object.assign(flags,{basicInfo:{},photos:{},menuItemIds:[],topicIds:[]});
   }
+
+  store.courses=[];
+  const ext=store.templateExtensions;
+  if(ext.templateType==='luxury-izakaya')store.templateExtensions={...ext,exclusivity:'',seats:'',useCases:[],commitments:[]};
+  if(ext.templateType==='cafe')store.templateExtensions={...ext,interior:{title:'店内',description:store.concept,features:[],photoId:'photo-interior'}};
+  if(ext.templateType==='bar')store.templateExtensions={...ext,space:{title:'店内',description:store.concept,features:[],photoId:'photo-interior'}};
+  if(ext.templateType==='izakaya-casual')store.templateExtensions={...ext,space:{title:'店内',description:store.concept,features:[],photoId:'photo-interior'}};
+  if(ext.templateType==='bal')store.templateExtensions={...ext,happyHour:{time:'',offer:''},table:{title:'店内',description:store.concept,features:[],photoId:'photo-interior'}};
 
   // Demo samples may illustrate layout, but must never dial or navigate to fictional contacts.
   if(flags.basicInfo.phone)store.phone='';

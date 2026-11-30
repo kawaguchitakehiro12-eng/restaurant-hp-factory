@@ -32,7 +32,7 @@ export function News({ topics }: NewsProps) {
                 {topic.title}
                 {topic.isSample ? <SampleLabel /> : null}
               </h3>
-            </article>
+            {topic.body ? <p className="registered-topic-body">{topic.body}</p> : null}</article>
           </FadeIn>
         ))}
       </div>

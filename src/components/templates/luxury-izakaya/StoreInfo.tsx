@@ -27,10 +27,10 @@ export function StoreInfo({ store }: StoreInfoSectionProps) {
 
       <FadeIn className="luxury-info-grid">
         <dl>
-          {infoItems(store).map((item) => (
+          {infoItems(store).filter(item=>item.value?.trim()).map((item) => (
             <div key={item.label} className="luxury-info-row">
               <dt className="luxury-info-label">{item.label}</dt>
-              <dd className="luxury-info-value">{item.value}</dd>
+              <dd className="luxury-info-value">{item.label==="電話"?<OptionalContactLink href={"tel:"+store.phone} phone>{item.value}</OptionalContactLink>:item.value}</dd>
             </div>
           ))}
         </dl>

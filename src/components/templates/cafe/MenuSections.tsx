@@ -67,8 +67,8 @@ export function FoodMenu({ items }: { items: CafeMenuItem[] }) {
     <CafeSection id="food" tone="mist">
       <div className="cafe-food-layout">
         <CafeSectionHeading
-          label="FOOD"
-          title="フード"
+          label="MENU"
+          title="メニュー"
           subtitle="季節の素材を、シンプルに。"
           largeEn="Bites"
           align="left"

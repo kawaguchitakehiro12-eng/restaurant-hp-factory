@@ -15,9 +15,10 @@ const navItems = [
 
 type HeaderProps = {
   store: IzakayaCasualStore;
+  hasCourses?: boolean;
 };
 
-export function Header({ store }: HeaderProps) {
+export function Header({ store,hasCourses=true }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -43,7 +44,7 @@ export function Header({ store }: HeaderProps) {
           </a>
 
           <nav className="izk-header-nav" aria-label="メインナビゲーション">
-            {navItems.map((item) => (
+            {navItems.filter(item=>item.href!=='#banquet'||hasCourses).map((item) => (
               <a key={item.href} href={item.href} className="izk-header-link">
                 {item.label}
               </a>
@@ -70,7 +71,7 @@ export function Header({ store }: HeaderProps) {
       <div
         className={`izk-mobile-menu ${menuOpen ? "" : "izk-mobile-menu--closed"}`}
       >
-        {navItems.map((item) => (
+        {navItems.filter(item=>item.href!=='#banquet'||hasCourses).map((item) => (
           <a
             key={item.href}
             href={item.href}

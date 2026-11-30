@@ -1,0 +1,16 @@
+
+/* User data is variable-length. Keep existing template colours and layout. */
+.managed-store .registered-topic-body { grid-column:2 / -1; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.8; font-size:inherit; margin:.5rem 0; }
+.managed-store .registered-concept { max-width:75rem; margin:auto; padding:3rem 1.5rem; white-space:pre-wrap; }
+.managed-store .registered-subcopy { white-space:pre-wrap; line-height:1.8; }
+.managed-store .cafe-news-excerpt,.managed-store .luxury-topic-card p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.managed-store .bal-news-item,.managed-store .bar-news-item { min-width:0; align-items:start; }
+.managed-store .bal-hero-intro,.managed-store .bal-tapa-body,.managed-store .bal-hero-side { min-width:0; }
+.managed-store .bal-hero-name,.managed-store .bal-hero-name span,.managed-store .bal-tapa-name,.managed-store .bal-wine-name { overflow-wrap:anywhere; word-break:normal; white-space:normal; line-height:1.5; height:auto; max-height:none; }
+.managed-store .bal-hero-strip { gap:2rem; }
+.managed-store .bal-tapa-name { display:block; -webkit-line-clamp:unset; }
+.managed-store .bal-tapa-desc { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media(max-width:600px){.managed-store .registered-topic-body{grid-column:1 / -1}.managed-store .bal-hero-strip{grid-template-columns:minmax(0,1fr)}}
+
+.managed-store .luxury-dish-feature--text-only { display:block; min-height:0; padding:1.25rem clamp(1.5rem,5vw,5rem); }
+.managed-store .luxury-dish-feature--text-only .luxury-dish-copy { width:100%; max-width:none; }

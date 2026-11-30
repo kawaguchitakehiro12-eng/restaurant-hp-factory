@@ -1,3 +1,4 @@
+import "./managed-content.css";
 import type { ReactNode } from "react";
 import "@/app/bar/bar.css";
 import "@/app/cafe/cafe.css";
@@ -66,7 +67,7 @@ export function PublicStoreView({
     <>
       <StoreSeoHead store={store} isDemo={isDemo} canonicalPath={canonicalPath} />
       {topBanner}
-      {content}
+      <div className={store.managedContent?"managed-store":undefined}>{content}</div>
     </>
   );
 }

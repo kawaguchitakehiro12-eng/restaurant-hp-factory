@@ -26,7 +26,7 @@ export function News({ topics }: NewsProps) {
                   {topic.title}
                   {topic.isSample ? <SampleLabel /> : null}
                 </p>
-              </li>
+              {topic.body ? <p className="registered-topic-body">{topic.body}</p> : null}</li>
             ))}
           </ul>
         </FadeIn>

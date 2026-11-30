@@ -58,20 +58,21 @@ export function SignatureDrinks({ signatureDrinks }: SignatureDrinksProps) {
 
   return (
     <BarSection id="drinks" tone="charcoal" wide>
+      {signatureDrinks.some(i=>i.registered)&&<span id="food" aria-hidden="true"/>}
       <div className="bar-drinks-layout">
         <div className="bar-drinks-main">
           <BarSectionHeading
-            label="COCKTAIL"
-            title="シグネチャー"
-            subtitle="バーテンダーが紡ぐ、一杯の物語"
+            label="MENU"
+            title="メニュー"
+            subtitle="お料理・お飲み物"
             largeEn="Drinks"
             align="left"
           />
 
           <StaggerContainer className="bar-cocktail-book">
             {signatureDrinks.map((item, index) => {
-              const ingredients = parseIngredients(item.description);
-              const category = categoryLabel(item, index);
+              const ingredients = item.registered ? null : parseIngredients(item.description);
+              const category = item.registered ? '' : categoryLabel(item, index);
               const reverse = index % 2 === 1;
 
               return (

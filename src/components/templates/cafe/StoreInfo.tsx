@@ -1,3 +1,4 @@
+import {OptionalContactLink} from "@/components/public/OptionalContactLink";
 import { FadeIn } from "@/components/ui/FadeIn";
 import { CafeLink } from "@/components/templates/cafe/ui/CafeLink";
 import { CafeSection } from "@/components/templates/cafe/ui/CafeSection";
@@ -37,7 +38,7 @@ export function StoreInfo({ store }: StoreInfoProps) {
                   <span className="cafe-info-label-en">{row.label}</span>
                   <span className="cafe-info-label-ja">{row.ja}</span>
                 </dt>
-                <dd className="cafe-info-value">{row.value}</dd>
+                <dd className="cafe-info-value">{row.label==="Phone"?<OptionalContactLink href={"tel:"+store.phone} phone>{row.value}</OptionalContactLink>:row.value}</dd>
               </div>
             ))}
           </dl>

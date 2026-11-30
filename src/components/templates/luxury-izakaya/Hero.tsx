@@ -22,29 +22,9 @@ type HeroProps = {
   >;
 };
 
-function pickHeroLines(store: LuxuryIzakayaData["store"]) {
-  const copies = (store.heroCopy ?? []).map((s) => s.trim()).filter(Boolean);
-  const catchLine =
-    store.tagline?.trim() || copies[0] || "四季の料理と、選び抜いた一献。";
-  const featureLine =
-    store.exclusivity?.trim() ||
-    store.seats?.trim() ||
-    "静寂と灯りがつくる、大人のための和空間。";
-
-  // サブコピーは句読点で分割されていることが多いので、読める一文に組む
-  const remaining = copies.filter((line) => line !== catchLine);
-  let inviteLine =
-    remaining.length >= 2
-      ? remaining.slice(0, 2).join("")
-      : remaining[0] && !remaining[0].endsWith("、")
-        ? remaining[0]
-        : "";
-
-  if (!inviteLine || inviteLine.endsWith("、") || inviteLine.length < 8) {
-    inviteLine = "一期一会のおもてなしを、御予約で。";
-  }
-
-  return { catchLine, featureLine, inviteLine };
+function pickHeroLines(store: LuxuryIzakayaData['store']) {
+ const copies=(store.heroCopy??[]).map(s=>s.trim()).filter(Boolean);
+ return {catchLine:store.tagline?.trim()||'',featureLine:store.exclusivity?.trim()||store.seats?.trim()||'',inviteLine:copies.filter(s=>s!==store.tagline).join(' ')};
 }
 
 export function Hero({ data }: HeroProps) {

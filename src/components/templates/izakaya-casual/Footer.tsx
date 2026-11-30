@@ -10,9 +10,10 @@ const navItems = [
 
 type FooterProps = {
   store: IzakayaCasualStore;
+  hasCourses?: boolean;
 };
 
-export function Footer({ store }: FooterProps) {
+export function Footer({ store,hasCourses=true }: FooterProps) {
   return (
     <footer className="izk-footer">
       <div className="izk-footer-inner">
@@ -25,7 +26,7 @@ export function Footer({ store }: FooterProps) {
         </div>
 
         <nav className="izk-footer-nav" aria-label="フッターナビゲーション">
-          {navItems.map((item) => (
+          {navItems.filter(item=>item.href!=='#banquet'||hasCourses).map((item) => (
             <a key={item.href} href={item.href}>
               {item.label}
             </a>

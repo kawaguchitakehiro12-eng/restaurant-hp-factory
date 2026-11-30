@@ -1,4 +1,6 @@
 "use client";
+import {ConfirmDeleteButton} from "@/components/ui/ConfirmDeleteButton";
+
 
 import {MediaUploadContext} from '@/components/customer/MediaUploadContext';
 import {MediaMigrationPanel} from './MediaMigrationPanel';
@@ -455,7 +457,7 @@ export function DemoEditPageClient() {
                   </label>
                 </div>
               </div>
-              <button type="button" className="admin-btn admin-btn--ghost" disabled={saving} onClick={()=>{if(window.confirm("このメニューを削除しますか？保存するまで反映されません。"))patchContent({menus:content.menus.filter(x=>x.id!==menu.id)});}}>メニューを削除</button>
+              <ConfirmDeleteButton disabled={saving} onConfirm={()=>patchContent({menus:content.menus.filter(x=>x.id!==menu.id)})}>メニューを削除</ConfirmDeleteButton>
             </div>
           ))}
         </div>
@@ -514,7 +516,7 @@ export function DemoEditPageClient() {
                   </label>
                 </div>
               </div>
-              <button type="button" className="admin-btn admin-btn--ghost" disabled={saving} onClick={()=>{if(window.confirm("このお知らせを削除しますか？保存するまで反映されません。"))patchContent({topics:content.topics.filter(x=>x.id!==topic.id)});}}>お知らせを削除</button>
+              <ConfirmDeleteButton disabled={saving} onConfirm={()=>patchContent({topics:content.topics.filter(x=>x.id!==topic.id)})}>お知らせを削除</ConfirmDeleteButton>
             </div>
           ))}
         </div>

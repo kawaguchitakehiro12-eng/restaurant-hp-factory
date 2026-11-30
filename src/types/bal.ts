@@ -20,6 +20,7 @@ export type BalStore = {
 };
 
 export type BalMenuItem = {
+  registered?: boolean;
   name: string;
   nameEn?: string;
   price: string;
@@ -45,6 +46,7 @@ export type BalPhoto = {
 };
 
 export type BalTopic = {
+  body?: string;
   date: string;
   category: string;
   title: string;

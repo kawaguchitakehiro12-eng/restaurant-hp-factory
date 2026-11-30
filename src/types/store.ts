@@ -49,6 +49,7 @@ export type StorePhoto = {
 
 /** トピックス（Supabase: topics） */
 export type StoreTopic = {
+  body?: string;
   id: string;
   sortOrder: number;
   date: string;
@@ -146,6 +147,8 @@ export type StoreTemplateExtensions =
  * 店舗マスタ（Supabase移行時は stores + 関連テーブルに分割）
  */
 export type StoreRecord = {
+  /** Content supplied by an editor, not the standalone showcase fixture. */
+  managedContent?: boolean;
   logoUrl?: string;
   id: string;
   slug: string;

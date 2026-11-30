@@ -62,7 +62,7 @@ export function toLuxuryIzakayaDataWithSamples(
     .map((item) => ({
       date: item.date,
       title: item.title,
-      body: item.category,
+      body: item.body,
       isSample: sampleFlags.topicIds.includes(item.id),
     }));
 
@@ -135,6 +135,7 @@ export function toCafeDataWithSamples(
   const menuItems = [...store.menu]
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((item) => ({
+      registered: store.managedContent,
       name: item.name,
       nameEn: item.nameEn,
       price: item.price,
@@ -143,7 +144,7 @@ export function toCafeDataWithSamples(
       badge: item.badge,
       isSample: sampleFlags.menuItemIds.includes(item.id),
     }));
-  const { popularMenu, foodMenu, drinkMenu } = splitCafeMenu(menuItems);
+  const { popularMenu, foodMenu, drinkMenu } = store.managedContent ? {popularMenu:[],foodMenu:menuItems,drinkMenu:[]} : splitCafeMenu(menuItems);
 
   return {
     store: {
@@ -195,8 +196,8 @@ export function toCafeDataWithSamples(
       .map((item) => ({
         date: item.date,
         category: item.category ?? "",
+        body: item.body,
         title: item.title,
-        body: item.category,
         isSample: sampleFlags.topicIds.includes(item.id),
       })),
     taglineIsSample: Boolean(sampleFlags.basicInfo.catchCopy),
@@ -225,6 +226,7 @@ export function toBarDataWithSamples(
   const menuItems = [...store.menu]
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((item) => ({
+      registered: store.managedContent,
       name: item.name,
       nameEn: item.nameEn,
       price: item.price,
@@ -233,7 +235,7 @@ export function toBarDataWithSamples(
       badge: item.badge,
       isSample: sampleFlags.menuItemIds.includes(item.id),
     }));
-  const { signatureDrinks, foodSnacks } = splitBarMenu(menuItems);
+  const { signatureDrinks, foodSnacks } = store.managedContent ? {signatureDrinks:menuItems,foodSnacks:[]} : splitBarMenu(menuItems);
 
   return {
     store: {
@@ -282,6 +284,7 @@ export function toBarDataWithSamples(
       .map((item) => ({
         date: item.date,
         category: item.category ?? "",
+        body: item.body,
         title: item.title,
         isSample: sampleFlags.topicIds.includes(item.id),
       })),
@@ -323,6 +326,7 @@ export function toIzakayaCasualDataWithSamples(
   const mappedMenu = [...store.menu]
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((item) => ({
+      registered: store.managedContent,
       name: item.name,
       nameEn: item.nameEn,
       price: item.price,
@@ -332,7 +336,7 @@ export function toIzakayaCasualDataWithSamples(
       isSample: sampleFlags.menuItemIds.includes(item.id),
     }));
   const { specialtyDishes, todaysSpecials, menuItems } =
-    splitIzakayaCasualMenu(mappedMenu);
+    (store.managedContent?{specialtyDishes:[],todaysSpecials:[],menuItems:mappedMenu}:splitIzakayaCasualMenu(mappedMenu));
 
   return {
     store: {
@@ -388,6 +392,7 @@ export function toIzakayaCasualDataWithSamples(
       .map((item) => ({
         date: item.date,
         category: item.category ?? "",
+        body: item.body,
         title: item.title,
         isSample: sampleFlags.topicIds.includes(item.id),
       })),

@@ -16,7 +16,7 @@ type PhotoGalleryProps = {
 export function PhotoGallery({ galleryImages }: PhotoGalleryProps) {
   if (galleryImages.length === 0) return null;
 
-  const frames = galleryImages.slice(0, 4);
+  const frames = galleryImages;
   const [hero, ...rest] = frames;
 
   return (

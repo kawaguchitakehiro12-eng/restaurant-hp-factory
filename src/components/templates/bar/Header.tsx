@@ -89,13 +89,13 @@ export function Header({ store }: HeaderProps) {
           label="ご予約"
           onClick={() => setMenuOpen(false)}
         />
-        <BarLink
+        {store.instagramUrl ? <BarLink
           href={store.instagramUrl}
           variant="hero"
           label="Instagram"
           external
           onClick={() => setMenuOpen(false)}
-        />
+        /> : null}
       </div>
     </>
   );

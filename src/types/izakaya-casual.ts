@@ -17,6 +17,7 @@ export type IzakayaCasualStore = {
 };
 
 export type IzakayaCasualMenuItem = {
+  registered?: boolean;
   name: string;
   nameEn?: string;
   price: string;
@@ -42,6 +43,7 @@ export type IzakayaCasualGalleryImage = {
 };
 
 export type IzakayaCasualTopic = {
+  body?: string;
   date: string;
   category: string;
   title: string;

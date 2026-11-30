@@ -1,4 +1,6 @@
 "use client";
+import {ConfirmDeleteButton} from "@/components/ui/ConfirmDeleteButton";
+
 import "./image-library.css";
 import {ResilientImage} from "@/components/ui/ResilientImage";
 import {useMediaUpload} from '@/components/customer/MediaUploadContext';
@@ -76,14 +78,7 @@ export function ImageUploadField({ label, value, onChange, hint,library=[] }: Im
           </button>
           <button ref={opener} type="button" className="admin-btn admin-btn--secondary" disabled={loading} onClick={()=>setShowLibrary(true)}>画像を選択</button>
           {value ? (
-            <button
-              type="button"
-              className="admin-btn admin-btn--ghost admin-btn--danger-text"
-              disabled={loading}
-              onClick={() => {if(window.confirm('この写真の割り当てを削除しますか？保存するまで反映されません。'))onChange("");}}
-            >
-              削除
-            </button>
+            <ConfirmDeleteButton className="admin-btn admin-btn--ghost admin-btn--danger-text" disabled={loading} onConfirm={()=>onChange("")}>削除</ConfirmDeleteButton>
           ) : null}
           <button
             type="button"

@@ -26,12 +26,13 @@ export function Tapas({ tapas }: TapasProps) {
 
   return (
     <section id="tapas" className="bal-section bal-tapas">
+      {tapas.some(i=>i.registered)&&<><span id="wine" aria-hidden="true"/><span id="board" aria-hidden="true"/></>}
       <div className="bal-shell">
         <FadeIn>
           <BalSectionHead
-            en="TAPAS"
-            ja="小皿をシェアして、少しずつ。"
-            lead="まずは2〜3皿から。足りなければ、また頼めばいい。"
+            en="MENU"
+            ja="メニュー"
+            lead="お料理・お飲み物"
           />
         </FadeIn>
 

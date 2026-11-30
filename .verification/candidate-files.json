@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "894d1d429bd97d7ae27f1cc3e65109d58d414181",
+  "sourceCommit": "02b89845af35f84880ee49d4aef646cb46017fdb",
   "files": [
     {
       "path": ".gitignore",
@@ -599,7 +599,7 @@
     },
     {
       "path": "src/components/admin/DemoPhotosEditor.tsx",
-      "sha256": "efe934b02849e2f8e0fb17e86b637fa3028a98800b8239ff7a80caedcd4c2884"
+      "sha256": "761db7ab8c7f08ed929885df7e052dc266129e7e090c90c26e9d5c227c839738"
     },
     {
       "path": "src/components/admin/DirtyForm.tsx",
@@ -615,7 +615,7 @@
     },
     {
       "path": "src/components/admin/ImageUploadField.tsx",
-      "sha256": "50b0ba7b6c71928146bcf548dd8ee4f771f0fa311f7f3972316a90fc7bc77dd2"
+      "sha256": "f7bd34d7aced74e6537f8ac491944b12ccfdc866b1b3ec4d8976e3d28f503d64"
     },
     {
       "path": "src/components/admin/MenuManager.tsx",
@@ -719,7 +719,7 @@
     },
     {
       "path": "src/components/admin/operator/DemoEditPageClient.tsx",
-      "sha256": "8a163e46d5321bce3df1a418629c679bedbd685278cb93c44d9aa47f921cf477"
+      "sha256": "47129041b9ca8dc210f3ffc85d08447307df10350e61fb5cf2346b6e6d761bd4"
     },
     {
       "path": "src/components/admin/operator/DemoImportReviewPanel.tsx",
@@ -791,7 +791,7 @@
     },
     {
       "path": "src/components/customer/CustomerSiteEditor.tsx",
-      "sha256": "a9173760f980220b16705bc6b17a50c0e022b227be68833a2d2fc7eda580eca4"
+      "sha256": "bfd3c4cd707e5bee333d2da1e683b6b31632d82814dd7334f078f5c5c7c9330c"
     },
     {
       "path": "src/components/customer/CustomerSiteNavigation.tsx",
@@ -871,7 +871,7 @@
     },
     {
       "path": "src/components/public/OptionalContactLink.tsx",
-      "sha256": "68bc430058c2660ba6a699b383637e055d41c87e6cec109ed513963931a05753"
+      "sha256": "6f1a6ae584116b892c5869592e6091ad2ce84bf9eef03012797eae6c9af6caf0"
     },
     {
       "path": "src/components/public/PublicStorePage.tsx",
@@ -879,7 +879,7 @@
     },
     {
       "path": "src/components/public/PublicStoreView.tsx",
-      "sha256": "36404650365046c70b5759b679ad0eb780ed6f670593b3c90a3d88e22eab6267"
+      "sha256": "4df208999d68a67cc6b71b789dfe02a09a9771a373fd2d47f6e6697ed920eef9"
     },
     {
       "path": "src/components/public/StaticStorePage.tsx",
@@ -900,6 +900,10 @@
     {
       "path": "src/components/public/StoreUnpublished.tsx",
       "sha256": "1250fce9e4d02b3f0996ce7ea147f48ebca9dad9ab732a30cdbb8e4d51685965"
+    },
+    {
+      "path": "src/components/public/managed-content.css",
+      "sha256": "cfd4f287d7ac1805d2903b17009cd0b9e1f40197aa9452690ef3756ea16cba74"
     },
     {
       "path": "src/components/share/ShareDemoBanner.tsx",
@@ -947,7 +951,7 @@
     },
     {
       "path": "src/components/templates/bal/News.tsx",
-      "sha256": "66da3178fba0d2d5b655d1345eebd5dfc8d5406ab8878b6d68af7b7fdb815f69"
+      "sha256": "9dc72dca68573320b5bf55139ad30d8d7242d4629729b5f49fbd60c5d63f1940"
     },
     {
       "path": "src/components/templates/bal/OurTable.tsx",
@@ -955,7 +959,7 @@
     },
     {
       "path": "src/components/templates/bal/Tapas.tsx",
-      "sha256": "73df7136aa7f25a36f6cb08bf000b7879fd28f9fc89c04a207cd02fa3497260a"
+      "sha256": "1c59756dfcbe17d8837b1cc91f90fa4a2eac13085028c12b12618838794b2bc1"
     },
     {
       "path": "src/components/templates/bal/TodaysBoard.tsx",
@@ -1003,7 +1007,7 @@
     },
     {
       "path": "src/components/templates/bar/Header.tsx",
-      "sha256": "e33de54052e77e1c6c241556a007a47e6c2dc2b00175f53798d789c0366b5fbb"
+      "sha256": "9d2fac146f302fc4393fbc7340a1941f2a008e63f3fa36601b8632925ee5f7d3"
     },
     {
       "path": "src/components/templates/bar/Hero.tsx",
@@ -1015,7 +1019,7 @@
     },
     {
       "path": "src/components/templates/bar/News.tsx",
-      "sha256": "25888204d193b7209e6984a03756d95eb856f8a92824baef63a3eb7b49051625"
+      "sha256": "459c0495bba5044e2bb53370841b1279708e902b80718e5a51b4c1616a28b443"
     },
     {
       "path": "src/components/templates/bar/PhotoGallery.tsx",
@@ -1023,7 +1027,7 @@
     },
     {
       "path": "src/components/templates/bar/SignatureDrinks.tsx",
-      "sha256": "b28aa6b39a73a2d6cbf893221c14d89e06d63621a40c421a38150028ddf6db6a"
+      "sha256": "2008619a3ae8357500b41a3bfbbb3aa551f452c6f2170e5ac6c6d8f8878a61b3"
     },
     {
       "path": "src/components/templates/bar/Space.tsx",
@@ -1063,7 +1067,7 @@
     },
     {
       "path": "src/components/templates/cafe/Header.tsx",
-      "sha256": "3e5457a941162405df7763aa0b4a32f75387b058a7495060a651899a4fc94a23"
+      "sha256": "6b24b76702f451aa68d07794ae8ec163834df7ddb29ea40ab09b8ec13535a54a"
     },
     {
       "path": "src/components/templates/cafe/Hero.tsx",
@@ -1075,7 +1079,7 @@
     },
     {
       "path": "src/components/templates/cafe/MenuSections.tsx",
-      "sha256": "a1e84a993a56498d4f36ca726e977af33549557fd47a9e6e15445e9e1e16f04f"
+      "sha256": "fab6736edf7d62030aa7d7810f8540c9b477fdd9e627814202b9e10e0b07fc8d"
     },
     {
       "path": "src/components/templates/cafe/MobileCta.tsx",
@@ -1095,7 +1099,7 @@
     },
     {
       "path": "src/components/templates/cafe/StoreInfo.tsx",
-      "sha256": "2d09fedec8840ed389e1fb1f01c3814568e1c52a67b9efccfe16293945fe1cff"
+      "sha256": "fd14d085e9e66a3bc771998a4f1f8bcc54691b1f672790006c2ef6a6ba68cd3e"
     },
     {
       "path": "src/components/templates/cafe/cafe-mosaic.ts",
@@ -1131,23 +1135,23 @@
     },
     {
       "path": "src/components/templates/izakaya-casual/Footer.tsx",
-      "sha256": "832c16583a67206a7ab7dc953c918dc9e14e4d4e6907bbe485fc082ac25b42e6"
+      "sha256": "6d5c0a4fb5b1b5cc24801c0af7c57a2966d83ddd7d35ac8f799a683b60feec7b"
     },
     {
       "path": "src/components/templates/izakaya-casual/Header.tsx",
-      "sha256": "aa6045132348fe2ef670e5aabdd59bee5de9f598c1a1412c9d417ad7cf440650"
+      "sha256": "74d4fe9f9d6b57ce0e3b359060d65d8d1b3d411e711ba7a548b1dbb7717044cb"
     },
     {
       "path": "src/components/templates/izakaya-casual/Hero.tsx",
-      "sha256": "16fbfd25cd5dda0975a20472d36d41a7e39866db205bfdc911386f1ae2a42ce2"
+      "sha256": "9120177e92c794b7d43e2ef5dc4051f659c93e6a51d2ce58514a9e148e1055c3"
     },
     {
       "path": "src/components/templates/izakaya-casual/IzakayaCasualPage.tsx",
-      "sha256": "aa5e2574a4be8f63f3dd211d2c7fbc64f1d8bb9616c5d5e42718f0621a131c1f"
+      "sha256": "ef12682fe1195782abd39ff6fa7e927dd5fbb5357a36357840b9abc471ed81ab"
     },
     {
       "path": "src/components/templates/izakaya-casual/MenuBoard.tsx",
-      "sha256": "69f9f9e14596f4581cd7db7fd0e970757df155f856fd416585448a049623d301"
+      "sha256": "1279586257d2cd2ebe67d594f07b7e052c315585266c800118738390ecf1a58e"
     },
     {
       "path": "src/components/templates/izakaya-casual/MobileCta.tsx",
@@ -1155,15 +1159,15 @@
     },
     {
       "path": "src/components/templates/izakaya-casual/News.tsx",
-      "sha256": "8b9be415f5ab9cad04d496d111ede1ff1baa3fdb5c144d56988eef56495bfb53"
+      "sha256": "0d95e2c3a63c930065bd1f13f4685ad570c0df75d73c2b7225a518df85b154f1"
     },
     {
       "path": "src/components/templates/izakaya-casual/PhotoGallery.tsx",
-      "sha256": "d1afaf0d9d4cf2f197b3fc9ae99015a1c9b662ab382752b6255950ce84fec817"
+      "sha256": "e635451012efc8997b55193634f31b18d009a9db3d6db4e41df327c98b9c9f53"
     },
     {
       "path": "src/components/templates/izakaya-casual/Space.tsx",
-      "sha256": "4cf05bdfe013750c8b75da3ef2a32ca19d6f58174a2435fd8c3d4e272188c23f"
+      "sha256": "eec44470db2f391b6bab15417edd07f93c9ef1a191ff93cc78c53cbdf4add12a"
     },
     {
       "path": "src/components/templates/izakaya-casual/SpecialtyDishes.tsx",
@@ -1235,7 +1239,7 @@
     },
     {
       "path": "src/components/templates/luxury-izakaya/Hero.tsx",
-      "sha256": "601a7a4d67ebb373b645cfe1da45971493a640117359b8e956521b76009fdd31"
+      "sha256": "f00e31f62e49ea7a58e3b4f989d0d7294a54b18882cb7d422370e3c8c8da8447"
     },
     {
       "path": "src/components/templates/luxury-izakaya/LuxuryIzakayaPage.tsx",
@@ -1259,11 +1263,11 @@
     },
     {
       "path": "src/components/templates/luxury-izakaya/Recommendations.tsx",
-      "sha256": "9412e4527f4de5384c93f62244447b84f038d8f54512e4092e880b38f33e9a0d"
+      "sha256": "5498eae1255b7b0e3f68d17dcf9658f7046f1b830bc57ca1a2fac264522857b0"
     },
     {
       "path": "src/components/templates/luxury-izakaya/StoreInfo.tsx",
-      "sha256": "6d0e09c1383a8ab3c87456b35e0596241c7d32d905e1a9fc04faea5f9fdd741b"
+      "sha256": "9dcac99f375a3a4a9e01b572d99eddb03346d38e713070914a3df5c45ebd9039"
     },
     {
       "path": "src/components/templates/luxury-izakaya/Story.tsx",
@@ -1290,8 +1294,12 @@
       "sha256": "d1151210bb8295e4c963751458f54d520f8f1c17c512241351817f104f791099"
     },
     {
+      "path": "src/components/ui/ConfirmDeleteButton.tsx",
+      "sha256": "be0b39839df1678078bd7ef986491d49c0b5fccbe08a189ca496e61ca4a96851"
+    },
+    {
       "path": "src/components/ui/FadeIn.tsx",
-      "sha256": "587539ad1a4df379a6d05d0a8c16a499fb136c7f42c4660ee31c54b23acbfb50"
+      "sha256": "d308afc5d000214a267fc95fa06901372172fb754725a763c1b77be9256fe024"
     },
     {
       "path": "src/components/ui/FlexibleImageFill.tsx",
@@ -1847,7 +1855,7 @@
     },
     {
       "path": "src/lib/stores/bal-data.ts",
-      "sha256": "077351a8587538b5a54111095a0c3239b86b7c2399fc3edb7285f46ecaaea83a"
+      "sha256": "589cc89ca9abbf813af7161eca371c80a3097c597176ae419c6c02d43a19c68c"
     },
     {
       "path": "src/lib/stores/bal-menu-split.ts",
@@ -1867,11 +1875,11 @@
     },
     {
       "path": "src/lib/stores/demo-adapters.ts",
-      "sha256": "78878eb227f9adfdf2e7a169c0df69fd9d3f6895b475a17e276912e4dc0c9292"
+      "sha256": "dd940bedea3676bf568762796156d194b370f045fc936b208aa60112d3bb44ca"
     },
     {
       "path": "src/lib/stores/demo-content-resolver.ts",
-      "sha256": "3266c470abbc43db3ec1a860cd89242a6aba59fc179c8008613e274eff756180"
+      "sha256": "b4b8783a94542d6dbde14f875559b3112eaec4562752f7b3110ffd3f5019aed7"
     },
     {
       "path": "src/lib/stores/demo-samples.ts",
@@ -1967,15 +1975,15 @@
     },
     {
       "path": "src/types/bal.ts",
-      "sha256": "a3a467a32e94e0aa87a620c32c3e6b979c77f647c4f0f98c803206faeb4b6acc"
+      "sha256": "309811dc56ef05ab0ee9e8af0cb6050878b620905fcd5b70c130b5fd65d45339"
     },
     {
       "path": "src/types/bar.ts",
-      "sha256": "03279c4a860e381c053ecc99b25142c32dc04074ffe3b8f86be6a3aa6c5fa49d"
+      "sha256": "0471d4c0ff7616c84d13e332f05267a0dbcdc72be6e0a2947aaafa4ffc309408"
     },
     {
       "path": "src/types/cafe.ts",
-      "sha256": "dc99360271615b1251f7dbe21bc3a6bba305d2c7b142c585e4f90348d9b4f377"
+      "sha256": "f285d24b88819ac3862c9753466626bdcea9225eb5fafe7fd03e506532faeecc"
     },
     {
       "path": "src/types/contract.ts",
@@ -2011,7 +2019,7 @@
     },
     {
       "path": "src/types/izakaya-casual.ts",
-      "sha256": "996db1bbec10f29ec5ac7b068c88bcae3ab8f09fe1a8f644a7d706cbb39e3b05"
+      "sha256": "84349f15a6dad0373c70c58f46175b4334e59b52731fc07d3d495bf177fb868f"
     },
     {
       "path": "src/types/luxury-izakaya.ts",
@@ -2019,7 +2027,7 @@
     },
     {
       "path": "src/types/store.ts",
-      "sha256": "0c78019508ed1a870bdbdfc85bd60ed7fdcb7d9c641c27d8717543f4acd76ff8"
+      "sha256": "6af92c00bdb579cc7368dfc195020a4eedfa3736d1b7f53affdf324697e087c7"
     },
     {
       "path": "supabase/migrations/001_initial_schema.sql",
@@ -2156,6 +2164,10 @@
     {
       "path": "tests/demo-image-lifecycle.test.cjs",
       "sha256": "2bd33e688559ed6e53b52bc5ed306688d5471968ffb2c3a4d3ed5f912d7e0dfa"
+    },
+    {
+      "path": "tests/editor-display-regression.test.cjs",
+      "sha256": "e390f37194b822867c75a03b6e4de703a295b317316a119e4e82435bb1f78675"
     },
     {
       "path": "tests/image-signature.test.cjs",
