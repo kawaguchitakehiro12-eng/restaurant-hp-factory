@@ -24,6 +24,6 @@ try{
  // Runtime-only Secret is never passed to the Next build process.
  const result=cp.spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build'],{cwd:root,env,stdio:'inherit',windowsHide:true});
  if(result.status!==0)throw Error('VERIFY_NEXT_BUILD_FAILED');
- verify();require('../scripts/release/scan-artifacts.cjs').scanArtifacts(root,Buffer.from(p.SUPABASE_SERVICE_ROLE_KEY));
+ verify();require('../scripts/preview/scan-artifacts.cjs').scanArtifacts(root,Buffer.from(p.SUPABASE_SERVICE_ROLE_KEY));
  console.log('PASS: EDITOR_FULL_BUILD_RUNTIME_SECRET_EXCLUDED_PREVIEW_ONLY');
 }catch(e){console.error(/^VERIFY_[A-Z_]+$/.test(e?.message??'')?e.message:'VERIFY_BUILD_STOPPED');process.exitCode=1;}
