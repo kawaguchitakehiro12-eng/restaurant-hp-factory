@@ -48,11 +48,12 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
   }
 
   return {
-    async listPage(offset) {
-      const {data,error,count}=await db().from('demo_sites').select(SITE_SELECT,{count:'exact'}).order('created_at',{ascending:false}).order('id').range(offset,offset);
+    async listPage(offset,summary=false) {
+      const {data,error,count}=await db().from('demo_sites').select(summary?'*, store_content(updated_at)':SITE_SELECT,{count:'exact'}).order('created_at',{ascending:false}).order('id').range(offset,offset+(summary?99:0));
       if(error)throw error;
       if(count===null)throw new Error('店舗一覧の件数を確認できません。');
-      return {sites:await Promise.all((data as DemoSiteWithContentRow[]).map(rowToSite)),total:count};
+      const sites=await Promise.all((data as DemoSiteWithContentRow[]).map(rowToSite));
+      return {sites:summary?sites.map(site=>({...site,content:undefined,contentLoaded:false as const})):sites,total:count};
     },
     async list() {
       const { data, error } = await db()
@@ -101,6 +102,7 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
     },
 
     async update(site) {
+      if(site.contentLoaded===false)throw new Error("一覧情報だけでは保存できません。編集内容を読み込んでください。");
       if(process.env.NODE_ENV==="production"&&process.env.OPERATOR_ATOMIC_WRITES_ENABLED!=="true")throw new Error("Production operator saves require the approved atomic-save RPC.");
       if(process.env.OPERATOR_ATOMIC_WRITES_ENABLED==="true"){
         const {error}=await db().rpc("save_operator_demo_v1",{p_site:demoSiteToRow(site),p_content:site.content?ensureDemoContent(site.content):null,p_photos:site.content?extractPhotosFromContent(site.id,site.content):null,p_create:false,p_expected_updated_at:site.contentRevision??null});

@@ -102,6 +102,8 @@ export type DemoSite = {
   lastUpdatedAt: string;
   /** Optimistic revision of store_content; not a database column on demo_sites. */
   contentRevision?: string | null;
+  /** Summary rows are never writable; load the full record before editing. */
+  contentLoaded?: false;
   isNewlyCreated?: boolean;
   customerId?: string;
   contractStartDate?: string;

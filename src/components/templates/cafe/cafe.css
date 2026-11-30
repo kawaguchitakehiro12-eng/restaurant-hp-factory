@@ -1656,3 +1656,10 @@
 /* User-entered English tokens must wrap within narrow grid/flex tracks. */
 .cafe-template { overflow-wrap:anywhere; }
 .cafe-template .cafe-header-logo { display:block; min-width:0; max-width:min(50vw,22rem); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+
+/* Sparse registered galleries fill the available width without empty mosaic cells. */
+.cafe-template .cafe-gallery-mosaic--compact { grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); grid-auto-rows: auto; }
+.cafe-template .cafe-gallery-mosaic.cafe-gallery-mosaic--compact > * { grid-column:auto; grid-row:auto; margin-top:0; }
+.cafe-template .cafe-gallery-mosaic--compact .cafe-gallery-cell { aspect-ratio:4/3; min-height:0; height:auto; }
+.cafe-template .cafe-ledger-name { flex:1 1 auto; min-width:0; text-wrap:pretty; line-break:strict; letter-spacing:0.025em; }
+.cafe-template .cafe-ledger-dots { flex:0 0 0.75rem; min-width:0; }

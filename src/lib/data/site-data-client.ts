@@ -36,6 +36,19 @@ export async function fetchDemoSitesFromApi(): Promise<DemoSite[]> {
   throw new Error('店舗一覧の取得上限を超えました。');
 }
 
+export async function fetchDemoSiteSummariesFromApi():Promise<DemoSite[]>{
+ const sites:DemoSite[]=[];let total:number|null=null;
+ for(let offset=0;offset<100000;){
+  const page=await parseJson<{sites:DemoSite[];total:number}>(await browserApiFetch('/api/demo-sites?summary=1&offset='+offset,{cache:'no-store'}));
+  if(!Number.isInteger(page.total)||page.total<0||(total!==null&&page.total!==total)||page.sites.length>100)throw new Error('店舗一覧が更新されました。再読み込みしてください。');
+  total=page.total;
+  if(page.sites.some(site=>site.content!==undefined||site.contentLoaded!==false||sites.some(old=>old.id===site.id)))throw new Error('店舗一覧の応答を確認できません。');
+  if(new Set(page.sites.map(site=>site.id)).size!==page.sites.length)throw new Error('店舗一覧が重複しています。');
+  sites.push(...page.sites);offset=sites.length;if(offset===total)return sites;if(!page.sites.length)throw new Error('店舗一覧を最後まで取得できません。');
+ }
+ throw new Error('店舗一覧の取得上限を超えました。');
+}
+
 export async function fetchDemoSiteBySlugFromApi(slug: string): Promise<DemoSite | null> {
   const response = await browserApiFetch(`/api/demo-sites/by-slug/${encodeURIComponent(slug)}`, {
     cache: "no-store",
@@ -55,6 +68,7 @@ export async function createDemoSiteViaApi(site: DemoSite): Promise<DemoSite> {
 }
 
 export async function updateDemoSiteViaApi(site: DemoSite): Promise<DemoSite> {
+  if(site.contentLoaded===false)throw new Error("一覧情報だけでは保存できません。編集画面を読み込んでください。");
   try { const saved=await parseJson<DemoSite>(
     await browserApiFetch(`/api/demo-sites/${encodeURIComponent(site.id)}`, {
       method: "PATCH",

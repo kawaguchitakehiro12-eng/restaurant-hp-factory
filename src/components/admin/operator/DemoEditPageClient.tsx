@@ -1,6 +1,6 @@
 "use client";
 import {SaveResultUnknownError} from '@/lib/browser/api-fetch';
-import {isConfirmedSiteSave} from '@/lib/data/site-data-client';
+import {fetchDemoSiteBySlugFromApi,isConfirmedSiteSave} from '@/lib/data/site-data-client';
 import {browserApiFetch,readApiJson} from '@/lib/browser/api-fetch';
 import {ConfirmDeleteButton} from "@/components/ui/ConfirmDeleteButton";
 
@@ -67,10 +67,13 @@ export function DemoEditPageClient() {
   const unknownAttempt=useRef<DemoSite|null>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   const syncKeyRef = useRef<string | null>(null);
+  const [detailFailure,setDetailFailure]=useState<{slug:string;message:string}|null>(null);
+  const [detailRetry,setDetailRetry]=useState(0);
+  useEffect(()=>{if(!source || source.contentLoaded!==false)return;let cancelled=false;void fetchDemoSiteBySlugFromApi(slug).then(full=>{if(!full)throw new Error("店舗を取得できません。");if(!cancelled)applySavedSite(full)}).catch(error=>{if(!cancelled)setDetailFailure({slug,message:error instanceof Error?error.message:"本文を取得できません。"})});return()=>{cancelled=true};},[source,slug,applySavedSite,detailRetry]);
   const sourceSyncKey = source ? `${source.id}:${source.contentRevision??source.lastUpdatedAt}` : null;
 
   useEffect(() => {
-    if (!source || !sourceSyncKey) return;
+    if (!source || source.contentLoaded===false || !sourceSyncKey) return;
     if (!shouldSyncDemoDraft({ currentSiteId: draft?.id ?? null, syncedKey: syncKeyRef.current, incomingSiteId: source.id, incomingKey: sourceSyncKey, dirty })) return;
     syncKeyRef.current = sourceSyncKey;
     setDraft({
@@ -80,6 +83,7 @@ export function DemoEditPageClient() {
     setDirty(false);
   }, [source, sourceSyncKey, setDirty, draft?.id, dirty]);
 
+  if(source?.contentLoaded===false)return <div className="admin-edit-empty" role={detailFailure?.slug===slug?'alert':'status'}><p>{detailFailure?.slug===slug?detailFailure.message:'この店舗の編集内容を読み込んでいます…'}</p>{detailFailure?.slug===slug&&<button type="button" className="admin-btn admin-btn--secondary" onClick={()=>{setDetailFailure(null);setDetailRetry(n=>n+1)}}>再読み込み</button>}</div>;
   if (!hydrated) {
     return (
       <div className="admin-edit-empty">
@@ -88,6 +92,7 @@ export function DemoEditPageClient() {
     );
   }
 
+  if(source&&!draft)return <div role="status" className="admin-edit-empty">編集画面を準備しています…</div>;
   if (!source || !draft) {
     return (
       <div className="admin-edit-empty">

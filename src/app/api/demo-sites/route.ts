@@ -19,7 +19,7 @@ export async function GET(request?:Request) {
     if(offset!==null){
       if(!/^(0|[1-9][0-9]{0,5})$/.test(offset))return NextResponse.json({error:'一覧ページが不正です。'},{status:400});
       if(!repository.listPage)return NextResponse.json({error:'一覧の分割取得を利用できません。'},{status:503});
-      return NextResponse.json(await repository.listPage(Number(offset)),{headers:{'Cache-Control':'no-store'}});
+      return NextResponse.json(await repository.listPage(Number(offset),request?new URL(request.url).searchParams.get('summary')==='1':false),{headers:{'Cache-Control':'no-store'}});
     }
     const sites = await repository.list();
     return NextResponse.json(sites);

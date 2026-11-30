@@ -20,6 +20,7 @@ export async function GET(_request:Request,{params}:Context) {
  try {const user=await requireCustomerUser();return NextResponse.json(await getCustomerSite(user.id,(await params).slug),{headers});}catch(error){return failure(error);}
 }
 export async function PATCH(request:Request,{params}:Context) {
+ let writeStarted=false;
  try {
   if(!isSameOriginRequest(request)) return NextResponse.json({error:"リクエスト元を確認できません。"},{status:403,headers});
   if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return NextResponse.json({error:"JSON形式で送信してください。"},{status:415,headers});
@@ -38,6 +39,7 @@ export async function PATCH(request:Request,{params}:Context) {
   await assertCustomerMedia(save.content,current.id);
   if(mediaDevelopmentEnabled())await syncDevelopmentPolicy(user.id,current.id,slug,save.content);
   try{save.content.photos.logo=await sanitizeLogo(save.content.photos.logo)}catch{throw new CustomerInputError("ロゴ画像を検証できません。形式・容量を確認してください。");}
+  writeStarted=true;
   const {error}=await createAdminDbClient().rpc("save_customer_site_content",{p_user_id:user.id,p_slug:slug,p_content:save.content,p_expected_updated_at:save.revision});
   if(error){
     if(["PT409","40001"].includes(error.code))return NextResponse.json({error:"別の画面で更新されています。再読み込みしてから編集してください。"},{status:409,headers});
@@ -46,5 +48,5 @@ export async function PATCH(request:Request,{params}:Context) {
   }
   if(mediaDevelopmentEnabled())await syncDevelopmentPolicy(user.id,current.id,slug);
   return NextResponse.json(await getCustomerSite(user.id,slug),{headers});
- }catch(error){return failure(error);}
+ }catch(error){const response=failure(error);if(!writeStarted)response.headers.set("X-SAKUPAGE-Save-Result","not-started");return response;}
 }

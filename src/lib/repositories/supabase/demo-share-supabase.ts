@@ -146,11 +146,12 @@ export function createSupabaseDemoShareRepository(): DemoShareRepository {
     },
 
     async revoke(id) {
-      const { error } = await db()
+      const { data,error } = await db()
         .from("demo_shares")
         .update({ is_active: false, updated_at: new Date().toISOString() })
-        .eq("id", id);
+        .eq("id", id).select("id,is_active").maybeSingle();
       if (error) throw error;
+      if(!data||data.id!==id||data.is_active!==false)throw new Error("無効化結果を確認できません。");
     },
 
     async extend(id, expiryOption) {

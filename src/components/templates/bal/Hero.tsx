@@ -61,11 +61,6 @@ export function Hero({ data }: HeroProps) {
       </div>
 
       <div className="bal-shell bal-hero-strip">
-        <div className="bal-hero-intro">
-
-
-
-        </div>
 
         <div className="bal-hero-side">
           <ul className="bal-hero-facts">

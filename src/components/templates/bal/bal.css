@@ -2149,3 +2149,14 @@
 /* User-entered English tokens must wrap within narrow grid/flex tracks. */
 .bal-template { overflow-wrap:anywhere; }
 .bal-template .bal-logo { display:block; min-width:0; max-width:min(50vw,22rem); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+
+/* Single content row: the legacy two-row arch must not create an empty hero row. */
+.bal-template .bal-hero-type { display:block; align-self:center; min-width:0; opacity:1; transform:none; animation:none; }
+.bal-template .bal-hero-name { opacity:1; transform:none; animation:none; }
+.bal-template .bal-hero-intro:empty { display:none; }
+.bal-template .bal-hero-strip { grid-template-columns:minmax(0,1fr); }
+@media(min-width:1024px) {
+ .bal-template .bal-hero-stage { grid-template-rows:auto; align-items:center; }
+ .bal-template .bal-hero-arch { grid-row:1; grid-column:2; aspect-ratio:4/5; width:100%; align-self:center; }
+ .bal-template .bal-hero-strip { margin-top:1.25rem; }
+}

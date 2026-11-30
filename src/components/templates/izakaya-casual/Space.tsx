@@ -89,7 +89,7 @@ export function Space({ space, galleryImages = [] }: SpaceProps) {
         subtitle={space.features.length ? space.description : undefined}
       />
 
-      <div className="izk-space-seats">
+      {(seats.counter || seats.table || seats.total) && <div className="izk-space-seats">
         {seats.counter ? (
           <div className="izk-space-seat">
             <p className="izk-space-seat-label">カウンター</p>
@@ -108,7 +108,7 @@ export function Space({ space, galleryImages = [] }: SpaceProps) {
             <p className="izk-space-seat-value">{seats.total}</p>
           </div>
         ) : null}
-      </div>
+      </div>}
 
       <div className="izk-space-scenes">
         {scenes.map((scene, i) => (
@@ -144,7 +144,7 @@ export function Space({ space, galleryImages = [] }: SpaceProps) {
         ))}
       </div>
 
-      {space.title ? (
+      {space.title && !scenes.some(scene=>scene.title===space.title) ? (
         <p className="izk-space-caption">{space.title}</p>
       ) : null}
     </IzakayaSection>

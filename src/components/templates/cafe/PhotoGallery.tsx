@@ -57,7 +57,7 @@ export function PhotoGallery({ galleryImages, interior }: PhotoGalleryProps) {
       </div>
 
       {galleryImages.length > 0 ? (
-        <StaggerContainer className="cafe-gallery-mosaic">
+        <StaggerContainer className={`cafe-gallery-mosaic${galleryImages.length < 6 ? " cafe-gallery-mosaic--compact" : ""}`}>
           {galleryImages.map((image, index) => (
             <StaggerItem key={image.src} className={cafeGalleryClass(index)}>
               <figure className="cafe-gallery-cell">

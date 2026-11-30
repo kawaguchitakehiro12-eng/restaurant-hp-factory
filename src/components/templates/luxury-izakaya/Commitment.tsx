@@ -22,6 +22,7 @@ function rowClassForIndex(index: number): string {
 }
 
 export function Commitment({ commitments }: CommitmentProps) {
+  if (!commitments.length) return null;
   return (
     <LuxurySection id="commitment" className="atm-surface atm-surface--ink" dark wide bleed>
       <div className="mx-auto max-w-6xl px-6 sm:px-10 md:px-14 lg:px-20 xl:px-24">

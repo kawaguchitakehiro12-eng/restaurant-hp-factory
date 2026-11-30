@@ -27,7 +27,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     if (body.action === "revoke") {
       await repo.revoke(id);if(mediaDevelopmentEnabled())await runDevelopmentMediaSync();
-      return NextResponse.json({ ok: true });
+      return NextResponse.json({ok:true,id,isActive:false},{headers:{"Cache-Control":"no-store"}});
     }
 
     if (body.action === "extend") {

@@ -25,7 +25,8 @@ import {
   deleteCustomerViaApi,
   deleteDemoSiteViaApi,
   fetchCustomersFromApi,
-  fetchDemoSitesFromApi,
+  fetchDemoSiteSummariesFromApi,
+  fetchDemoSiteBySlugFromApi,
   isSupabaseConfigured,
   updateDemoSiteViaApi,
 } from "@/lib/data/site-data-client";
@@ -138,7 +139,7 @@ export function OperatorAdminProvider({ children }: { children: ReactNode }) {
       if (useRemote) {
         try {
           const [siteResult, customerResult] = await Promise.allSettled([
-            fetchDemoSitesFromApi(),
+            fetchDemoSiteSummariesFromApi(),
             fetchCustomersFromApi(),
           ]);
           if (!cancelled) {
@@ -294,11 +295,13 @@ export function OperatorAdminProvider({ children }: { children: ReactNode }) {
     async (demoSiteId: string) => {
       const target = demoSites.find((d) => d.id === demoSiteId);
       if (!target) return;
-      const lost = markDemoAsLost(target);
+      const full=target.contentLoaded===false?await runRemote(()=>fetchDemoSiteBySlugFromApi(target.storeSlug)):target;
+      if(!full)throw new Error('店舗を取得できません。');
+      const lost = markDemoAsLost(full);
       await persistDemoSite(lost);
       setDemoSites((prev) => prev.map((d) => (d.id === demoSiteId ? lost : d)));
     },
-    [demoSites, persistDemoSite]
+    [demoSites, persistDemoSite, runRemote]
   );
 
   const deleteDemoSite = useCallback(

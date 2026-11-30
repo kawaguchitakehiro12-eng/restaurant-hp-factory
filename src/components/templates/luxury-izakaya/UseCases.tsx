@@ -8,6 +8,7 @@ type UseCasesProps = {
 };
 
 export function UseCases({ useCases }: UseCasesProps) {
+  if (!useCases.length) return null;
   return (
     <LuxurySection id="occasions" wide className="luxury-section--mist">
       <LuxurySectionHeading

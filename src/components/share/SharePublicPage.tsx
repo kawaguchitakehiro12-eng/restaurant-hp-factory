@@ -40,6 +40,7 @@ export function SharePublicPage({ shareToken, applicationEnabled=false }: ShareP
   >("loading");
 
   const [mediaRefresh,setMediaRefresh]=useState(0);
+  useEffect(()=>{const refresh=()=>{setState('loading');setMediaRefresh(v=>v+1)};const show=(event:PageTransitionEvent)=>{if(event.persisted)refresh()};const visible=()=>{if(document.visibilityState==='visible')refresh()};window.addEventListener('pageshow',show);document.addEventListener('visibilitychange',visible);return()=>{window.removeEventListener('pageshow',show);document.removeEventListener('visibilitychange',visible)}},[]);
   useEffect(()=>{if(process.env.NEXT_PUBLIC_MEDIA_UPLOAD_ENABLED!=='development')return;const timer=setInterval(()=>setMediaRefresh(v=>v+1),120000);return()=>clearInterval(timer)},[]);
   useEffect(() => {
     let cancelled = false;

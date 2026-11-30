@@ -1,14 +1,15 @@
 "use client";
 import {ConfirmDeleteButton} from "@/components/ui/ConfirmDeleteButton";
 
-import {browserApiFetch,apiErrorMessage,readApiJson} from "@/lib/browser/api-fetch";
+import {SaveResultUnknownError} from "@/lib/browser/api-fetch";
+import {saveCustomerContent,confirmCustomerSave,CustomerSaveRejected} from "@/lib/customer/save-client";
 import {useEffect,useRef,useState} from "react";
 import {installUnsavedChangesGuard} from "@/lib/browser/unsaved-changes";
 
 import {MediaUploadContext} from './MediaUploadContext';
 import {LogoUpload} from '@/components/customer/LogoUpload';
 import {ImageUploadField} from "@/components/admin/ImageUploadField";
-import {serializeSaveBody} from "@/lib/data/json-body";
+
 
 import {parseCustomerSaveResponse} from "@/lib/customer/save-response";
 import {parseCustomerContent} from "@/lib/customer/validation";
@@ -25,25 +26,22 @@ type Tab=typeof tabs[number][0];
 export function CustomerSiteEditor({initial,initialTab='basic',persist}:{initial:CustomerSite;initialTab?:Tab;persist?:(content:CustomerContent,revision:string|null)=>Promise<CustomerSite>}) {
  const [site,setSite]=useState(initial),[draft,setDraft]=useState<CustomerContent>(initial.content),[tab,setTab]=useState<Tab>(initialTab);
  const [dirty,setDirty]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[conflict,setConflict]=useState(false),[expired,setExpired]=useState(false),[accessBlocked,setAccessBlocked]=useState(false);
+ const [unknown,setUnknown]=useState(false);
+ const uncertain=useRef<{site:CustomerSite;content:CustomerContent}|null>(null);
  const discarding=useRef(false),inFlight=useRef(false),editorRef=useRef<HTMLFieldSetElement>(null);
  useEffect(()=>installUnsavedChangesGuard(()=>!discarding.current&&(dirty||saving)),[dirty,saving]);
  function edit(next:CustomerContent){setDraft(next);setDirty(true);setMessage('');setError('');}
  function basic(key:keyof DemoBasicInfo,value:string|string[]){edit({...draft,basicInfo:{...draft.basicInfo,[key]:value}});}
  async function save() {
   if(editorRef.current?.querySelector('[aria-busy="true"]')){setError("画像を処理しています。完了してから保存してください。");return;}
-  if(inFlight.current||!dirty||conflict||accessBlocked)return;inFlight.current=true;setSaving(true);setError('');setMessage('');
+  if(inFlight.current||uncertain.current||!dirty||conflict||accessBlocked)return;inFlight.current=true;setSaving(true);setError('');setMessage('');
   try {
    const content=parseCustomerContent(draft);
    if(persist){const updated=parseCustomerSaveResponse(await persist(content,site.revision),site);setSite(updated);setDraft(updated.content);setDirty(false);setMessage('サーバーに保存しました。');return;}
-   const response=await browserApiFetch(`/api/customer/sites/${encodeURIComponent(site.slug)}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:serializeSaveBody({content,revision:site.revision})});
-   if(response.status===401){setExpired(true);throw Error('ログインの有効期限が切れました。別タブでログインし直してから保存してください。');}
-   if(response.status===403||response.status===404){setAccessBlocked(true);throw Error('契約状態か、アクセス権が変更された可能性があります。入力内容を控えて運営へ確認してください。');}
-   const body=await readApiJson<CustomerSite & {error?:string}>(response);
-   if(response.status===409)setConflict(true);
-   if(!response.ok)throw Error(apiErrorMessage(body,response.status));
-   const updated=parseCustomerSaveResponse(body,site);setSite(updated);setDraft(updated.content);setDirty(false);setMessage('保存しました。公開停止中は外部には表示されません。');
-  }catch(error){setError(error instanceof Error?error.message:'保存できませんでした。時間をおいて再度お試しください。');}finally{inFlight.current=false;setSaving(false);}
+   const updated=await saveCustomerContent(site,content);setSite(updated);setDraft(updated.content);setDirty(false);setMessage('保存しました。公開停止中は外部には表示されません。');
+  }catch(error){if(error instanceof SaveResultUnknownError){uncertain.current={site,content:parseCustomerContent(draft)};setUnknown(true);}if(error instanceof CustomerSaveRejected){if(error.status===401)setExpired(true);if(error.status===403||error.status===404)setAccessBlocked(true);if(error.status===409)setConflict(true);}setError(error instanceof Error?error.message:'保存できませんでした。時間をおいて再度お試しください。');}finally{inFlight.current=false;setSaving(false);}
  }
+ async function recheck(){const attempt=uncertain.current;if(!attempt||inFlight.current)return;inFlight.current=true;setSaving(true);try{const saved=await confirmCustomerSave(attempt.site,attempt.content);setSite(saved);if(JSON.stringify(draft)===JSON.stringify(attempt.content)){setDraft(saved.content);setDirty(false);}uncertain.current=null;setUnknown(false);setError('');setMessage('保存済み内容を確認しました。');}catch{setError('保存結果を確認できません。入力を保持しています。再保存せず、再確認してください。');}finally{inFlight.current=false;setSaving(false);}}
  const library=[...Object.entries(draft.photos).filter(([key,value])=>key!=='gallery'&&typeof value==='string'&&['hero','interior','food','exterior','logo'].includes(key)).map(([id,url])=>({id,url:String(url),alt:id})),...draft.photos.gallery.map(p=>({id:p.id,url:p.url,alt:p.alt})),...draft.menus.map(m=>({id:'menu-'+m.id,url:m.imageUrl,alt:m.name}))].filter(p=>p.url);
  function newId(){return crypto.randomUUID();}
  return <MediaUploadContext slug={site.slug}>
@@ -52,6 +50,7 @@ export function CustomerSiteEditor({initial,initialTab='basic',persist}:{initial
   <p className="customer-notice">① 編集する項目を選ぶ → ② 内容を変更 → ③「変更を保存」→ ④「サイトを確認」で保存済み内容を確認できます。</p>
   <nav className="customer-tabs" aria-label="編集する内容">{tabs.map(([key,label])=><button key={key} className={tab===key?'active':''} onClick={()=>setTab(key)} aria-current={tab===key?'page':undefined}>{label}</button>)}</nav>
   {error&&<div className="customer-notice customer-error" role="alert"><p>{error}</p>{expired&&<a href="/customer/login" target="_blank" rel="noopener noreferrer">別タブでログイン</a>}{accessBlocked&&<a href="/customer" target="_blank" rel="noopener noreferrer">別タブで利用可能な店舗を確認</a>}{conflict&&<button className="admin-btn admin-btn--secondary" onClick={()=>{if(window.confirm('未保存の変更を破棄して最新情報を読み込みますか？')){discarding.current=true;window.location.reload();}}}>最新情報を読み込む</button>}</div>}
+  {unknown&&<div className="customer-notice" role="status">保存結果が不明です。入力を保持しています。<button type="button" className="admin-btn admin-btn--secondary" disabled={saving} onClick={()=>void recheck()}>保存結果を再確認（読み取りのみ）</button></div>}
   {message&&<div className="customer-notice" role="status">{message}</div>}
   <fieldset ref={editorRef} className="customer-editor" disabled={saving} aria-busy={saving}>
   {tab==='basic'&&<section className="admin-card"><h2>店舗基本情報</h2><LogoUpload value={draft.photos.logo??""} onChange={logo=>edit({...draft,photos:{...draft.photos,logo}})}/><div className="customer-form-grid">{fields.map(([key,label])=><label key={key} className="admin-form-label">{label}<textarea rows={['concept','subCopy'].includes(key)?3:1} className="admin-form-input" value={draft.basicInfo[key]} maxLength={['mapEmbedUrl','instagramUrl','reservationUrl'].includes(key)?2048:4000} onChange={e=>basic(key,e.target.value)}/></label>)}<label className="admin-form-label">サブコピーの改行表示（1行ずつ）<textarea className="admin-form-input" rows={3} value={draft.basicInfo.subCopyLines.join('\n')} onChange={e=>basic('subCopyLines',e.target.value.split('\n'))}/></label></div></section>}
@@ -60,6 +59,6 @@ export function CustomerSiteEditor({initial,initialTab='basic',persist}:{initial
   {tab==='topics'&&<section className="admin-card"><h2>お知らせ</h2>{draft.topics.length===0&&<p>まだ登録されていません。</p>}{draft.topics.map(item=><div key={item.id} className="customer-item">{([['title','タイトル'],['date','日付'],['body','本文']] as const).map(([key,label])=><label key={key}>{label}{key==='body'?<textarea className="admin-form-input" rows={4} value={item.body} onChange={e=>edit({...draft,topics:draft.topics.map(x=>x.id===item.id?{...x,body:e.target.value}:x)})}/>:<input type={key==='date'&&!/^\d{4}\.\d{2}$/.test(item.date)?'date':'text'} className="admin-form-input" value={item[key]} onChange={e=>edit({...draft,topics:draft.topics.map(x=>x.id===item.id?{...x,[key]:e.target.value}:x)})}/>}</label>)}<div className="customer-item-actions"><label><input type="checkbox" checked={item.visible} onChange={e=>edit({...draft,topics:draft.topics.map(x=>x.id===item.id?{...x,visible:e.target.checked}:x)})}/> 表示する</label><ConfirmDeleteButton onConfirm={()=>edit({...draft,topics:draft.topics.filter(x=>x.id!==item.id)})}>削除</ConfirmDeleteButton></div></div>)}<button type="button" className="admin-btn admin-btn--secondary" disabled={draft.topics.length>=100} onClick={()=>edit({...draft,topics:[...draft.topics,{id:newId(),title:'',body:'',date:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'}),visible:true}]})}>＋ お知らせを追加</button></section>}
 
   </fieldset>
-  <div className="customer-save"><span role="status">{saving?'保存しています…':dirty?'未保存の変更があります':'すべて保存済みです'}</span><button type="button" className="admin-btn admin-btn--primary" disabled={!dirty||saving||conflict||accessBlocked} onClick={()=>void save()}>{saving?'保存中…':'変更を保存'}</button></div>
+  <div className="customer-save"><span role="status">{saving?'保存しています…':unknown?'保存結果が不明です':dirty?'未保存の変更があります':'すべて保存済みです'}</span><button type="button" className="admin-btn admin-btn--primary" disabled={!dirty||saving||unknown||conflict||accessBlocked} onClick={()=>void save()}>{saving?'保存中…':'変更を保存'}</button></div>
  </MediaUploadContext>;
 }

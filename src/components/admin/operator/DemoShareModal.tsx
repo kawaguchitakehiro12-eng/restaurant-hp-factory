@@ -49,6 +49,9 @@ function DemoShareModalInner({ demoSite, onClose, onShareUpdated }: DemoShareMod
   const [showQr, setShowQr] = useState(false);
   const [refreshedAt, setRefreshedAt] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmation,setConfirmation]=useState<{action:'revoke'|'regenerate'|'extend';id:string}|null>(null);
+  const [notice,setNotice]=useState('');const mutationLock=useRef(false);
+  const requestConfirmation=(action:'revoke'|'regenerate'|'extend')=>{if(share&&!loading){setError(null);setNotice('');setConfirmation({action,id:share.id});}};
 
   const [applicationRecipient,setApplicationRecipient]=useState(demoSite?.email??"");
   const [applicationNotice,setApplicationNotice]=useState("");
@@ -116,31 +119,34 @@ function DemoShareModalInner({ demoSite, onClose, onShareUpdated }: DemoShareMod
     } catch (cause) {
       fail(cause, "共有URLの発行に失敗しました");
     } finally {
+      mutationLock.current=false;
       setLoading(false);
     }
   };
 
   const handleRevoke = async () => {
-    if (!share) return;
-    if (!window.confirm("この共有URLを無効化しますか？")) return;
+    if (!share || loading || mutationLock.current) return;
+    mutationLock.current=true;
+
     setError(null);setCopied(null);
     setLoading(true);
     try {
       await revokeDemoShare(share.id);
       setShare({ ...share, isActive: false });
+      setNotice("共有URLを無効化しました。再度アクセスしても店舗情報は取得できません。");
       onShareUpdated?.();
     } catch (cause) {
-      fail(cause, "無効化に失敗しました");
+      fail(cause, cause instanceof Error?cause.message:"無効化の結果を確認できません。最新状態を取得してください。");
     } finally {
+      mutationLock.current=false;
       setLoading(false);
     }
   };
 
   const handleRegenerate = async () => {
-    if (!demoSite || !share) return;
-    if (!window.confirm("新しいURLを発行すると、現在のURLは無効になります。続けますか？")) {
-      return;
-    }
+    if (!demoSite || !share || loading || mutationLock.current) return;
+    mutationLock.current=true;
+
     setError(null);setCopied(null);
     setLoading(true);
     try {
@@ -150,13 +156,15 @@ function DemoShareModalInner({ demoSite, onClose, onShareUpdated }: DemoShareMod
     } catch (cause) {
       fail(cause, "再発行に失敗しました");
     } finally {
+      mutationLock.current=false;
       setLoading(false);
     }
   };
 
   const handleExtend = async () => {
-    if (!share) return;
-    if (!isDemoShareValid(share) && !window.confirm("このURLを再開して期限を延長しますか？以前のURLを知る人も再び閲覧できます。")) return;
+    if (!share || loading || mutationLock.current) return;
+    mutationLock.current=true;
+
     setError(null);setCopied(null);
     setLoading(true);
     try {
@@ -166,6 +174,7 @@ function DemoShareModalInner({ demoSite, onClose, onShareUpdated }: DemoShareMod
     } catch (cause) {
       fail(cause, "有効期限の更新に失敗しました");
     } finally {
+      mutationLock.current=false;
       setLoading(false);
     }
   };
@@ -370,7 +379,7 @@ function DemoShareModalInner({ demoSite, onClose, onShareUpdated }: DemoShareMod
                 <button
                   type="button"
                   className="admin-btn admin-btn--ghost"
-                  onClick={handleExtend}
+                  onClick={()=>shareValid?void handleExtend():requestConfirmation("extend")}
                   disabled={loading}
                 >
                   {shareValid ? "有効期限を延長" : "このURLを再開して期限を延長"}
@@ -378,7 +387,7 @@ function DemoShareModalInner({ demoSite, onClose, onShareUpdated }: DemoShareMod
                 <button
                   type="button"
                   className="admin-btn admin-btn--ghost"
-                  onClick={handleRegenerate}
+                  onClick={()=>requestConfirmation("regenerate")}
                   disabled={loading}
                 >
                   新しいURLを再発行
@@ -386,7 +395,7 @@ function DemoShareModalInner({ demoSite, onClose, onShareUpdated }: DemoShareMod
                 <button
                   type="button"
                   className="admin-btn admin-btn--ghost admin-btn--danger-text"
-                  onClick={handleRevoke}
+                  onClick={()=>requestConfirmation("revoke")}
                   disabled={loading}
                 >
                   共有URLを無効化
@@ -396,7 +405,9 @@ function DemoShareModalInner({ demoSite, onClose, onShareUpdated }: DemoShareMod
           </>
         )}
 
-        {error ? <p className="admin-form-error">{error}</p> : null}
+        {confirmation&&<div role="group" aria-label="共有URLの操作確認" className="admin-card"><p>{confirmation.action==='revoke'?'この共有URLを無効化しますか？以前のURLから店舗情報を取得できなくなります。':confirmation.action==='regenerate'?'新しいURLを発行すると現在のURLは無効になります。続けますか？':'このURLを再開しますか？以前のURLを知る人も再び閲覧できます。'}</p><button type="button" className="admin-btn admin-btn--primary" disabled={loading} onClick={()=>{const pending=confirmation;setConfirmation(null);if(!share||pending.id!==share.id){setError('共有URLが変更されました。最新状態を確認してください。');return;}if(pending.action==='revoke')void handleRevoke();else if(pending.action==='regenerate')void handleRegenerate();else void handleExtend();}}>{confirmation.action==='revoke'?'無効化する':'実行する'}</button><button type="button" className="admin-btn admin-btn--secondary" disabled={loading} onClick={()=>setConfirmation(null)}>キャンセル</button></div>}
+        {notice&&<p role="status">{notice}</p>}
+        {error ? <p role="alert" className="admin-form-error">{error}</p> : null}
 
         <div className="admin-modal-actions">
           <button type="button" className="admin-btn admin-btn--secondary" onClick={handleClose}>
