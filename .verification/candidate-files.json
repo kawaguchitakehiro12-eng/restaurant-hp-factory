@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "d5820cc6ce301ede2a71562138f80ab2e6e414c4",
+  "sourceCommit": "7ac715e0ce3a057a5c167794a04da95765250735",
   "files": [
     {
       "path": ".gitignore",
@@ -1103,7 +1103,7 @@
     },
     {
       "path": "src/components/templates/cafe/StoreInfo.tsx",
-      "sha256": "fd14d085e9e66a3bc771998a4f1f8bcc54691b1f672790006c2ef6a6ba68cd3e"
+      "sha256": "3333569c487d913ca61fbea259b48d0151e4229950d6b6e192d33009dc03879a"
     },
     {
       "path": "src/components/templates/cafe/cafe-mosaic.ts",

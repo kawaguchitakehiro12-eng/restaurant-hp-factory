@@ -48,7 +48,7 @@ export function StoreInfo({ store }: StoreInfoProps) {
             {store.instagramUrl ? (
               <CafeLink
                 href={store.instagramUrl}
-                label={store.instagramHandle || "Instagram"}
+                label={store.instagramHandle ? `Instagram ${store.instagramHandle}` : "Instagram"}
                 external
               />
             ) : null}
