@@ -46,7 +46,7 @@
 .managed-store.managed-store .bar-space-hero { min-height:0; aspect-ratio:4/3; }
 .managed-store.managed-store :is(.bar-section-heading-large,.bar-section-heading-bg) { position:static; font-size:clamp(2rem,5vw,5rem); opacity:.15; }
 .managed-store.managed-store .bal-hero-stage { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; gap:clamp(1.5rem,4vw,4rem); padding-block:3rem; min-height:0; }
-.managed-store.managed-store .bal-hero-type { position:static; width:100%; z-index:auto; }
+.managed-store.managed-store .bal-hero-type { display:block; position:static; width:100%; z-index:auto; }
 .managed-store.managed-store .bal-hero-eyebrow { font-size:.85rem; font-weight:700; letter-spacing:.12em; margin-bottom:1.5rem; white-space:normal; }
 .managed-store.managed-store .bal-hero-arch { position:relative; inset:auto; width:100%; height:auto; aspect-ratio:4/5; transform:none; margin:0; }
 .managed-store.managed-store .bal-hero-strip { padding-block:1.5rem; grid-template-columns:1fr; }

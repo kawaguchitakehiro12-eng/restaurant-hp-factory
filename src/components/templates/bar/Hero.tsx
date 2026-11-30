@@ -36,7 +36,7 @@ export function Hero({ data }: HeroProps) {
     <section className="bar-hero">
       <div className="bar-hero-panel">
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.9, delay: 0.2 }}
           className="bar-hero-copy-block"
@@ -85,7 +85,7 @@ export function Hero({ data }: HeroProps) {
 
       <div className="bar-hero-media-wrap">
         <motion.div
-          initial={{ opacity: 0, scale: 1.04 }}
+          initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.4, ease: [0.22, 0.1, 0.25, 1] }}
           className="bar-hero-media"
@@ -107,7 +107,7 @@ export function Hero({ data }: HeroProps) {
       </div>
 
       <motion.div
-        initial={{ opacity: 0 }}
+        initial={false}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8, delay: 1 }}
         className="bar-hero-scroll"

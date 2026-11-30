@@ -36,7 +36,7 @@ export function Hero({ data }: HeroProps) {
   return (
     <section className="bal-hero" aria-labelledby="bal-hero-title">
       <div className="bal-shell bal-hero-stage">
-        <div className="bal-hero-type"><p className="bal-hero-eyebrow">VINO · TAPAS · GOOD NIGHT.</p><h1 id="bal-hero-title" className="bal-hero-name">{store.name}</h1>{store.nameEn && <p>{store.nameEn}</p>}<p className="bal-hero-catch">{store.tagline}{data.taglineIsSample && <SampleLabel/>}</p>{store.heroMessage && <p className="bal-hero-msg">{store.heroMessage}</p>}<a href="#tapas" className="bal-btn bal-btn--bordeaux">メニューを見る</a></div>
+        <div className="bal-hero-type"><p className="bal-hero-eyebrow">VINO · TAPAS · GOOD NIGHT.</p><h1 id="bal-hero-title" className="bal-hero-name">{store.name}</h1>{store.nameEn && store.nameEn.toLocaleLowerCase()!==store.name.toLocaleLowerCase() && <p>{store.nameEn}</p>}<p className="bal-hero-catch">{store.tagline}{data.taglineIsSample && <SampleLabel/>}</p>{store.heroMessage && <p className="bal-hero-msg">{store.heroMessage}</p>}<a href="#tapas" className="bal-btn bal-btn--bordeaux">メニューを見る</a></div>
         <div className="bal-hero-arch" style={{ position: "relative" }}>
           <div className="bal-hero-arch-frame" style={{ position: "absolute", inset: 0 }}>
             <BalFillImage

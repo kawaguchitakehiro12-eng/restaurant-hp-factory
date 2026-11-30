@@ -38,7 +38,7 @@ export function Hero({ data }: HeroProps) {
     <section className="cafe-hero">
       <div className="cafe-hero-panel">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, delay: 0.15 }}
           className="cafe-hero-copy"
@@ -74,7 +74,7 @@ export function Hero({ data }: HeroProps) {
 
       <div className="cafe-hero-media-wrap">
         <motion.div
-          initial={{ opacity: 0, scale: 1.04 }}
+          initial={false}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.35, ease: [0.22, 0.1, 0.25, 1] }}
           className="cafe-hero-media"
@@ -95,7 +95,7 @@ export function Hero({ data }: HeroProps) {
       </div>
 
       <motion.div
-        initial={{ opacity: 0 }}
+        initial={false}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8, delay: 0.9 }}
         className="cafe-hero-scroll"

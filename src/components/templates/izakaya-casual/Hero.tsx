@@ -87,7 +87,7 @@ export function Hero({ data }: HeroProps) {
 
       <div className="izk-hero-body">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.08 }}
           className="izk-hero-copy"
@@ -104,7 +104,7 @@ export function Hero({ data }: HeroProps) {
         </motion.div>
 
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.22 }}
           className="izk-hero-board"
