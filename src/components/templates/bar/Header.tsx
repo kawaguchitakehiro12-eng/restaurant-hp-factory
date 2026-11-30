@@ -7,8 +7,7 @@ import type { BarStore } from "@/types/bar";
 
 const navItems = [
   { label: "Night", href: "#concept" },
-  { label: "Drinks", href: "#drinks" },
-  { label: "Food", href: "#food" },
+  { label: "Menu", href: "#drinks" },
   { label: "Space", href: "#space" },
   { label: "Gallery", href: "#gallery" },
   { label: "Notes", href: "#news" },

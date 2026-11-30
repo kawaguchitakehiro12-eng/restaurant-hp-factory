@@ -47,7 +47,7 @@ export function Concept({
           </ul>
         </FadeIn>
 
-        <FadeIn delay={0.12} className="cafe-concept-photo-wrap" direction="up">
+        {conceptImage && <FadeIn delay={0.12} className="cafe-concept-photo-wrap" direction="up">
           <figure className="cafe-concept-photo">
             <FlexibleImageFill
               src={conceptImage}
@@ -60,7 +60,7 @@ export function Concept({
             ) : null}
           </figure>
           <p className="cafe-concept-photo-caption">Space & light</p>
-        </FadeIn>
+        </FadeIn>}
       </div>
     </CafeSection>
   );

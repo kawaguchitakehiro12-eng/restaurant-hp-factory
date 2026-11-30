@@ -27,7 +27,7 @@ export function OurTable({ table, storeName, concept, conceptIsSample }: OurTabl
               {conceptIsSample ? <SampleLabel /> : null}
             </p>
           ) : null}
-          {table.description ? <p className="bal-table-desc">{table.description}</p> : null}
+          {table.description && table.description !== concept ? <p className="bal-table-desc">{table.description}</p> : null}
           {table.features.length > 0 ? (
             <ul className="bal-table-features">
               {table.features.map((feature) => (

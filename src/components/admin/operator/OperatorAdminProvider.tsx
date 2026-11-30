@@ -137,13 +137,15 @@ export function OperatorAdminProvider({ children }: { children: ReactNode }) {
     async function hydrate() {
       if (useRemote) {
         try {
-          const [sites, customerList] = await Promise.all([
+          const [siteResult, customerResult] = await Promise.allSettled([
             fetchDemoSitesFromApi(),
             fetchCustomersFromApi(),
           ]);
           if (!cancelled) {
-            setDemoSites(sites);
-            setCustomers(customerList);
+            if(siteResult.status==='rejected')throw siteResult.reason;
+            setDemoSites(siteResult.value);
+            if(customerResult.status==='fulfilled')setCustomers(customerResult.value);
+            else if(isApiAuthError(customerResult.reason))throw customerResult.reason;
           }
         } catch (error) {
           if (isApiAuthError(error)) {
@@ -375,6 +377,7 @@ export function OperatorAdminProvider({ children }: { children: ReactNode }) {
     ]
   );
 
+  if(!hydrated && !loadFailed) return <div role="status" className="admin-edit-empty">店舗情報を読み込んでいます…</div>;
   if(loadFailed) return <div className="admin-edit-empty" role="alert"><h1>管理データに接続できません</h1><p>通信状況と設定を確認してください。</p><button type="button" className="admin-btn admin-btn--primary" onClick={()=>window.location.reload()}>再読み込み</button></div>;
   return (
     <OperatorAdminContext.Provider value={value}>{children}</OperatorAdminContext.Provider>

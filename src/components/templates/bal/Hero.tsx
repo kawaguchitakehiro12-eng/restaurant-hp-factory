@@ -2,7 +2,7 @@ import {OptionalContactLink} from '@/components/public/OptionalContactLink';
 import { SampleLabel } from "@/components/demo/SampleLabel";
 import { BalFillImage } from "@/components/templates/bal/ui/BalFillImage";
 import { openTime, walkMinutes } from "@/components/templates/bal/nav";
-import type { BalData, BalPhoto } from "@/types/bal";
+import type { BalData } from "@/types/bal";
 import {
   heroObjectPositionClass,
   normalizeHeroFit,
@@ -23,33 +23,8 @@ type HeroProps = {
   >;
 };
 
-function TypeWindow({
-  photo,
-  shape,
-}: {
-  photo?: BalPhoto;
-  shape: "pill" | "circle";
-}) {
-  return (
-    <div
-      className={`bal-win bal-win--${shape} ${photo?.src ? "" : "bal-tile bal-tile--terracotta"}`}
-      style={{ position: "relative" }}
-      aria-hidden
-    >
-      {photo?.src ? (
-        <BalFillImage
-          src={photo.src}
-          alt=""
-          className="bal-photo object-cover"
-          sizes="(min-width: 1024px) 18rem, 40vw"
-        />
-      ) : null}
-    </div>
-  );
-}
-
 export function Hero({ data }: HeroProps) {
-  const { store, heroImage, heroImageIsSample, heroWindows, happyHour } = data;
+  const { store, heroImage, heroImageIsSample, happyHour } = data;
   const fitClass = normalizeHeroFit(data.heroImageFit) === "contain" ? "object-contain" : "object-cover";
   const positionClass = heroObjectPositionClass(
     normalizeHeroObjectPosition(data.heroObjectPosition)
@@ -61,23 +36,7 @@ export function Hero({ data }: HeroProps) {
   return (
     <section className="bal-hero" aria-labelledby="bal-hero-title">
       <div className="bal-shell bal-hero-stage">
-        <div className="bal-hero-type">
-          <div className="bal-hero-line bal-hero-line--1">
-            VINO
-            <TypeWindow photo={heroWindows[0]} shape="pill" />
-          </div>
-          <div className="bal-hero-line bal-hero-line--2">
-            <TypeWindow photo={heroWindows[1]} shape="circle" />
-            TAPAS
-            <span className="bal-hero-amp" aria-hidden>
-              &amp;
-            </span>
-          </div>
-          <div className="bal-hero-line bal-hero-line--3">
-            <span>GOOD</span> <span>NIGHT.</span>
-          </div>
-        </div>
-
+        <div className="bal-hero-type"><p className="bal-hero-eyebrow">VINO · TAPAS · GOOD NIGHT.</p><h1 id="bal-hero-title" className="bal-hero-name">{store.name}</h1>{store.nameEn && <p>{store.nameEn}</p>}<p className="bal-hero-catch">{store.tagline}{data.taglineIsSample && <SampleLabel/>}</p>{store.heroMessage && <p className="bal-hero-msg">{store.heroMessage}</p>}<a href="#tapas" className="bal-btn bal-btn--bordeaux">メニューを見る</a></div>
         <div className="bal-hero-arch" style={{ position: "relative" }}>
           <div className="bal-hero-arch-frame" style={{ position: "absolute", inset: 0 }}>
             <BalFillImage
@@ -103,15 +62,9 @@ export function Hero({ data }: HeroProps) {
 
       <div className="bal-shell bal-hero-strip">
         <div className="bal-hero-intro">
-          <h1 id="bal-hero-title" className="bal-hero-name">
-            {store.name}
-            {store.nameEn ? <span>{store.nameEn}</span> : null}
-          </h1>
-          <p className="bal-hero-catch">
-            {store.tagline}
-            {data.taglineIsSample ? <SampleLabel /> : null}
-          </p>
-          {store.heroMessage ? <p className="bal-hero-msg">{store.heroMessage}</p> : null}
+
+
+
         </div>
 
         <div className="bal-hero-side">

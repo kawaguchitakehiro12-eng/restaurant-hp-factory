@@ -34,7 +34,7 @@ function extractStats(features: string[]): SpaceStat[] {
 }
 
 export function Space({ space, detailImages = [] }: SpaceProps) {
-  if (!space.image && !space.title) return null;
+  if (!space.image) return null;
 
   const stats = extractStats(space.features);
   const detail = detailImages.filter((img) => img.src && img.src !== space.image).slice(0, 2);

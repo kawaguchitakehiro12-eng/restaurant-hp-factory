@@ -1,4 +1,4 @@
-import {browserApiFetch,apiErrorMessage,readApiJson} from "@/lib/browser/api-fetch";
+import {browserApiFetch,apiErrorMessage,readApiJson,SaveResultUnknownError} from "@/lib/browser/api-fetch";
 import {serializeSaveBody} from "@/lib/data/json-body";
 import type { CustomerAccount } from "@/types/admin";
 import type { DemoSite } from "@/types/demo";
@@ -16,13 +16,24 @@ async function parseJson<T>(response: Response): Promise<T> {
   throwIfAuthError(response);
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as { error?: string };
+    if(response.status>=500)throw new SaveResultUnknownError(apiErrorMessage(body,response.status));
     throw new Error(apiErrorMessage(body,response.status));
   }
   return readApiJson<T>(response);
 }
 
 export async function fetchDemoSitesFromApi(): Promise<DemoSite[]> {
-  return parseJson(await browserApiFetch("/api/demo-sites", { cache: "no-store" }));
+  const sites:DemoSite[]=[];let total:number|null=null;
+  for(let offset=0;offset<100000;offset++){
+    const page=await parseJson<{sites:DemoSite[];total:number}>(await browserApiFetch('/api/demo-sites?offset='+offset,{cache:'no-store'}));
+    if(!Number.isInteger(page.total)||page.total<0||page.sites.length>1||(total!==null&&total!==page.total))throw new Error('店舗一覧が更新されました。再読み込みしてください。');
+    total=page.total;
+    if(page.sites.some(site=>sites.some(existing=>existing.id===site.id)))throw new Error('店舗一覧の取得が重複しました。再読み込みしてください。');
+    sites.push(...page.sites);
+    if(sites.length===total)return sites;
+    if(!page.sites.length)throw new Error('店舗一覧を最後まで取得できませんでした。');
+  }
+  throw new Error('店舗一覧の取得上限を超えました。');
 }
 
 export async function fetchDemoSiteBySlugFromApi(slug: string): Promise<DemoSite | null> {
@@ -44,13 +55,26 @@ export async function createDemoSiteViaApi(site: DemoSite): Promise<DemoSite> {
 }
 
 export async function updateDemoSiteViaApi(site: DemoSite): Promise<DemoSite> {
-  return parseJson(
+  try { return await parseJson<DemoSite>(
     await browserApiFetch(`/api/demo-sites/${encodeURIComponent(site.id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: serializeSaveBody(site),
     })
-  );
+  ); } catch(error) {
+    if(!(error instanceof SaveResultUnknownError))throw error;
+    try {
+      const fresh=await parseJson<DemoSite>(await browserApiFetch('/api/demo-sites/'+encodeURIComponent(site.id),{cache:'no-store'}));
+      if (isConfirmedSiteSave(site,fresh)) return fresh;
+    } catch { /* No read result means uncertainty, never permission to repeat a write. */ }
+    throw error;
+  }
+}
+
+export function isConfirmedSiteSave(expected:DemoSite,fresh:DemoSite):boolean {
+  const canonical=(value:unknown):string=>JSON.stringify(value,(_key,item)=>item && typeof item==='object' && !Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
+  const keys=['storeName','storeSlug','templateId','address','phone','salesStatus','salesMemo','content'] as const;
+  return fresh.id===expected.id && Boolean(fresh.contentRevision) && fresh.contentRevision!==expected.contentRevision && keys.every(key=>canonical(fresh[key])===canonical(expected[key]));
 }
 
 export async function deleteDemoSiteViaApi(id: string): Promise<void> {

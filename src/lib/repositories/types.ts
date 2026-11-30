@@ -3,6 +3,7 @@ import type { DemoSite } from "@/types/demo";
 import type { DemoSiteContent } from "@/types/demo-content";
 
 export type DemoSiteRepository = {
+  listPage?:(offset:number)=>Promise<{sites:DemoSite[];total:number}>;
   list(): Promise<DemoSite[]>;
   findById(id: string): Promise<DemoSite | null>;
   findBySlug(slug: string): Promise<DemoSite | null>;

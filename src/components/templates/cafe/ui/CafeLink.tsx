@@ -21,6 +21,7 @@ export function CafeLink({
   sublabel,
   external = false,
 }: CafeLinkProps) {
+  if (!href?.trim()) return null;
   const externalProps = external
     ? { target: "_blank" as const, rel: "noopener noreferrer" }
     : {};

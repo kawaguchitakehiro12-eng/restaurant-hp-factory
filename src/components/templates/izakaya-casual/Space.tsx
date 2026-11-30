@@ -45,7 +45,7 @@ function buildScenes(
   galleryImages: IzakayaCasualGalleryImage[],
 ): Scene[] {
   const g = galleryImages;
-  if(space.features.length===0)return [{key:"registered",title:space.title,line:space.description,image:space.image,alt:space.title,isSample:space.isSample}];
+  if(space.features.length===0)return [{key:"registered",title:space.title,line:"",image:space.image,alt:space.title,isSample:space.isSample}];
   return [
     {
       key: "solo",
@@ -75,7 +75,7 @@ function buildScenes(
 }
 
 export function Space({ space, galleryImages = [] }: SpaceProps) {
-  if (!space.image && !space.title) return null;
+  if (!space.image) return null;
 
   const seats = extractSeats(space.features);
   const scenes = buildScenes(space, galleryImages);
@@ -85,8 +85,8 @@ export function Space({ space, galleryImages = [] }: SpaceProps) {
       <IzakayaSectionHeading
         light
         kicker="SPACE"
-        title="どんな使い方でも。"
-        subtitle={space.description || "気軽に、にぎやかに。"}
+        title={space.features.length ? "どんな使い方でも。" : "店内のご案内"}
+        subtitle={space.features.length ? space.description : undefined}
       />
 
       <div className="izk-space-seats">

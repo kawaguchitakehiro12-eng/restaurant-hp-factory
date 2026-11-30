@@ -83,6 +83,7 @@ export function MenuBoard({ menuItems }: MenuBoardProps) {
                   <span className="izk-menu-line-price izk-price">
                     {item.price}
                   </span>
+                  {item.description && <p className="izk-menu-line-description">{item.description}</p>}
                   {item.isSample ? <SampleLabel /> : null}
                 </li>
               ))}

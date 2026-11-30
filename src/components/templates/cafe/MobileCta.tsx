@@ -32,10 +32,9 @@ export function MobileCta({ store }: MobileCtaProps) {
         <span className="cafe-mobile-cta-kicker">Call</span>
         <span>電話</span>
       </OptionalContactLink>
-      <OptionalContactLink href={store.reservationUrl} className="cafe-mobile-cta-link cafe-mobile-cta-link--primary">
+      {store.reservationUrl && <OptionalContactLink href={store.reservationUrl} className="cafe-mobile-cta-link cafe-mobile-cta-link--primary">
         <span className="cafe-mobile-cta-kicker">Reserve</span>
-        <span>予約</span>
-      </OptionalContactLink>
+        <span>予約</span></OptionalContactLink>}
       <OptionalContactLink href={store.mapEmbedUrl?"#map":undefined} className="cafe-mobile-cta-link">
         <span className="cafe-mobile-cta-kicker">Access</span>
         <span>アクセス</span>

@@ -430,7 +430,7 @@ export function resolveDemoStore(rawDemo: DemoSite): ResolvedDemoStore {
       const slot = p.role === "hero" ? "hero" : p.role === "food" ? "food" : p.role === "exterior" ? "exterior" : "interior";
       const url = p.role === "gallery" ? p.url : urlIfUsable(content.photos[slot], excludedUrls);
       return {...p,url:url || "/branding/site-placeholder.svg"};
-    });
+    }).filter(p=>p.role==="hero" || p.url!=="/branding/site-placeholder.svg");
     const ext=store.templateExtensions;
     if(ext.templateType === "luxury-izakaya")store.templateExtensions={...ext,exclusivity:"",seats:"",story:bi.concept?[bi.concept]:[],useCases:[],commitments:[]};
     if(ext.templateType === "cafe")store.templateExtensions={...ext,conceptPoints:[],interior:{title:"店内",description:bi.concept,features:[],photoId:"photo-interior"}};

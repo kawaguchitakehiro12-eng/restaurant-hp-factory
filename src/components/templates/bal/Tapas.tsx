@@ -56,8 +56,8 @@ export function Tapas({ tapas }: TapasProps) {
 
       <ul ref={trackRef} className="bal-tapas-track" aria-label="タパス一覧">
         {tapas.map((item, index) => (
-          <li key={`${item.name}-${index}`} className="bal-tapa">
-            <div className="bal-tapa-plate" style={{ position: "relative", aspectRatio: "1 / 1" }}>
+          <li key={`${item.name}-${index}`} className={`bal-tapa ${!item.image ? "bal-tapa--text-only" : ""}`}>
+            {item.image && <div className="bal-tapa-plate" style={{ position: "relative", aspectRatio: "1 / 1" }}>
               <div className="bal-tapa-photo" style={{ position: "absolute", inset: 0 }}>
                 {item.image ? (
                   <BalFillImage
@@ -73,7 +73,7 @@ export function Tapas({ tapas }: TapasProps) {
               <span className="bal-tapa-no">{String(index + 1).padStart(2, "0")}</span>
               {item.badge ? <span className="bal-tapa-badge">{item.badge}</span> : null}
               {item.isSample ? <SampleLabel className="demo-sample-label--image" /> : null}
-            </div>
+            </div>}
             <div className="bal-tapa-body">
               {item.nameEn ? <p className="bal-tapa-en">{item.nameEn}</p> : null}
               <h3 className="bal-tapa-name">{item.name}</h3>

@@ -1,3 +1,4 @@
+import {formatMenuPrice} from './format-menu-price';
 import { buildBalData } from "@/lib/stores/bal-data";
 import { splitBarMenu } from "@/lib/stores/bar-menu-split";
 import { splitCafeMenu } from "@/lib/stores/cafe-menu-split";
@@ -51,7 +52,7 @@ export function toLuxuryIzakayaDataWithSamples(
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((item) => ({
       name: item.name,
-      price: item.price,
+      price: formatMenuPrice(item.price),
       image: item.imageUrl,
       description: item.description,
       isSample: sampleFlags.menuItemIds.includes(item.id),
@@ -102,7 +103,7 @@ export function toLuxuryIzakayaDataWithSamples(
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((item) => ({
         name: item.name,
-        price: item.price,
+        price: formatMenuPrice(item.price),
         note: item.note,
         featured: item.isFeatured,
       })),
@@ -138,7 +139,7 @@ export function toCafeDataWithSamples(
       registered: store.managedContent,
       name: item.name,
       nameEn: item.nameEn,
-      price: item.price,
+      price: formatMenuPrice(item.price),
       description: item.description,
       image: item.imageUrl,
       badge: item.badge,
@@ -229,7 +230,7 @@ export function toBarDataWithSamples(
       registered: store.managedContent,
       name: item.name,
       nameEn: item.nameEn,
-      price: item.price,
+      price: formatMenuPrice(item.price),
       description: item.description,
       image: item.imageUrl,
       badge: item.badge,
@@ -265,7 +266,7 @@ export function toBarDataWithSamples(
     conceptImage: concept?.url ?? "",
     conceptImageIsSample: Boolean(sampleFlags.photos.interior),
     space: {
-      image: spacePhoto?.url ?? concept?.url ?? hero?.url ?? "",
+      image: spacePhoto?.url ?? "",
       title: ext.space.title,
       description: ext.space.description,
       features: ext.space.features,
@@ -329,7 +330,7 @@ export function toIzakayaCasualDataWithSamples(
       registered: store.managedContent,
       name: item.name,
       nameEn: item.nameEn,
-      price: item.price,
+      price: formatMenuPrice(item.price),
       description: item.description,
       image: item.imageUrl,
       badge: item.badge,
@@ -370,12 +371,12 @@ export function toIzakayaCasualDataWithSamples(
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((item) => ({
         name: item.name,
-        price: item.price,
+        price: formatMenuPrice(item.price),
         note: item.note,
         featured: item.isFeatured,
       })),
     space: {
-      image: spacePhoto?.url ?? food?.url ?? hero?.url ?? "",
+      image: spacePhoto?.url ?? "",
       title: ext.space.title,
       description: ext.space.description,
       features: ext.space.features,

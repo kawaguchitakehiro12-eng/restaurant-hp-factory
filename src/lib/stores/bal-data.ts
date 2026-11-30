@@ -1,3 +1,4 @@
+import {formatMenuPrice} from './format-menu-price';
 import { splitBalMenu } from "@/lib/stores/bal-menu-split";
 import { getPhotoById, getPhotoByRole, getPhotosByRole } from "@/lib/stores/helpers";
 import type { HeroImageFit, HeroObjectPosition } from "@/types/hero-display";
@@ -80,7 +81,7 @@ export function buildBalData(
       registered: store.managedContent,
       name: item.name,
       nameEn: item.nameEn,
-      price: item.price,
+      price: formatMenuPrice(item.price),
       description: item.description,
       image: item.imageUrl,
       badge: item.badge,
@@ -124,7 +125,7 @@ export function buildBalData(
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((item) => ({
         name: item.name,
-        price: item.price,
+        price: formatMenuPrice(item.price),
         note: item.note,
         featured: item.isFeatured,
       })),

@@ -8,6 +8,7 @@ type StoryProps = {
 };
 
 export function Story({ store }: StoryProps) {
+  if(!store.story.some(p=>p.trim() && p!==store.concept))return null;
   return (
     <LuxurySection id="story" narrow className="luxury-section--washi">
       <LuxurySectionHeading
@@ -18,7 +19,7 @@ export function Story({ store }: StoryProps) {
       />
 
       <StaggerContainer className="luxury-story-list">
-        {store.story.map((paragraph) => (
+        {store.story.filter(p=>p!==store.concept).map((paragraph) => (
           <StaggerItem key={paragraph}>
             <p className="luxury-story-text">{paragraph}</p>
           </StaggerItem>

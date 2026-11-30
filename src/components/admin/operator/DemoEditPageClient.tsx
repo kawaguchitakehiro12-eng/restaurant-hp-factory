@@ -1,4 +1,7 @@
 "use client";
+import {SaveResultUnknownError} from '@/lib/browser/api-fetch';
+import {isConfirmedSiteSave} from '@/lib/data/site-data-client';
+import {browserApiFetch,readApiJson} from '@/lib/browser/api-fetch';
 import {ConfirmDeleteButton} from "@/components/ui/ConfirmDeleteButton";
 
 
@@ -51,15 +54,17 @@ export function DemoEditPageClient() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
   const router = useRouter();
-  const { getDemoSiteBySlug, saveDemoSite, isSlugTaken, hydrated, openShareModal } = useOperatorAdmin();
+  const { getDemoSiteBySlug, saveDemoSite, applySavedSite, isSlugTaken, hydrated, openShareModal } = useOperatorAdmin();
   const { showToast, setDirty, dirty } = useAdminUi();
 
   const source = getDemoSiteBySlug(slug);
   const [draft, setDraft] = useState<DemoSite | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveUnknown,setSaveUnknown]=useState(false);
   const [saveError,setSaveError]=useState("");
   const [saveSuccess,setSaveSuccess]=useState(false);
   const saveLock=useRef(false);
+  const unknownAttempt=useRef<DemoSite|null>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   const syncKeyRef = useRef<string | null>(null);
   const sourceSyncKey = source ? `${source.id}:${source.contentRevision??source.lastUpdatedAt}` : null;
@@ -164,6 +169,7 @@ export function DemoEditPageClient() {
   };
 
   const handleSave = async () => {
+    if(saveUnknown)return;
     if (saveLock.current) return;
     if (editorRef.current?.querySelector('[aria-busy="true"]')) {
       showToast("画像を処理しています", "処理が終わってから保存してください。", "error");
@@ -182,15 +188,17 @@ export function DemoEditPageClient() {
       content: ensureDemoContent(draft.content),
       lastUpdatedAt: todayIso(),
     };
+    unknownAttempt.current=saved;
     saveLock.current=true;
-    setSaving(true);setSaveError("");setSaveSuccess(false);
+    setSaving(true);setSaveError("");setSaveUnknown(false);setSaveSuccess(false);
     try {
       const fresh=await saveDemoSite(saved);
       setDraft({...fresh,content:ensureDemoContent(fresh.content)});
     } catch (error) {
+      setSaveUnknown(error instanceof SaveResultUnknownError);
       setSaveError(error instanceof Error?error.message+" 入力内容は保持されています。保存結果を確認してから再試行してください。":"保存結果を確認できません。入力内容は保持されています。");
       showToast(
-        "保存できませんでした",
+        error instanceof SaveResultUnknownError ? "保存結果が不明です" : "保存できませんでした",
         isApiAuthError(error)
           ? `${error.message}編集内容はこの画面に残っています。`
           : error instanceof Error ? `${error.message} 編集内容はこの画面に残っています。` : "通信または保存処理でエラーが発生しました。",
@@ -594,9 +602,13 @@ export function DemoEditPageClient() {
         </div>
       </SectionCard>
 
-      {saveError&&<div role="alert" className="customer-notice customer-error">保存失敗：{saveError}</div>}
+      {saveUnknown && <button type="button" className="admin-btn admin-btn--secondary" disabled={saving} onClick={async()=>{
+        if(!unknownAttempt.current)return;setSaving(true);
+        try {const response=await browserApiFetch('/api/demo-sites/'+encodeURIComponent(unknownAttempt.current.id),{cache:'no-store'});if(!response.ok)throw new Error('保存結果を取得できません。');const fresh=await readApiJson<DemoSite>(response);if(!isConfirmedSiteSave(unknownAttempt.current,fresh))throw new Error('現在の保存内容と一致しません。入力を控えて運営へ確認してください。');applySavedSite(fresh);const unchanged=isConfirmedSiteSave({...draft,contentRevision:unknownAttempt.current.contentRevision},fresh);setDraft(unchanged?fresh:{...draft,contentRevision:fresh.contentRevision});setDirty(!unchanged);setSaveUnknown(false);setSaveError('');setSaveSuccess(true);}catch(error){setSaveError(error instanceof Error?error.message:'保存結果不明です。');}finally{setSaving(false);}
+      }}>保存結果を確認（再保存しません）</button>}
+      {saveError&&<div role="alert" className="customer-notice customer-error">{saveUnknown ? "保存結果不明：" : "保存失敗："}{saveError}</div>}
       <div className="admin-save-bar admin-save-bar--fixed admin-save-bar--demo-edit">
-        <span role="status">{saving ? "保存しています…" : saveError?"保存失敗（入力は保持されています）":dirty ? "未保存の変更があります" : saveSuccess?"サーバーに保存しました":"保存済み内容を表示しています"}</span>
+        <span role="status">{saving ? "保存しています…" : saveError?(saveUnknown?"保存結果不明（再保存前に確認してください）":"保存失敗（入力は保持されています）"):dirty ? "未保存の変更があります" : saveSuccess?"サーバーに保存しました":"保存済み内容を表示しています"}</span>
         <a
           href={demoUrl}
           target="_blank"
@@ -610,7 +622,7 @@ export function DemoEditPageClient() {
           type="button"
           className="admin-btn admin-btn--primary"
           onClick={() => void handleSave()}
-          disabled={saving}
+          disabled={saving||saveUnknown}
         >
           {saving ? "保存中…" : "変更を保存"}
         </button>

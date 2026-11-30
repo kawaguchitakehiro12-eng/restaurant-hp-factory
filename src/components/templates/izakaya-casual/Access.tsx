@@ -57,6 +57,7 @@ export function Access({ store }: AccessProps) {
           </dl>
 
           <div id="reservation" className="izk-access-actions">
+            {store.instagramUrl && <a href={store.instagramUrl} target="_blank" rel="noopener noreferrer" className="izk-link">Instagram</a>}
             <IzakayaLink
               href={store.reservationUrl}
               variant="lantern"

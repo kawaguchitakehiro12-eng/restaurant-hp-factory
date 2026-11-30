@@ -48,6 +48,12 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
   }
 
   return {
+    async listPage(offset) {
+      const {data,error,count}=await db().from('demo_sites').select(SITE_SELECT,{count:'exact'}).order('created_at',{ascending:false}).order('id').range(offset,offset);
+      if(error)throw error;
+      if(count===null)throw new Error('店舗一覧の件数を確認できません。');
+      return {sites:await Promise.all((data as DemoSiteWithContentRow[]).map(rowToSite)),total:count};
+    },
     async list() {
       const { data, error } = await db()
         .from("demo_sites")

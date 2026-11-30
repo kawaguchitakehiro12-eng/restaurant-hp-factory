@@ -32,7 +32,7 @@ export function Hero({ data }: HeroProps) {
   const positionClass = heroObjectPositionClass(heroObjectPosition);
   const openHours = store.hours.weekday || store.hours.weekend;
   const enLine =
-    store.heroMessage?.trim() || "Coffee, food and slow mornings.";
+    store.heroMessage?.trim() || "";
 
   return (
     <section className="cafe-hero">
