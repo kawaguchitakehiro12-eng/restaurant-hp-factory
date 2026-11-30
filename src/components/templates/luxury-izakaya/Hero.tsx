@@ -40,7 +40,7 @@ export function Hero({ data }: HeroProps) {
     <section className="luxury-hero fixed inset-0 z-0 h-[100svh] w-full overflow-hidden">
       <div className="absolute inset-0">
         <motion.div
-          initial={{ scale: 1.04, opacity: 0 }}
+          initial={false}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 2.4, ease: [0.22, 0.1, 0.25, 1] }}
           className="relative h-full w-full"
@@ -64,7 +64,7 @@ export function Hero({ data }: HeroProps) {
 
       {verticalLine ? (
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={false}
           animate={{ opacity: 1 }}
           transition={{ duration: 1.2, delay: 0.9 }}
           className="luxury-hero-vertical"
@@ -76,7 +76,7 @@ export function Hero({ data }: HeroProps) {
 
       <div className="luxury-hero-inner">
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.05, delay: 0.3 }}
           className={`luxury-hero-copy${store.name.length>40 || (store.nameEn?.length??0)>80 ? " luxury-hero-copy--long" : ""}`}

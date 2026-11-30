@@ -31,7 +31,7 @@ export function FlexibleImageFill({
   if (shouldUseNativeImg(resolved)) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img onError={handleError} src={resolved} alt={displayAlt} className={`absolute inset-0 h-full w-full ${className}`} />
+      <img loading="eager" fetchPriority={priority?"high":"auto"} decoding="async" data-image-fallback={isPlaceholder?"true":undefined} onError={handleError} src={resolved} alt={displayAlt} className={`absolute inset-0 h-full w-full ${className}`} />
     );
   }
 

@@ -109,3 +109,14 @@
 
 .managed-store.managed-store .luxury-mosaic:has(> :only-child){grid-template-columns:minmax(0,1fr);max-width:65rem;margin-inline:auto}
 .managed-store.managed-store .luxury-mosaic > :only-child{grid-column:1/-1;grid-row:auto}
+
+/* Mobile follow-up: preserve visible content without decorative overlap. */
+.managed-store.managed-store .cafe-heading-en-large{position:static;transform:none;margin:0 0 .75rem;line-height:1.05;font-size:clamp(2.5rem,7vw,5rem)}
+.managed-store.managed-store .cafe-hero :is(.cafe-hero-name,.cafe-hero-en,.cafe-hero-tagline,.cafe-hero-hours){color:#302b26;opacity:1}
+.managed-store.managed-store .cafe-hero-hours{font-size:.9rem;letter-spacing:.08em}
+.managed-store.managed-store .bal-footer-logo{font-size:clamp(1.65rem,6vw,3rem);line-height:1.4;overflow-wrap:break-word;word-break:normal;text-wrap:balance}
+.managed-store.managed-store .izk-menu-genre{display:block}
+.managed-store.managed-store .izk-hero .registered-subcopy{color:#fff!important;background:#15100de6;text-shadow:0 1px 3px #000;opacity:1}
+.managed-store.managed-store :is(.luxury-heading-title,.luxury-hero-name){word-break:normal;overflow-wrap:break-word;text-wrap:balance;line-height:1.5;letter-spacing:.08em}
+.managed-store.managed-store .bar-mobile-cta{padding-bottom:env(safe-area-inset-bottom);grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+@media(max-width:767px){.managed-store.managed-store .luxury-hero-image{filter:brightness(.96) contrast(1.04) saturate(.95)}.managed-store.managed-store .cafe-hero-media-grade{background:none}.managed-store.managed-store .cafe-heading-en-large{font-size:2.5rem}}

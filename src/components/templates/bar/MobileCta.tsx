@@ -1,7 +1,6 @@
 "use client";
 
 import {OptionalContactLink} from '@/components/public/OptionalContactLink';
-import { useEffect, useState } from "react";
 import type { BarStore } from "@/types/bar";
 
 type MobileCtaProps = {
@@ -9,23 +8,12 @@ type MobileCtaProps = {
 };
 
 export function MobileCta({ store }: MobileCtaProps) {
-  const [hidden, setHidden] = useState(false);
   const phoneHref = `tel:${store.phone.replace(/[^\d+-]/g, "")}`;
 
-  useEffect(() => {
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      setHidden(y > lastY && y > 120);
-      lastY = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
     <nav
-      className={`bar-mobile-cta ${hidden ? "bar-mobile-cta--hidden" : ""}`}
+      className="bar-mobile-cta"
       aria-label="モバイルクイックアクション"
     >
       <OptionalContactLink href={phoneHref} phone className="bar-mobile-cta-link">

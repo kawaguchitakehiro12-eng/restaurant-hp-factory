@@ -69,12 +69,12 @@ export function MenuBoard({ menuItems }: MenuBoardProps) {
       <div className="izk-menu-board">
         {genres.map((genre) => (
           <FadeIn key={genre.name} className="izk-menu-genre">
-            <div className="izk-menu-genre-head" aria-hidden>
+            {!menuItems.some(i=>i.registered) && <div className="izk-menu-genre-head" aria-hidden>
               <span className="izk-menu-mark">
                 {GENRE_MARK[genre.name] ?? genre.name.slice(0, 1)}
               </span>
               <h3 className="izk-menu-genre-title">{genre.name}</h3>
-            </div>
+            </div>}
             <ul className="izk-menu-lines">
               {genre.items.map((item) => (
                 <li key={item.name} className="izk-menu-line">

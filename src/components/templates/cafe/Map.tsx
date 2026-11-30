@@ -1,3 +1,4 @@
+import {StoreMapEmbed} from '@/components/public/StoreMapEmbed';
 import { FadeIn } from "@/components/ui/FadeIn";
 import { CafeSection } from "@/components/templates/cafe/ui/CafeSection";
 import type { CafeStore } from "@/types/cafe";
@@ -34,15 +35,7 @@ export function Map({ store }: MapProps) {
         </FadeIn>
 
         <FadeIn delay={0.08} className="cafe-map-frame">
-          <div className="cafe-map-wrap">
-            <iframe
-              src={store.mapEmbedUrl}
-              title={`${store.name}の地図`}
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            />
-          </div>
+          <StoreMapEmbed url={store.mapEmbedUrl} title={`${store.name}の地図`}/>
         </FadeIn>
       </div>
     </CafeSection>

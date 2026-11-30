@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "fa8ecb4c95d96c7962563a0c37ad5e13009b9d9d",
+  "sourceCommit": "d65fbb0e72a07b781c3821747ca6c697e06610d7",
   "files": [
     {
       "path": ".gitignore",
@@ -559,7 +559,7 @@
     },
     {
       "path": "src/app/qa/templates/[slug]/page.tsx",
-      "sha256": "7c13170a306d50c0bb00c54cdbaba928f717f31c2b199f3fbc4189afacdd31ac"
+      "sha256": "0ed6e3b1dce52d006738f6c8bc7229c383e6d0fe2e9bbafba2b2ebad3aebdeee"
     },
     {
       "path": "src/app/share/[token]/page.tsx",
@@ -878,6 +878,10 @@
       "sha256": "6f1a6ae584116b892c5869592e6091ad2ce84bf9eef03012797eae6c9af6caf0"
     },
     {
+      "path": "src/components/public/PreviewMediaDiagnostics.tsx",
+      "sha256": "ff00b06d07e63893654d3e57de642c4f9ca8db156ff93c35bd61f6e3159e827d"
+    },
+    {
       "path": "src/components/public/PublicStorePage.tsx",
       "sha256": "d1226df22f5d5eb89ad5714219b307824e777737c30ed98f596fa8b93c009689"
     },
@@ -894,6 +898,10 @@
       "sha256": "21f3ecf7689d0870f8c503fe1796c27fbc1ead404c4feb0e7b377459a6a26fc8"
     },
     {
+      "path": "src/components/public/StoreMapEmbed.tsx",
+      "sha256": "ed5a03ef5d48783725567c60c83c7fe98329a456dc0bada1b30977023cae2205"
+    },
+    {
       "path": "src/components/public/StoreNotFound.tsx",
       "sha256": "e2bde5dfc4efa475500124da4a61165d1d2768664bcd3fed1d56af9adfcb0a79"
     },
@@ -907,7 +915,7 @@
     },
     {
       "path": "src/components/public/managed-content.css",
-      "sha256": "b2b32bfd8f001e49056d31c3b4f23eb4b611fabd4d43e59d9eace012787e678a"
+      "sha256": "0023c9dd5b3df68135f23327317b399f309408c8ab027c1580af3337be078d7c"
     },
     {
       "path": "src/components/share/ShareDemoBanner.tsx",
@@ -1019,7 +1027,7 @@
     },
     {
       "path": "src/components/templates/bar/MobileCta.tsx",
-      "sha256": "dfacdbacdd2b53af87f78fac6573dbbe925958a1d1347852b0be06ee07e84814"
+      "sha256": "ebb558e007d2f7e18ef3fe0018d6d82a1317d16bf74fb74d8e86f2ffa5c905ac"
     },
     {
       "path": "src/components/templates/bar/News.tsx",
@@ -1079,7 +1087,7 @@
     },
     {
       "path": "src/components/templates/cafe/Map.tsx",
-      "sha256": "9a413c5aa8709c9efb89ba479872c655cd43f775b0c5908f37fddd883d593e33"
+      "sha256": "bb25d485356febd9d30f2cc5db3d9a3a11b1a5bd6ce2fe9623254cd6949d6b53"
     },
     {
       "path": "src/components/templates/cafe/MenuSections.tsx",
@@ -1155,7 +1163,7 @@
     },
     {
       "path": "src/components/templates/izakaya-casual/MenuBoard.tsx",
-      "sha256": "adbc2c4218df1099e77e5a9cf16b7e246050f979358a8b2b0845e088a994e5d2"
+      "sha256": "31ecb0ce99dfdf61a1607874674948587e9e765445b367c90adb3a61eab763ca"
     },
     {
       "path": "src/components/templates/izakaya-casual/MobileCta.tsx",
@@ -1243,7 +1251,7 @@
     },
     {
       "path": "src/components/templates/luxury-izakaya/Hero.tsx",
-      "sha256": "f00e31f62e49ea7a58e3b4f989d0d7294a54b18882cb7d422370e3c8c8da8447"
+      "sha256": "1d832325cc965a204acc9ec29b25364f1b6e7cb1fb69f1eefc797c977f68b810"
     },
     {
       "path": "src/components/templates/luxury-izakaya/LuxuryIzakayaPage.tsx",
@@ -1259,7 +1267,7 @@
     },
     {
       "path": "src/components/templates/luxury-izakaya/Map.tsx",
-      "sha256": "f29bb3f70bb271d76fbb076c1613db4b157808f04438f6780723566d5f2ee6ae"
+      "sha256": "f3f73c8efedc314207539b95a7d86382bc4fbad4e85c233ffd5d0fb680213730"
     },
     {
       "path": "src/components/templates/luxury-izakaya/PhotoShowcase.tsx",
@@ -1307,7 +1315,7 @@
     },
     {
       "path": "src/components/ui/FlexibleImageFill.tsx",
-      "sha256": "d8d919d6a4099f0e2b6de94d8d2bfb67bbf8839caa99121490aa0c17dd6eb2a2"
+      "sha256": "c2e0ae8b2e9217ccf3e995c6f207e326f8f1ea14827c7177f83d80b284365470"
     },
     {
       "path": "src/components/ui/ParallaxImage.tsx",
@@ -2212,6 +2220,10 @@
     {
       "path": "tests/minimum-term.test.cjs",
       "sha256": "26156e4aacbcd587ce19191ccb87e1f5e93e40e147d79d320e700675b74430c6"
+    },
+    {
+      "path": "tests/mobile-followup.test.cjs",
+      "sha256": "7de2c91d3d3a43a64070707628e7a47c4d763c5ac44d99cef0824baf7d819fb2"
     },
     {
       "path": "tests/operations-postgres.cjs",

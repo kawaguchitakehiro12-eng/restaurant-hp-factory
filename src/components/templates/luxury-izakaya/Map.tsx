@@ -1,3 +1,4 @@
+import {StoreMapEmbed} from '@/components/public/StoreMapEmbed';
 import { FadeIn } from "@/components/ui/FadeIn";
 import type { StoreInfo } from "@/types/luxury-izakaya";
 
@@ -23,17 +24,7 @@ export function Map({ store }: MapProps) {
             </p>
           </div>
 
-          <div className="luxury-map-frame">
-            <iframe
-              src={store.mapEmbedUrl}
-              title={`${store.name}の地図`}
-              className="absolute inset-0"
-              loading="lazy"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            />
-            <div className="pointer-events-none absolute inset-0 ring-1 ring-inset ring-gold/15" />
-          </div>
+          <StoreMapEmbed url={store.mapEmbedUrl} title={`${store.name}の地図`}/>
         </div>
       </FadeIn>
     </section>
