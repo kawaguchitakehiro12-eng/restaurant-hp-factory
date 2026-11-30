@@ -120,3 +120,10 @@
 .managed-store.managed-store :is(.luxury-heading-title,.luxury-hero-name){word-break:normal;overflow-wrap:break-word;text-wrap:balance;line-height:1.5;letter-spacing:.08em}
 .managed-store.managed-store .bar-mobile-cta{padding-bottom:env(safe-area-inset-bottom);grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 @media(max-width:767px){.managed-store.managed-store .luxury-hero-image{filter:brightness(.96) contrast(1.04) saturate(.95)}.managed-store.managed-store .cafe-hero-media-grade{background:none}.managed-store.managed-store .cafe-heading-en-large{font-size:2.5rem}}
+
+/* Final QA: compact desktop hero and text-only room captions. */
+@media(min-width:1024px){
+ .managed-store.managed-store .bal-hero-stage { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); padding-block:1.5rem; }
+ .managed-store.managed-store .bal-hero-arch { aspect-ratio:4/3; }
+}
+.managed-store.managed-store .izk-space-scene-label--caption { padding:.5rem 0; background:none; }

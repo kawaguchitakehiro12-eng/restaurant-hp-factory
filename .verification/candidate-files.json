@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "9a9f24752deed211ba5f1fa153dd3720a2101a84",
+  "sourceCommit": "5cc053efd099f9a54dbbe331384078e531f95e02",
   "files": [
     {
       "path": ".gitignore",
@@ -915,7 +915,7 @@
     },
     {
       "path": "src/components/public/managed-content.css",
-      "sha256": "0023c9dd5b3df68135f23327317b399f309408c8ab027c1580af3337be078d7c"
+      "sha256": "98d5a5bfca8405fd5332b9c449f1c083c9ce826ee97e71a6af5c2020b2963dcd"
     },
     {
       "path": "src/components/share/ShareDemoBanner.tsx",
@@ -1179,7 +1179,7 @@
     },
     {
       "path": "src/components/templates/izakaya-casual/Space.tsx",
-      "sha256": "59f2a034045774b15f8f31261db4bc8cf8398a3652f65224fe0bd36ad5d55a74"
+      "sha256": "bf2f0ad77a893db0151942e315cc9656bede5592c8d54e8c097a4c64e5d5aea6"
     },
     {
       "path": "src/components/templates/izakaya-casual/SpecialtyDishes.tsx",

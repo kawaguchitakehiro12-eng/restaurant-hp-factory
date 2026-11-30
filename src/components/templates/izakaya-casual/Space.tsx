@@ -136,9 +136,9 @@ export function Space({ space, galleryImages = [] }: SpaceProps) {
                 <div className="izk-space-scene-empty" aria-hidden />
               )}
             </div>
-              <div className="izk-space-scene-label">
+              <div className={`izk-space-scene-label${scene.line ? "" : " izk-space-scene-label--caption"}`}>
                 <h3 className="izk-space-scene-title">{scene.title}</h3>
-                <p className="izk-space-scene-line">{scene.line}</p>
+                {scene.line && <p className="izk-space-scene-line">{scene.line}</p>}
               </div>
           </FadeIn>
         ))}

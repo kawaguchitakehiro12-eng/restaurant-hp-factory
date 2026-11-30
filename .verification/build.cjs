@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..'),manifest=require('./candidate-files.json
 const branch='verify/editor-operations-20261127',origin='https://mesexqltlpybptifwsox.supabase.co';
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 function verify(){
- if(manifest.files.length!==594||manifest.sourceCommit!=='9a9f24752deed211ba5f1fa153dd3720a2101a84')throw Error('VERIFY_SOURCE_ID');
+ if(manifest.files.length!==594||manifest.sourceCommit!=='5cc053efd099f9a54dbbe331384078e531f95e02')throw Error('VERIFY_SOURCE_ID');
  for(const f of manifest.files){const p=f.path==='vercel.json'?'.verification/original-vercel.json':f.path;if(hash(fs.readFileSync(path.join(root,p)))!==f.sha256)throw Error('VERIFY_SOURCE_CHANGED');}
  if(fs.readdirSync(root).some(n=>/^\.env(?:\.|$)/i.test(n)&&n!=='.env.example'))throw Error('VERIFY_ENV_FILE');
 }
