@@ -64,7 +64,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     return timing.response(compact?compactSavedSite(updated,site):updated);
   } catch (error) {
     if(error && typeof error==='object' && 'code' in error && ['PT409','23505'].includes(String(error.code)))return NextResponse.json({error:'別の画面で更新されたか、URLが重複しています。編集内容を控えて再読み込みしてください。'},{status:409});
-    if(error instanceof OperatorInputError)return NextResponse.json({error:error.message},{status:error.status});
+    if(error instanceof OperatorInputError)return timing.response({error:error.message},error.status);
 
     return timing.response(saveFailure(error,'operator-site'),503);
   }

@@ -108,7 +108,8 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
       if(process.env.OPERATOR_ATOMIC_WRITES_ENABLED==="true"){
         const same=options?.previous?.id===site.id && options.previous.contentRevision===site.contentRevision && sameSaveValue(site.content,options.previous.content);
         const start=performance.now();const {error}=await db().rpc("save_operator_demo_v1",{p_site:demoSiteToRow(site),p_content:site.content&&!same?ensureDemoContent(site.content):null,p_photos:site.content&&!same?extractPhotosFromContent(site.id,site.content):null,p_create:false,p_expected_updated_at:site.contentRevision??null});
-        options?.onTiming?.('rpc',performance.now()-start);if(error)throw error;const read=performance.now(),saved=await this.findById(site.id);options?.onTiming?.('readback',performance.now()-read);return saved??unconfirmedSave();
+        options?.onTiming?.('rpc',performance.now()-start);if(error)throw error;
+        const read=performance.now();try{return (await this.findById(site.id))??unconfirmedSave();}finally{options?.onTiming?.('readback',performance.now()-read);}
       }
       const row = demoSiteToRow(site);
       const { error } = await db().from("demo_sites").update(row).eq("id", site.id);

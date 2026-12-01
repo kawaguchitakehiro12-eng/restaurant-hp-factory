@@ -1,0 +1,9 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),{load}=require('./load-ts.cjs'),{fixture}=require('./save-fixture.cjs');
+test('Preview failure timing retains failed phase without logging input, SQL or error details',async()=>{
+ const old=process.env.NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY,info=console.info,logs=[];process.env.NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY='true';console.info=(...v)=>logs.push(v);
+ try{const t=new(load('src/lib/api/save-performance.ts').SavePerformance)();t.input({secret:'SYNTHETIC_DO_NOT_LOG'});await assert.rejects(t.time('load_current',async()=>{throw Error('SYNTHETIC_DO_NOT_LOG');}));const r=t.response({error:'接続できません'},503);assert.equal(r.status,503);assert.ok(r.headers.get('Server-Timing').includes('load_current;dur='));assert.equal(logs[0][1].failedPhase,'load_current');assert.equal(logs[0][1].status,503);assert.ok(!JSON.stringify(logs).includes('SYNTHETIC_DO_NOT_LOG'));}finally{console.info=info;if(old===undefined)delete process.env.NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY;else process.env.NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY=old;}
+});
+test('post-commit readback failure is timed and never causes a second mutation',async()=>{
+ const old=process.env.OPERATOR_ATOMIC_WRITES_ENABLED;process.env.OPERATOR_ATOMIC_WRITES_ENABLED='true';let writes=0;const timings=[];
+ try{const r=load('src/lib/repositories/supabase/demo-site-supabase.ts',{'@/lib/supabase/admin':{createAdminDbClient:()=>({rpc:async()=>{writes++;return {error:null};}})}}).createSupabaseDemoSiteRepository();r.findById=async()=>{throw Error('readback unavailable');};const base=fixture();await assert.rejects(r.update(base,{previous:base,onTiming:stage=>timings.push(stage)}));assert.equal(writes,1);assert.deepEqual(timings,['rpc','readback']);}finally{if(old===undefined)delete process.env.OPERATOR_ATOMIC_WRITES_ENABLED;else process.env.OPERATOR_ATOMIC_WRITES_ENABLED=old;}
+});

@@ -71,7 +71,7 @@ export async function createDemoSiteViaApi(site: DemoSite): Promise<DemoSite> {
 export async function updateDemoSiteViaApi(site: DemoSite,base?:DemoSite): Promise<DemoSite> {
   if(site.contentLoaded===false)throw new Error("一覧情報だけでは保存できません。編集画面を読み込んでください。");
   const payload=compactSiteSave(site,base),start=performance.now();let observed:Response|undefined;
-  const report=(reconciled:boolean)=>{if(process.env.NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY==='true'){const phases=Object.fromEntries((observed?.headers.get('Server-Timing')??'').split(',').flatMap(part=>{const match=/^\s*([a-z_]+);dur=([0-9.]+)\s*$/.exec(part);return match?[[match[1],Number(match[2])]]:[]}));console.info('[operator-save-performance]',{elapsedMs:Math.round(performance.now()-start),requestBytes:new TextEncoder().encode(JSON.stringify(payload)).byteLength,responseBytes:Number(observed?.headers.get('X-SAKUPAGE-Response-Bytes')??0),reconciled,phases});}};
+  const report=(reconciled:boolean,outcome:'confirmed'|'rejected'|'unknown'='confirmed')=>{if(process.env.NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY==='true'){const phases=Object.fromEntries((observed?.headers.get('Server-Timing')??'').split(',').flatMap(part=>{const match=/^\s*([a-z_]+);dur=([0-9.]+)\s*$/.exec(part);return match?[[match[1],Number(match[2])]]:[]}));console.info('[operator-save-performance]',{elapsedMs:Math.round(performance.now()-start),requestBytes:new TextEncoder().encode(JSON.stringify(payload)).byteLength,responseBytes:Number(observed?.headers.get('X-SAKUPAGE-Response-Bytes')??0),reconciled,outcome,phases});}};
   try { const parsed=await parseJson<unknown>(
     observed=await browserApiFetch(`/api/demo-sites/${encodeURIComponent(site.id)}`, {
       method: "PATCH",
@@ -79,12 +79,12 @@ export async function updateDemoSiteViaApi(site: DemoSite,base?:DemoSite): Promi
       body: serializeSaveBody(payload),
     })
   ); let saved:DemoSite;try{saved=expandSavedSite(parsed,site);}catch{throw new SaveResultUnknownError();}if(!isConfirmedSiteSave(site,saved))throw new SaveResultUnknownError();report(false);return saved; } catch(error) {
-    if(!(error instanceof SaveResultUnknownError))throw error;
+    if(!(error instanceof SaveResultUnknownError)){report(false,'rejected');throw error;}
     try {
       const fresh=await parseJson<DemoSite>(await browserApiFetch('/api/demo-sites/'+encodeURIComponent(site.id),{cache:'no-store'}));
       if (isConfirmedSiteSave(site,fresh)){report(true);return fresh;}
     } catch { /* No read result means uncertainty, never permission to repeat a write. */ }
-    throw error;
+    report(false,'unknown');throw error;
   }
 }
 
