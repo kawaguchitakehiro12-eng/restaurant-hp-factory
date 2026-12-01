@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "0a1260afc3808060041b24ef9f04316fdea54cf0",
+  "sourceCommit": "0bbe68828da14e5937ba34963fdc467fc9f00dba",
   "files": [
     {
       "path": ".gitignore",
@@ -2491,7 +2491,7 @@
     },
     {
       "path": "scripts/operator-delta-preview-fixture.cjs",
-      "sha256": "f9047dab81fbb95014a855feb574127a99dd4f5e0dc99caa395aefd6b5c5b23d"
+      "sha256": "5b5f5e07834ae4a30e3487ab0895d47d7265e32aecf652bb3b4d84f73271ca69"
     },
     {
       "path": "src/lib/repositories/supabase/operator-delta-save.ts",
