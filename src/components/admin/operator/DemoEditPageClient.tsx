@@ -241,7 +241,7 @@ export function DemoEditPageClient() {
           >
             <ExternalLink size={14} strokeWidth={1.75} />
             保存済みのデモを見る
-          </a></div>
+          </a>{process.env.NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY==='true'&&<Link className="admin-btn admin-btn--secondary" href={'/admin/applications/'+encodeURIComponent(draft.id)} aria-disabled={dirty||saving} onClick={event=>{if(dirty||saving)event.preventDefault();}}>専用申込URL管理</Link>}</div>
         }
       />
 
