@@ -24,3 +24,5 @@ No Production transition until all required gates have evidence and explicit use
 
 
 2026-12-02 R11 update: native signed-in inquiry/thread/reply/state text persistence implemented with scoped API+RPC/CAS and localPG56PASS. Hosted schema applied, real customer/operator browser workflow and actual mail/attachments/unauthenticated contact remain NOT RUN. Gate remains PARTIAL.
+
+2026-12-02 R07/R08 continuation: canonical end/reminder worker primitive and exact-contract completed-month invoicing added and Preview-applied after60localPG tests; no actual scheduler/provider invocation. Existing midnight read guards remain. Final debt retained. Domains/mail/retention/scheduler/payment integration gates remain open; do not mark operational lifecycle complete.
