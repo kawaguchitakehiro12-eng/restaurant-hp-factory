@@ -12,3 +12,5 @@ Goal: complete a pre-Production release candidate; Production migration/deploy r
 8 Cursor CSS integration review, Muse five-template160/200 and PC/iPhone/Android QA; final integration/regression and release/rollback package. User approves Production last.
 
 Independent work continues across waiting tasks. No optional-feature expansion. Cursor worktree work/cursor-ui-pilot-20261201 stays separate; Bar CSS reserved to Cursor, no automated Cursor operation. Muse receives exact build/URL and technical limitations; no mass re-entry by Codex.
+
+2026-12-02: Native support text API/UI is implemented;56localPG and695unit baseline pass. Next independent implementation is durable canonical mail outbox dispatch/reconciliation and operational jobs, followed by original PDF object archival. Real Stripe/R2/SMTP/domain settings remain separate external waits; support browser mutation QA is still outstanding. Complete release gate evidence before Production approval.

@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "030082ce846f0c7f4982a9f1ffdbf5ec26800fb1",
+  "sourceCommit": "9becefd652e3df05650e90c05578bb49610805e5",
   "files": [
     {
       "path": ".gitignore",
@@ -23,7 +23,7 @@
     },
     {
       "path": "BLOCKERS.md",
-      "sha256": "f4c049bfd99264c573ea76068c43b653c571f9f1598e6c2da00e38fe8172f347"
+      "sha256": "76033641ae38e0f9de55dbfe642b8ba2c56208690fbd472ac754c879a4cb2737"
     },
     {
       "path": "config/preview-readiness.json",
@@ -35,11 +35,11 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "0cbdb80641b33e5041ec35ae4a8b285dec09ad8a9f11777cf0b488ee704ba116"
+      "sha256": "cf682ee17c105aecf9a3b8b3e15fdb837574b6695fe5e47b261e5b41e9313552"
     },
     {
       "path": "DEVELOPMENT_PLAN.md",
-      "sha256": "82816d8817fcda5b0d3beb5d1e2eb7d01d1228b8ce9d8f211c0f0c6a15d6eea9"
+      "sha256": "8b8662a82d3ed1b2b34d94c9c6364b1b0f00957240311c0727890951b218e726"
     },
     {
       "path": "DEVELOPMENT-STATUS.txt",
@@ -68,6 +68,10 @@
     {
       "path": "docs/preview-setup-recovery-v6-20261202.md",
       "sha256": "5408817a9d21fcf92bdeff35ce5db3a1755e3e368ee0af6777930a32761a1312"
+    },
+    {
+      "path": "docs/preview-support-v1-20261202.md",
+      "sha256": "79f2e42d43dbf5f7b6ac12732ef675f143250e6599595ad374f17a0d6dce47b5"
     },
     {
       "path": "docs/SAKUPAGE_final_design.md",
@@ -131,7 +135,7 @@
     },
     {
       "path": "PROGRESS.md",
-      "sha256": "ef496c01bf7d71c8321f76b2765b20f217f02bb296e72f40e82084fe4de27df2"
+      "sha256": "a70081d046646a41070f97a94881fe6f089168757e91583cbbfed2f4c114cdfc"
     },
     {
       "path": "public/brand/.gitkeep",
@@ -203,7 +207,7 @@
     },
     {
       "path": "RELEASE_CHECKLIST.md",
-      "sha256": "c5a5077935f4eea9f250ac33e865c1af25a0a65e322e5197352d7457bc25fdc9"
+      "sha256": "b6f93e3ea470516a98fe4618d6c3997d67a8e3f78ceaa4eeeb8733515bdceb6b"
     },
     {
       "path": "scripts/benchmark-save-transport.cjs",
@@ -347,7 +351,7 @@
     },
     {
       "path": "src/app/admin/ledger/[siteId]/page.tsx",
-      "sha256": "59e4f45e6bfbf3fd33cb6f20ae7b44247bddec9a56bfb633ea97ab68700f2009"
+      "sha256": "6420dbc1b34ac8352102834af2bf988a6ff4b5d9e4b0280b06e42e9ed5ae6833"
     },
     {
       "path": "src/app/admin/operations/page.tsx",
@@ -364,6 +368,10 @@
     {
       "path": "src/app/admin/stores/page.tsx",
       "sha256": "293afeb608080af51d0a2a78850627a2edab1840421b19591b0c38632982173d"
+    },
+    {
+      "path": "src/app/admin/support/[siteId]/page.tsx",
+      "sha256": "b6102e867caf680b16af5272d088cbd3765d851ee0607ba3b928746e401b52be"
     },
     {
       "path": "src/app/api/admin/build/route.ts",
@@ -515,7 +523,11 @@
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/route.ts",
-      "sha256": "02304143aad31cda100c4470aba32e2f47b503910c3529e1dea90fd6f934839c"
+      "sha256": "341709306ad052ff76f9f9674ea31ef6644859498af99d388b259961e818b253"
+    },
+    {
+      "path": "src/app/api/service-ledger/[siteId]/support/route.ts",
+      "sha256": "2440bba478ff504da344606707a178baa7a0f8ab5fac9f490b0efdf0cafcd639"
     },
     {
       "path": "src/app/application/page.tsx",
@@ -579,7 +591,7 @@
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/[section]/page.tsx",
-      "sha256": "ab36f186b2ecfcba2f289df1a17e26dbae828784901a7e7aaf84f4216e73f4e1"
+      "sha256": "0f0ab186900557ac5d6b1759de5b7a0e2f2ef70060e170569ddf2511240da172"
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/layout.tsx",
@@ -1036,6 +1048,10 @@
     {
       "path": "src/components/customer/ServiceApplication.tsx",
       "sha256": "d3e86c00011114481be5d12149c4baf4c39e33779767a27d7c0e78f288ee721e"
+    },
+    {
+      "path": "src/components/customer/ServiceSupport.tsx",
+      "sha256": "c4e482692f062977ec39a9062586e6421335cbddf33802e6f0dee2b605d4e82a"
     },
     {
       "path": "src/components/dashboard/CustomerPhotosPageClient.tsx",
@@ -2230,6 +2246,10 @@
       "sha256": "872476607ba089d1f758210af07b7b249a7a047142b846848572f53475cd7d8a"
     },
     {
+      "path": "src/lib/service-ledger/support-v1.ts",
+      "sha256": "7a1a75794b2b45de56a61eb824a6323ce0c1f54b20a862ec1386d47c1db1b4d2"
+    },
+    {
       "path": "src/lib/service-ledger/web-agreement-v2.ts",
       "sha256": "7633fd499948824b43998a545808471ee9044de9b3b98d763ec66f9f8223772a"
     },
@@ -2562,6 +2582,10 @@
       "sha256": "4e4361a2accb31c9e5b84653db1c3d7da52495230229ea2642a2b552c424eadf"
     },
     {
+      "path": "supabase/proposals/service-support-v1-preview.sql",
+      "sha256": "7ec3a369647454cb77a84b07491761e8f4f14419029f97ea2ff7613fc972d6ca"
+    },
+    {
       "path": "tests/agreed-fee.test.cjs",
       "sha256": "cd81ed0cbb7f86964d8ed3892976d4d6d89002a03507618b8018be7430063c8d"
     },
@@ -2883,11 +2907,11 @@
     },
     {
       "path": "tests/service-ledger-api.test.cjs",
-      "sha256": "dc215467964d9e7eaf46354e74cdb31ba8550f2b0a399851cdd66cb17d18859b"
+      "sha256": "a39c86b9f2acf8d21bef8935342185f98b812c4b3acd23d9ebd397d1be2a7d37"
     },
     {
       "path": "tests/service-ledger-postgres.cjs",
-      "sha256": "a615cfab8d2c54a6d16aa818f9c2ff60c9e4a8545659e12c044ff7808bee636f"
+      "sha256": "7d59a562814bc58029feee3ce11ef6f40c03fd99f605977a73987d81e9bf9904"
     },
     {
       "path": "tests/service-ledger-reauth.test.cjs",
@@ -2904,6 +2928,10 @@
     {
       "path": "tests/service-portal-snapshot.test.cjs",
       "sha256": "40fadf492fdc826271acc77c4b9e91c021d711c1252b59769399185776405b69"
+    },
+    {
+      "path": "tests/service-support.test.cjs",
+      "sha256": "2f68f45eea11bd7f9a593c1a3430ae08fa72cd034c247d243b7ec99aea848c25"
     },
     {
       "path": "tests/setup-coordinator-v4.test.cjs",

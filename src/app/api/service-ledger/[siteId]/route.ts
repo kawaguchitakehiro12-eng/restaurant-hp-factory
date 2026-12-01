@@ -15,7 +15,7 @@ export async function GET(request:Request,{params}:Context){
  try{const {siteId}=await params,{user,db}=await access(siteId),id=new URL(request.url).searchParams.get('requestId');
   if(id&&!/^[0-9a-f-]{36}$/i.test(id))return reply({error:'リクエストIDを確認してください。'},400);
   const {data,error}=id?await db.rpc('sales_command_status_v2',{p_actor:user.id,p_site:siteId,p_request:id}):await db.rpc('sales_snapshot_v2',{p_actor:user.id,p_site:siteId});
-  if(error)throw error;return reply({data,...(!id?{checkedOn:todayJst()}:{})});
+  if(error)throw error;const safe=id?(data?.saved===true&&data?.requestId===id?{saved:true,requestId:id,replayed:data.replayed===true}:null):data;return reply({data:safe,...(!id?{checkedOn:todayJst()}:{})});
  }catch(e){return failure(e);}
 }
 export async function POST(request:Request,{params}:Context){

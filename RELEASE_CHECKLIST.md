@@ -22,3 +22,5 @@ Status PASS/FAIL/BLOCKED/NOT RUN/PARTIAL; implementation and real integration ar
 
 No Production transition until all required gates have evidence and explicit user approval. Keep commits/environment/timestamps with each new result in PROGRESS.md.
 
+
+2026-12-02 R11 update: native signed-in inquiry/thread/reply/state text persistence implemented with scoped API+RPC/CAS and localPG56PASS. Hosted schema applied, real customer/operator browser workflow and actual mail/attachments/unauthenticated contact remain NOT RUN. Gate remains PARTIAL.
