@@ -147,6 +147,7 @@ export type StoreTemplateExtensions =
  * 店舗マスタ（Supabase移行時は stores + 関連テーブルに分割）
  */
 export type StoreRecord = {
+  productView?: import("@/components/public/HpProductPresentation").ProductPresentation;
   /** Content supplied by an editor, not the standalone showcase fixture. */
   managedContent?: boolean;
   logoUrl?: string;

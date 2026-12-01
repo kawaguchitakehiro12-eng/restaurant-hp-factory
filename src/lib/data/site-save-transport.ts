@@ -1,6 +1,6 @@
 import type {DemoSite} from '@/types/demo';
 const KIND='site-delta-v1';
-const groups=['basicInfo','photos','menus','topics','importedPhotos'];
+const groups=['basicInfo','photos','menus','topics','importedPhotos','product'];
 const blocked=new Set(['__proto__','prototype','constructor']);
 const canonical=(v:unknown)=>JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b))):x);
 export const sameSaveValue=(a:unknown,b:unknown)=>canonical(a)===canonical(b);
@@ -21,3 +21,16 @@ export function expandSiteSave(raw:Record<string,unknown>,current:DemoSite):unkn
 }
 export function compactSavedSite(saved:DemoSite,submitted:DemoSite){return{transport:KIND,site:encode(saved,submitted)};}
 export function expandSavedSite(raw:unknown,submitted:DemoSite):DemoSite{if(raw&&typeof raw==='object'&&(raw as Record<string,unknown>).transport===KIND)return decode((raw as Record<string,unknown>).site,submitted) as DemoSite;return raw as DemoSite;}
+export function compactCustomerBody(content:import('@/types/customer-site').CustomerContent,site:import('@/types/customer-site').CustomerSite):unknown{
+ if(!site.revision)return {content,revision:site.revision};
+ return {transport:'customer-delta-v1',revision:site.revision,contentPatch:Object.fromEntries(groups.filter(k=>k!=='importedPhotos'&&!sameSaveValue((content as unknown as Record<string,unknown>)[k],(site.content as unknown as Record<string,unknown>)[k])).map(k=>[k,{value:encode((content as unknown as Record<string,unknown>)[k],site)}]))};
+}
+export function expandCustomerBody(body:Record<string,unknown>,site:import('@/types/customer-site').CustomerSite):unknown{
+ if(body.transport!=='customer-delta-v1')return body;
+ if(Object.keys(body).some(k=>!['transport','revision','contentPatch'].includes(k))||body.revision!==site.revision||!site.revision)throw Error('更新状態を確認してください。');
+ const base={id:site.id,contentRevision:site.revision,content:site.content} as DemoSite;
+ const full=expandSiteSave({transport:KIND,site:{id:site.id,contentRevision:body.revision},contentPatch:body.contentPatch},base) as DemoSite;
+ return {revision:body.revision,content:full.content};
+}
+export function compactCustomerReceipt(saved:import('@/types/customer-site').CustomerSite,submitted:import('@/types/customer-site').CustomerContent){return {transport:'customer-delta-v1',site:encode(saved,{content:submitted})};}
+export function expandCustomerReceipt(value:unknown,submitted:import('@/types/customer-site').CustomerContent):unknown{return value&&typeof value==='object'&&(value as Record<string,unknown>).transport==='customer-delta-v1'?decode((value as Record<string,unknown>).site,{content:submitted}):value;}

@@ -1,3 +1,5 @@
+import {expandCustomerBody,compactCustomerReceipt} from '@/lib/data/site-save-transport';
+import {productWriteBlocked} from '@/lib/stores/hp-product-gate';
 import {customerAccess} from '@/lib/customer/access';
 import {mediaDevelopmentEnabled,prepareDevelopmentContent,syncDevelopmentPolicy} from '@/lib/media/development-service';
 import type {CustomerContent} from '@/types/customer-site';
@@ -34,7 +36,11 @@ export async function PATCH(request:Request,{params}:Context) {
   while(true){const part=await reader.read();if(part.done)break;length+=part.value.byteLength;if(length>max){await reader.cancel();return NextResponse.json({error:"画像を減らすか小さくしてください。"},{status:413,headers});}chunks.push(part.value);}
   const bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
   let body:unknown;try{body=JSON.parse(new TextDecoder().decode(bytes));}catch{throw new CustomerInputError("入力形式が正しくありません。");}
-  const save=parseCustomerSave(body);
+  const compact=!!body&&typeof body==='object'&&(body as Record<string,unknown>).transport==='customer-delta-v1';
+  if(compact&&(body as Record<string,unknown>).revision!==current.revision)return NextResponse.json({error:"別の画面で更新されています。再読み込みしてください。"},{status:409,headers});
+  let expanded;try{expanded=expandCustomerBody(body as Record<string,unknown>,current)}catch{throw new CustomerInputError("保存形式・写真参照を確認してください。");}
+  const save=parseCustomerSave(expanded);
+  if(productWriteBlocked(save.content,current.content))throw new CustomerInputError("新しいHP仕様の保存はDB互換性承認後に有効化します。");
   if(mediaDevelopmentEnabled())save.content=await prepareDevelopmentContent(save.content,user.id,current.id) as CustomerContent;
   await assertCustomerMedia(save.content,current.id);
   if(mediaDevelopmentEnabled())await syncDevelopmentPolicy(user.id,current.id,slug,save.content);
@@ -47,6 +53,7 @@ export async function PATCH(request:Request,{params}:Context) {
     throw new CustomerAccessError(503);
   }
   if(mediaDevelopmentEnabled())await syncDevelopmentPolicy(user.id,current.id,slug);
-  return NextResponse.json(await getCustomerSite(user.id,slug),{headers});
+  const saved=await getCustomerSite(user.id,slug);
+  return NextResponse.json(compact?compactCustomerReceipt(saved,save.content):saved,{headers});
  }catch(error){const response=failure(error);if(!writeStarted)response.headers.set("X-SAKUPAGE-Save-Result","not-started");return response;}
 }

@@ -1,3 +1,4 @@
+import {publicProductContent} from './hp-product';
 import { amberStore } from "@/data/stores/amber";
 import { mesaStore } from "@/data/stores/mesa";
 import { nueeStore } from "@/data/stores/nuee";
@@ -412,7 +413,7 @@ export function resolveDemoStore(rawDemo: DemoSite): ResolvedDemoStore {
 
   // 契約後のサイトに、別店舗の住所・電話・価格やサンプルメニューを混ぜない。
   // 顧客が全件削除／非表示にした項目も、サンプルへ差し戻さない。
-  const registered = (demo.siteContractStatus !== "demo" && Boolean(demo.siteContractStatus)) || Object.values(bi).some(v=>Array.isArray(v)?v.some(Boolean):Boolean(v?.trim())) || content.menus.length>0 || content.topics.length>0 || Object.entries(content.photos).some(([k,v])=>!["heroFit","heroObjectPosition"].includes(k)&&(Array.isArray(v)?v.length>0:typeof v==="string"&&Boolean(v)));
+  const registered = Boolean(content.product) || (demo.siteContractStatus !== "demo" && Boolean(demo.siteContractStatus)) || Object.values(bi).some(v=>Array.isArray(v)?v.some(Boolean):Boolean(v?.trim())) || content.menus.length>0 || content.topics.length>0 || Object.entries(content.photos).some(([k,v])=>!["heroFit","heroObjectPosition"].includes(k)&&(Array.isArray(v)?v.length>0:typeof v==="string"&&Boolean(v)));
   if (registered) {
     Object.assign(store, {
       nameEn: bi.nameEn || toNameEn(demo.storeName),
@@ -453,6 +454,15 @@ export function resolveDemoStore(rawDemo: DemoSite): ResolvedDemoStore {
   if(flags.basicInfo.mapEmbedUrl)store.mapEmbedUrl='';
   if(flags.basicInfo.reservationUrl)store.reservationUrl='';
   if(flags.basicInfo.instagramUrl){store.instagramUrl=null;store.instagramHandle=null;}
+  if(content.product){const view=publicProductContent(content);store.productView={name:demo.storeName,content:view};
+    if(!content.product.visibility.concept){store.concept='';const ext=store.templateExtensions;if(ext.templateType==='luxury-izakaya')store.templateExtensions={...ext,story:[]};}
+    if(!content.product.visibility.menu)store.menu=store.menu.filter(m=>content.product!.recommendedIds.includes(m.id));
+    if(!content.product.visibility.news)store.topics=[];
+    if(!content.product.visibility.social){store.instagramUrl=null;store.instagramHandle=null;}
+    if(!content.product.visibility.reservation)store.reservationUrl='';
+    if(!content.product.visibility.space)store.photos=store.photos.filter(p=>p.role!=='interior');
+    if(!content.product.visibility.gallery)store.photos=store.photos.filter(p=>p.role!=='gallery');
+  }
   const heroDisplay = getHeroDisplayFromPhotos(content.photos);
 
   return {

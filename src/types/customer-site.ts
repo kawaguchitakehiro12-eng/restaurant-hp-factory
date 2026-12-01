@@ -2,6 +2,7 @@ import type { DemoSiteContent } from "@/types/demo-content";
 
 export type CustomerContent = Omit<DemoSiteContent, "importedPhotos">;
 export type CustomerSite = {
+  templateId?: import("@/types/demo").ContractTemplateId;
   id: string;
   slug: string;
   name: string;

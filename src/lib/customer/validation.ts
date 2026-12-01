@@ -1,3 +1,4 @@
+import {parseHpProduct,pruneProduct} from '@/lib/stores/hp-product';
 import {safeLogo} from '@/lib/images/logo';
 import { createEmptyDemoContent } from "@/types/demo-content";
 import type { CustomerContent } from "@/types/customer-site";
@@ -45,7 +46,7 @@ export function safeUrl(value: unknown, image = false): string {
 }
 export function parseCustomerContent(value: unknown): CustomerContent {
   const input=record(value);
-  keys(input,["basicInfo","photos","menus","topics"]);
+  keys(input,["basicInfo","photos","menus","topics","product"]);
   const basic=record(input.basicInfo),empty=createEmptyDemoContent();
   keys(basic,Object.keys(empty.basicInfo));
   const basicInfo={...empty.basicInfo};
@@ -67,9 +68,11 @@ export function parseCustomerContent(value: unknown): CustomerContent {
   const photos:CustomerContent["photos"]={logo,hero:safeUrl(photo.hero,true),interior:safeUrl(photo.interior,true),food:safeUrl(photo.food,true),exterior:safeUrl(photo.exterior,true),
     heroFit:photo.heroFit as "cover"|"contain"|undefined,heroObjectPosition:photo.heroObjectPosition as typeof positions[number]|undefined,
     gallery:unique(array(photo.gallery,40).map(value=>{const x=record(value);keys(x,["id","url","alt","caption","sortOrder"]);return {id:text(x.id,100),url:safeUrl(x.url,true),alt:text(x.alt,300),caption:text(x.caption,1000),sortOrder:order(x.sortOrder)};}))};
-  const menus=unique(array(input.menus,100).map(value=>{const x=record(value);keys(x,["id","name","price","description","imageUrl","visible","sortOrder"]);return {id:text(x.id,100),name:text(x.name,200),price:text(x.price,80),description:text(x.description,2000),imageUrl:safeUrl(x.imageUrl,true),visible:bool(x.visible),sortOrder:order(x.sortOrder)};}));
+  const menus=unique(array(input.menus,200).map(value=>{const x=record(value);keys(x,["id","name","price","description","imageUrl","visible","sortOrder"]);return {id:text(x.id,100),name:text(x.name,200),price:text(x.price,80),description:text(x.description,2000),imageUrl:safeUrl(x.imageUrl,true),visible:bool(x.visible),sortOrder:order(x.sortOrder)};}));
   const topics=unique(array(input.topics,100).map(value=>{const x=record(value);keys(x,["id","title","body","date","visible"]);const date=text(x.date,10);if(!(date===""&&!String(x.title).trim()&&!String(x.body).trim())&&!/^\d{4}\.(?:0[1-9]|1[0-2])$/.test(date)&&(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date))throw new CustomerInputError("日付を確認してください。");return {id:text(x.id,100),title:text(x.title,200),body:text(x.body,4000),date,visible:bool(x.visible)};}));
-  return {basicInfo,photos,menus,topics};
+  let product;try{product=input.product===undefined?undefined:parseHpProduct(pruneProduct(input.product as import("@/types/hp-product").HpProduct,{menus,topics}),{menus,topics},safeUrl);}catch{throw new CustomerInputError("掲載設定・おすすめ・価格・写真の入力を確認してください。");}
+  if(product&&topics.some(t=>!t.title.trim()))throw new CustomerInputError("お知らせのタイトルを入力してください。");
+  return {basicInfo,photos,menus,topics,...(product?{product}:{})};
 }
 
 export function parseCustomerSave(value:unknown):{content:CustomerContent;revision:string|null} {

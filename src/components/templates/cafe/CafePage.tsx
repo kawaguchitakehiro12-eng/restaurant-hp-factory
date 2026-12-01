@@ -1,3 +1,4 @@
+import {ProductSlot} from "@/components/public/HpProductPresentation";
 import { Concept } from "./Concept";
 import { Footer } from "./Footer";
 import { Header } from "./Header";
@@ -31,8 +32,8 @@ export function CafePage({ data }: CafePageProps) {
 
   return (
     <div className="cafe-template">
-      <Header store={store} />
-      <Hero
+      <ProductSlot name="header"><Header store={store} /></ProductSlot>
+      <ProductSlot name="hero"><Hero
         data={{
           store,
           heroImage,
@@ -40,32 +41,33 @@ export function CafePage({ data }: CafePageProps) {
           heroImageFit: data.heroImageFit,
           heroObjectPosition: data.heroObjectPosition,
         }}
-      />
+      /></ProductSlot>
       <main>
+
         {/* milk — editorial story */}
-        <Concept
+        <ProductSlot name="concept"><Concept
           store={store}
           conceptImage={conceptImage}
           conceptImageIsSample={data.conceptImageIsSample}
           conceptIsSample={data.conceptIsSample}
-        />
+        /></ProductSlot>
         {/* ivory — numbered favorites */}
-        <PopularMenu popularMenu={popularMenu} />
+        <ProductSlot name="chef"/><ProductSlot name="recommended"><PopularMenu popularMenu={popularMenu} /></ProductSlot>
         {/* mist — food ledger + aside photo */}
-        <FoodMenu items={foodMenu} />
+        <ProductSlot name="menu"><FoodMenu items={foodMenu} /></ProductSlot>
         {/* sand — drink board */}
-        <DrinkMenu items={drinkMenu} />
+        <ProductSlot name="legacy-menu"><DrinkMenu items={drinkMenu} /></ProductSlot>
         {/* ivory — asymmetric gallery */}
-        <PhotoGallery galleryImages={galleryImages} interior={interior} />
+        <ProductSlot name="gallery"><PhotoGallery galleryImages={galleryImages} interior={interior} /></ProductSlot>
         {/* milk — journal */}
-        <News topics={topics} />
+        <ProductSlot name="news"><News topics={topics} /></ProductSlot>
         {/* mist — visit info */}
-        <StoreInfo store={store} />
+        <ProductSlot name="legacy-menu"><StoreInfo store={store} /></ProductSlot>
         {/* sand — map bridge */}
-        <Map store={store} />
-        <Footer store={store} />
+        <ProductSlot name="access"><Map store={store} /></ProductSlot>
+        <ProductSlot name="footer"><Footer store={store} /></ProductSlot>
       </main>
-      <MobileCta store={store} />
+      <ProductSlot name="contacts"><MobileCta store={store} /></ProductSlot>
     </div>
   );
 }

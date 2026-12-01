@@ -1,3 +1,4 @@
+import {productWriteBlocked} from '@/lib/stores/hp-product-gate';
 import {SavePerformance} from '@/lib/api/save-performance';
 import {isCompactSiteSave,expandSiteSave,compactSavedSite} from '@/lib/data/site-save-transport';
 import {serializeSaveBody} from '@/lib/data/json-body';
@@ -50,6 +51,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     let expanded:unknown=raw;
     if(compact){const metadata=raw.site as Record<string,unknown>|undefined;if(metadata?.contentRevision!==current.contentRevision)return timing.response({error:'別の画面で更新されています。再読み込みしてください。'},409);try{expanded=expandSiteSave(raw,current);serializeSaveBody(expanded);}catch{throw new OperatorInputError('保存形式・容量・写真参照を確認してください。');}}
     if(compact)site=await timing.time('validate_expanded',async()=>validateOperatorSite(expanded));
+    if(productWriteBlocked(site.content,current.content))throw new OperatorInputError("新しいHP仕様の保存はDB互換性承認後に有効化します。");
     if (site.id !== id) {
       return NextResponse.json({ error: "ID mismatch" }, { status: 400 });
     }

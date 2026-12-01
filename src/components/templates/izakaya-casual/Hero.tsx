@@ -1,4 +1,5 @@
 "use client";
+import {useProductHero,useProductMode} from "@/components/public/HpProductPresentation";
 import { SampleLabel } from "@/components/demo/SampleLabel";
 import { IzakayaLink } from "@/components/templates/izakaya-casual/ui/IzakayaLink";
 import { IzakayaFillImage } from "@/components/templates/izakaya-casual/ui/IzakayaFillImage";
@@ -21,6 +22,8 @@ function beerItem(items: IzakayaCasualMenuItem[]): IzakayaCasualMenuItem | undef
 }
 export function Hero({ data }: HeroProps) {
     const { store, heroImage, heroImageIsSample, specialtyDishes, menuItems } = data;
+    const activeHero=useProductHero(heroImage);
+    const productMode=useProductMode();
     const heroFit = normalizeHeroFit(data.heroImageFit);
     const heroObjectPosition = normalizeHeroObjectPosition(data.heroObjectPosition);
     const fitClass = heroFit === "contain" ? "object-contain" : "object-cover";
@@ -28,13 +31,13 @@ export function Hero({ data }: HeroProps) {
     const positionClass = heroObjectPosition === "center center"
         ? izkPhotoFocusClass("food")
         : heroObjectPositionClass(heroObjectPosition);
-    const specialty = specialtyDishes[0];
-    const beer = beerItem(menuItems);
+    const specialty = productMode ? undefined : specialtyDishes[0];
+    const beer = productMode ? undefined : beerItem(menuItems);
     const walk = walkLabel(store.access);
     const open = openShort(store.hours.dinner);
     return (<section className="izk-hero">
       <div className="izk-hero-media" style={{ position: "absolute", inset: 0 }}>
-        <IzakayaFillImage background src={heroImage} alt={`${store.name}の料理`} priority className={`izk-image-fill izk-image-fill--hero ${fitClass} ${positionClass}`} sizes="100vw"/>
+        <IzakayaFillImage background src={activeHero} alt={`${store.name}の料理`} priority className={`izk-image-fill izk-image-fill--hero ${fitClass} ${positionClass}`} sizes="100vw"/>
         {heroImageIsSample ? (<SampleLabel className="demo-sample-label--image demo-sample-label--hero"/>) : null}
         <div className="izk-hero-media-grade" aria-hidden/>
         <div className="izk-hero-media-grain" aria-hidden/>
@@ -83,7 +86,7 @@ export function Hero({ data }: HeroProps) {
 
           <div className="izk-hero-actions">
             <IzakayaLink href={store.reservationUrl} variant="lantern" label="席を予約する"/>
-            <IzakayaLink href="#specialty" variant="hero" label="名物を見る"/>
+            <IzakayaLink href={productMode?"#hp-recommended":"#specialty"} variant="hero" label={productMode?"おすすめを見る":"名物を見る"}/>
           </div>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import type {HpProduct} from "@/types/hp-product";
 import type { DemoImportedPhoto } from "@/types/demo-url-import";
 import type { ContractTemplateId } from "@/types/demo";
 import {
@@ -80,6 +81,7 @@ export type DemoSalesInfo = {
 
 /** デモサイト編集コンテンツ（Supabase: demo_site_content JSONB 想定） */
 export type DemoSiteContent = {
+  product?: HpProduct;
   basicInfo: DemoBasicInfo;
   photos: DemoPhotos;
   /** URL取得時の写真ライブラリ（作成後の再割り当て用） */
@@ -139,6 +141,7 @@ export function ensureDemoContent(content?: DemoSiteContent): DemoSiteContent {
   const empty = createEmptyDemoContent();
   if (!content) return empty;
   return {
+    ...(content.product ? {product:content.product} : {}),
     basicInfo: { ...empty.basicInfo, ...content.basicInfo },
     photos: {
       ...empty.photos,

@@ -1,3 +1,4 @@
+import {productWriteBlocked} from '@/lib/stores/hp-product-gate';
 import {mediaDevelopmentEnabled,prepareDevelopmentContent,runDevelopmentMediaSync} from '@/lib/media/development-service';
 import {assertCustomerMedia} from '@/lib/media/customer-ownership';
 import {createEmptyDemoContent,type DemoSiteContent} from '@/types/demo-content';
@@ -39,6 +40,7 @@ export async function POST(request: Request) {
 
   try {
     const site = validateOperatorSite(await readOperatorJson(request));
+    if(productWriteBlocked(site.content))throw new OperatorInputError("新しいHP仕様の保存はDB互換性承認後に有効化します。");
     if(site.siteContractStatus!=="demo" || site.publishStatus!=="draft" || site.customerId || site.initialPassword) {
       return NextResponse.json({error:"新規デモ以外の作成には専用の契約処理を使用してください。"},{status:400});
     }

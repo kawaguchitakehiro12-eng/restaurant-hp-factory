@@ -1,0 +1,29 @@
+Image cost design (official pages checked 2026-12-01)
+Sources:
+https://developers.cloudflare.com/r2/pricing/
+https://developers.cloudflare.com/workers/platform/pricing/
+https://sharp.pixelplumbing.com/install/
+https://sharp.pixelplumbing.com/api-output/#heif
+
+R2 Standard: $0.015/GB-month, Class A $4.50/million, Class B $0.36/million; Internet egress free. Monthly account-level free allowance 10GB, 1m A, 10m B; shared by all workloads, not per store. Billing unit rounding applies. No paid per-view image transformation proposed.
+Workers Paid: minimum $5/month; 10m requests and 30m CPU-ms included, then $0.30/m requests and $0.02/m CPU-ms. R2 CDN cache hits do not imply free Worker invocations. Durable Objects/other services are separate.
+
+ESTIMATES ONLY: 10 image Worker requests per PV, 2ms Worker CPU/request, R2 object cache miss10%; no monthly image updates; each store uses its ENTIRE 1GB quota. Free account allowances otherwise unused. USD before tax, no exchange-rate assumption. Does not include existing Vercel/Supabase fixed costs, upload compression CPU, backup objects, policy storage/operations or logs.
+Stores / PV per store / R2 storage / Worker / R2 read overage / total USD-month
+100 / 1000 / 1.35 / 5.00 / 0 / 6.35
+100 / 3000 / 1.35 / 5.00 / 0 / 6.35
+100 / 10000 / 1.35 / 5.00 / 0 / 6.35
+500 / 1000 / 7.35 / 5.00 / 0 / 12.35
+500 / 3000 / 7.35 / 6.50 / 0 / 13.85
+500 / 10000 / 7.35 / 18.40 / 0 / 25.75
+1000 / 1000 / 14.85 / 5.00 / 0 / 19.85
+1000 / 3000 / 14.85 / 11.60 / 0 / 26.45
+1000 / 10000 / 14.85 / 35.40 / 0 / 50.25
+R2 storage: max(0,ceil(stores*1GB)-10GB)*.015. Worker:5+max(requests-10m,0)/1m*.30+max(requests*2ms-30m,0)/1m*.02. R2 read overage zero in these assumptions; 100m Worker requests *10% miss=10m B. Initial uploads500 images*3 variants*1000 stores=1.5m writes, billed A rounding can add $4.50 after free1m; ongoing revisions/backups add operations/storage separately.
+Typical example is much smaller:50 images/store *350KB combined three variants=17.5MB/store. At1000 stores this is17.5GB, rounded18GB, R2 storage approximately$0.12 if free10GB unused elsewhere. These are assumptions, not actual stores measured.
+
+Implementation status: existing workflow is development-only,8MB source,one1440px WebP<=500KB,50MB/store; new separate processor accepts20MB, generates2560/1280/400 WebP sequentially, strips metadata, supports bounded crop and hashes variants. Native Sharp execution not reattempted on blocked Windows. Mocked orchestration is not a real-codec validation.
+HEIC/HEIF: fail closed unless an explicitly injected local decoder is available and verified. Standard Sharp builds must not be assumed to decode HEVC-based HEIC; official HEIF output docs require globally-installed libvips plus libheif/libde265/x265. No automatic remote conversion or new paid service. Decoder package/licensing/runtime choice and verification remain unresolved.
+
+Protection plan: private R2 bucket; Worker verifies store policy before cache lookup, no Supabase request per image; signed preview/share capability and expiry, bounded policy freshness, invalidation fail-closed. Existing disabled workflow retained. New variants need catalog-to-policy atomic reference bridge before activation. URLs immutable, delete is reference unlink only, no automatic byte deletion; retained/review assets charged to quota. No original high-resolution files retained by processor; encrypted legacy migration backups are separately retained and costed.
+Monitoring: per-store logical image count and total bytes, reserved/review backlog, per-day request volume, R2 A/B/storage and Worker CPU. Propose alerts50/80/100% of internal quotas and budgets, per-store rate limits, reject oversized streaming body and decompression bombs before work. Set Worker spending limit only after owner approval; official limit counts request+CPU after included usage, excludes subscription and may interrupt every Worker on account. R2/other-product charges require separate monitoring; this is not an account-wide hard budget. No settings applied.

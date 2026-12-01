@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "7294aff565f682c8d66742db5f939a98ea35f240",
+  "sourceCommit": "5b718a341c72075e2bb5de750078cc1699c5ee57",
   "files": [
     {
       "path": ".gitignore",
@@ -12,6 +12,18 @@
     {
       "path": "DEVELOPMENT-STATUS.txt",
       "sha256": "a987ef326d3e00abd5b0b07d9f8e032f8a92e042e239aef7b449107b132d7bc3"
+    },
+    {
+      "path": "HP-PRODUCT-DB-APPROVAL.txt",
+      "sha256": "f6f967e24aaa3a8b6c339066f38ef62533f02a5588189705041f731d611f89e7"
+    },
+    {
+      "path": "HP-PRODUCT-IMAGE-COSTS.txt",
+      "sha256": "2f8b425b20063e1f517048a66341b5663205b5a19091b398cbb74426d5d709df"
+    },
+    {
+      "path": "HP-PRODUCT-STATUS.txt",
+      "sha256": "6180f8206ce94d4c4a87f9d0e2a16a1f1061af9d40311b1d41a49b88cd9befdc"
     },
     {
       "path": "MEDIA-DEVELOPMENT-RUNBOOK.txt",
@@ -319,7 +331,7 @@
     },
     {
       "path": "src/app/api/customer/sites/[slug]/route.ts",
-      "sha256": "e0d340cc292daf4d74be082ebbc7d2815426a277ceecff5872d1b8a04cc54487"
+      "sha256": "c68d0b92c421ca0e470af378a0c246233c6068884eb9b233631967f814d8bb9c"
     },
     {
       "path": "src/app/api/customers/[id]/route.ts",
@@ -331,7 +343,7 @@
     },
     {
       "path": "src/app/api/demo-sites/[id]/route.ts",
-      "sha256": "a729d41fa14d1ad3da51fe10396c909d2ac88f948f88ccc5ee23dc9f685cea18"
+      "sha256": "7a6bcc6796b55681534024bbc37d923ccaa8686fe1fc2515ac1c1a253991fa02"
     },
     {
       "path": "src/app/api/demo-sites/by-slug/[slug]/content/route.ts",
@@ -343,7 +355,7 @@
     },
     {
       "path": "src/app/api/demo-sites/route.ts",
-      "sha256": "7e4ce8989a5fbb800bf49491b735370a53d5a6b877689b6c4ef459be62d6a2db"
+      "sha256": "d9f56f559c16d911d88bbe23dea925431f47428f48b2f783388531806a14fd36"
     },
     {
       "path": "src/app/api/internal/commerce/route.ts",
@@ -562,6 +574,10 @@
       "sha256": "1e8fdfb67f46a2c33b016b8a9d42ab9ad2148d1448cf54cb80519f58d7abca3d"
     },
     {
+      "path": "src/app/qa/product-spec/page.tsx",
+      "sha256": "faa0177d4b0338086baeead301aa86acbc4c43be7f0eab5d4d4f3ad62f6d432b"
+    },
+    {
       "path": "src/app/qa/templates/[slug]/page.tsx",
       "sha256": "b00352f343fce18eac64c13ef04ce6e7cf83ac8a34a019b89a4ef40ad8dce7c3"
     },
@@ -727,7 +743,7 @@
     },
     {
       "path": "src/components/admin/operator/DemoEditPageClient.tsx",
-      "sha256": "a9cc5153011404d69197fa271171794f6cf0435be01b52ea819e7a620641b76a"
+      "sha256": "e3ea819563c29a7abc9be158ca2940ae21e101529d3748c916f2795a86b54753"
     },
     {
       "path": "src/components/admin/operator/DemoImportReviewPanel.tsx",
@@ -799,7 +815,7 @@
     },
     {
       "path": "src/components/customer/CustomerSiteEditor.tsx",
-      "sha256": "892edc535ecc988f8bbde720e8e2520811c99c6f85038e06e43b61649b087d07"
+      "sha256": "d284f63295689bec5d87ab6a0ce117de6bb9f15f04ff5105a780c567a001dc28"
     },
     {
       "path": "src/components/customer/CustomerSiteNavigation.tsx",
@@ -808,6 +824,22 @@
     {
       "path": "src/components/customer/DemoApplication.tsx",
       "sha256": "7e2cbfa53f2e353901469e03823d2aca024461750377e98f2dd2d267ae47133c"
+    },
+    {
+      "path": "src/components/customer/HpDraftPreview.tsx",
+      "sha256": "0157c22121b2724120ed94997fa32ad8d8615fed15393bd3e0b0339b826dc591"
+    },
+    {
+      "path": "src/components/customer/HpDraftPreviewCanvas.tsx",
+      "sha256": "8f9ff0bfc765d26952ddb71765f5a25e04d9d8c4a5655983936b7f1c6a382143"
+    },
+    {
+      "path": "src/components/customer/HpProductEditor.tsx",
+      "sha256": "c8d416a32c6eb9b78bc303e7b0f768f280ee754436326e18ec3cfa0ae96f9fd8"
+    },
+    {
+      "path": "src/components/customer/HpProductQa.tsx",
+      "sha256": "bc53f52939e4442fbfff05fdd209b36fb74eca706a76e2f3d8233bd7441f7be5"
     },
     {
       "path": "src/components/customer/LogoUpload.tsx",
@@ -835,7 +867,7 @@
     },
     {
       "path": "src/components/dashboard/demo/DemoCustomerContentEditor.tsx",
-      "sha256": "5e34b79c7f4f7bf7aa522565a13edf37643131a85366b19b423906d92bf5634e"
+      "sha256": "a4195f35d524b2becdc80582dc2cc03348982f7a72913a611f7389b640aee9d8"
     },
     {
       "path": "src/components/dashboard/demo/DemoCustomerDashboardPage.tsx",
@@ -878,6 +910,10 @@
       "sha256": "c8b5195018b184ba069b3aae514cf911882013b9797b13d8ef2a6b67f3480954"
     },
     {
+      "path": "src/components/public/HpProductPresentation.tsx",
+      "sha256": "15622bc4bbebd90305e7961452f5b371f032b85ef0e5ad64ede15befe5ee0ea4"
+    },
+    {
       "path": "src/components/public/OptionalContactLink.tsx",
       "sha256": "6f1a6ae584116b892c5869592e6091ad2ce84bf9eef03012797eae6c9af6caf0"
     },
@@ -887,11 +923,11 @@
     },
     {
       "path": "src/components/public/PublicStorePage.tsx",
-      "sha256": "d1226df22f5d5eb89ad5714219b307824e777737c30ed98f596fa8b93c009689"
+      "sha256": "3588dc1bbe837ce532f999f1c601f33696226d8682f9033a6a0a450a0b5257d7"
     },
     {
       "path": "src/components/public/PublicStoreView.tsx",
-      "sha256": "4df208999d68a67cc6b71b789dfe02a09a9771a373fd2d47f6e6697ed920eef9"
+      "sha256": "8dbde3ebb0a081c5b5b3a21362823505a23f907115985059e6670ce0cf51fc5f"
     },
     {
       "path": "src/components/public/StaticStorePage.tsx",
@@ -918,6 +954,10 @@
       "sha256": "1250fce9e4d02b3f0996ce7ea147f48ebca9dad9ab732a30cdbb8e4d51685965"
     },
     {
+      "path": "src/components/public/hp-product.css",
+      "sha256": "4ae639953b33c47e0600fa4f45b35f0a169cc0e629fe9c1fd98c8ec8336afe26"
+    },
+    {
       "path": "src/components/public/managed-content.css",
       "sha256": "89f00de025de6d0e24c166d1d55aa190ab0e606962f6e28e393c3abe735cb530"
     },
@@ -939,7 +979,7 @@
     },
     {
       "path": "src/components/templates/bal/BalPage.tsx",
-      "sha256": "d431ef6e84d68dbea6898a30f21582abfca6bb232f4866e39c9222f26c71f028"
+      "sha256": "5a697a94043aa0871fd3920e8969bd99a2efa210def61c50810943e19b1ad0e4"
     },
     {
       "path": "src/components/templates/bal/Footer.tsx",
@@ -959,7 +999,7 @@
     },
     {
       "path": "src/components/templates/bal/Hero.tsx",
-      "sha256": "d0f3efcab0bc5ebde498c3db9f5c68da85ca49064ab99628155ba08e25e62fc1"
+      "sha256": "0bfa9a8ad7892f7a0fc7e649a5b4abf285083b9e7ce8b61d84d73683ba99ee53"
     },
     {
       "path": "src/components/templates/bal/MobileCta.tsx",
@@ -1007,7 +1047,7 @@
     },
     {
       "path": "src/components/templates/bar/BarPage.tsx",
-      "sha256": "9f79e3bb2c63f9174fa65fdb5b26dc172fea6a6ac39aee4f8f0c301bbabb97ad"
+      "sha256": "80b3b403d0bb3bea152d7b58d974c543e07902df5a0ec94b51ea240ac26a19b2"
     },
     {
       "path": "src/components/templates/bar/Concept.tsx",
@@ -1027,7 +1067,7 @@
     },
     {
       "path": "src/components/templates/bar/Hero.tsx",
-      "sha256": "3cf00d873c4e486393fda50a5327742a5a98d78624e07e3d23152842cab00bd8"
+      "sha256": "1fd93b4863afd2e7ac0439d8ba497d2aaeddaa596bbbbb2d7741a5f1605a9ba8"
     },
     {
       "path": "src/components/templates/bar/MobileCta.tsx",
@@ -1071,7 +1111,7 @@
     },
     {
       "path": "src/components/templates/cafe/CafePage.tsx",
-      "sha256": "74d17cd2ce773a35b8d37608b7b8121273453af4eec8f73642ea71cdb6bc699d"
+      "sha256": "b18f515a231d70cc68fb0dbe3b784e6a42a595e6dffc09fb9f1f20f3233b946a"
     },
     {
       "path": "src/components/templates/cafe/Concept.tsx",
@@ -1087,7 +1127,7 @@
     },
     {
       "path": "src/components/templates/cafe/Hero.tsx",
-      "sha256": "822bfddf0457a9a3cf221444ee82aac4a24b7c37e0448a01a23c77f17119ff4f"
+      "sha256": "e0f33e60dfe56353b0a2b768968af3ca204a4686c5ee47986851b3a6feda9dc6"
     },
     {
       "path": "src/components/templates/cafe/Map.tsx",
@@ -1159,11 +1199,11 @@
     },
     {
       "path": "src/components/templates/izakaya-casual/Hero.tsx",
-      "sha256": "9a83838e6be6af1de2af5cb35e7ccc283bf3d53333c1f5b0df9f7bec9487a0c4"
+      "sha256": "432b2a727a0fa6c401462661f5e5e28c3894dd596a382e27c9a115bee9804c50"
     },
     {
       "path": "src/components/templates/izakaya-casual/IzakayaCasualPage.tsx",
-      "sha256": "ef12682fe1195782abd39ff6fa7e927dd5fbb5357a36357840b9abc471ed81ab"
+      "sha256": "d8e7a8e4cd0ccddeaaec49b135433e7958a32e8d41ea427fa2a58eb96462c630"
     },
     {
       "path": "src/components/templates/izakaya-casual/MenuBoard.tsx",
@@ -1255,11 +1295,11 @@
     },
     {
       "path": "src/components/templates/luxury-izakaya/Hero.tsx",
-      "sha256": "c247dbb5f249cda1dc06f4e4a414d6c96495f3aedd83c64a384d89068dd10515"
+      "sha256": "9234e12da78787eb8f8fee95247d23c40666b742d81242b7a6f761955cff4dd0"
     },
     {
       "path": "src/components/templates/luxury-izakaya/LuxuryIzakayaPage.tsx",
-      "sha256": "7f16548b0624cfc2f76b5bdc844c16c1c2cf6f80a6406a3a58a378454628406e"
+      "sha256": "2c6e33557b36a865de89cfe7fb0f439c5957e7a244801dd97bd2a9808b9c01f4"
     },
     {
       "path": "src/components/templates/luxury-izakaya/LuxurySection.tsx",
@@ -1511,7 +1551,7 @@
     },
     {
       "path": "src/lib/admin/menu.ts",
-      "sha256": "f4daff6d22a8ba8d2617e3fc47204a80a34412a3bcc3edb88d80958378162833"
+      "sha256": "22ae9f431cf3981c3d4ae5de91c38c2cd451119f92f0875ab8687053294f5ab1"
     },
     {
       "path": "src/lib/admin/minimum-term.ts",
@@ -1551,7 +1591,7 @@
     },
     {
       "path": "src/lib/api/operator-input.ts",
-      "sha256": "cec50e0ee0000ea08475ab7402fd8ac14959be3b6f367414e406acc297598ae7"
+      "sha256": "21b26d6778b796ab68692ca32a8343019d3624b25d7a8e87f252ce098ccf8a54"
     },
     {
       "path": "src/lib/api/save-failure.ts",
@@ -1635,19 +1675,19 @@
     },
     {
       "path": "src/lib/customer/save-client.ts",
-      "sha256": "8ac2c0e68d2ba0fd84940de7f144c3ef492c31303d17b873bd84cfeab78a7c20"
+      "sha256": "6c83179c09f27c59b3da506286ddd47ee8408ac1e6cca8766a3de5fd9bcbc1cb"
     },
     {
       "path": "src/lib/customer/save-response.ts",
-      "sha256": "b9f7189c1dd397c9c00c0b435935401e2b6b952286ec3c4a456acb475c89b8ba"
+      "sha256": "d85e58201dbf004380f14b89287bcaaad2f1b991a8c34d655e184c29092782c6"
     },
     {
       "path": "src/lib/customer/server.ts",
-      "sha256": "5e796e5277b8be6cea7859dfc30b6cdf6ff908624133a644caa8b38ab9619d04"
+      "sha256": "ada8e3db2b0e3e7c4e626629225e583b1a8b8e52a522ddb7aacd9a8a762a680a"
     },
     {
       "path": "src/lib/customer/validation.ts",
-      "sha256": "03c7bf8fd89108e53553a1b6d67577ad42d360bcc92668339dd41398fc8eacde"
+      "sha256": "6853c3cdec7d0b84ca2e2b7b77c4046f54ba385bfc942037d637f58ef8751bef"
     },
     {
       "path": "src/lib/data/api-errors.ts",
@@ -1671,7 +1711,7 @@
     },
     {
       "path": "src/lib/data/site-save-transport.ts",
-      "sha256": "5d51382edc62fc3a1421f2cb57f86d317200140c775b8340cb1a78c249e90e8d"
+      "sha256": "f2cd7538cd682d6febf9f25f3c063301895bd59c79315431dc580afdefe77241"
     },
     {
       "path": "src/lib/delivery/core.ts",
@@ -1788,6 +1828,18 @@
     {
       "path": "src/lib/media/preview-token.ts",
       "sha256": "a4d84d18a812a9fd6ae06e4e7856228797c46f45a6d52c73e1706d9c9c6d741b"
+    },
+    {
+      "path": "src/lib/media/product-library.ts",
+      "sha256": "ccc36c24c4457643db293be0b95d68fe5c345fc4061044a8781b1aa2dce44966"
+    },
+    {
+      "path": "src/lib/media/product-limits.ts",
+      "sha256": "5e6e55747cd887e7a3ac0e906cf8d683c672151c8cd74ed0fd1339e895899319"
+    },
+    {
+      "path": "src/lib/media/product-variants.ts",
+      "sha256": "99313e65fa335a600d5fd69e8c19ef03ad5a92ab7f79be4f9f3307f42c391c94"
     },
     {
       "path": "src/lib/media/r2.ts",
@@ -1907,11 +1959,11 @@
     },
     {
       "path": "src/lib/stores/demo-content-resolver.ts",
-      "sha256": "70ec293b36bdfbff8617bd1b9cd1215b3bdf753bb4c539415963875a828389b2"
+      "sha256": "c4489ade875be30ae7d2f356ea8ada8d504167b16ef19314c22cdc017d709868"
     },
     {
       "path": "src/lib/stores/demo-samples.ts",
-      "sha256": "6ca00b8e17e74dc9a304731d86370d7a62efcfa6b52f42afd791c7f8c02625e2"
+      "sha256": "48981f89b5170493f7d79f820c841059e02a743628b26552897f225e68b67b07"
     },
     {
       "path": "src/lib/stores/demo-site-registry.ts",
@@ -1928,6 +1980,14 @@
     {
       "path": "src/lib/stores/helpers.ts",
       "sha256": "e91c9e391bbc90eda051c0d1548d4f657114ac98b7f7de307c44b6838fd239e7"
+    },
+    {
+      "path": "src/lib/stores/hp-product-gate.ts",
+      "sha256": "3cdbb601bf7a0a79e6375cb036924fb7402d9158270a656f8ab1ac54f68106a3"
+    },
+    {
+      "path": "src/lib/stores/hp-product.ts",
+      "sha256": "f75c93290bc18f0feac995a134506ccfed38f84d4fec1763da006fd32a514389"
     },
     {
       "path": "src/lib/stores/index.ts",
@@ -2027,11 +2087,11 @@
     },
     {
       "path": "src/types/customer-site.ts",
-      "sha256": "2c3e232b180227ef296fc50d43e8319d72afe9bb75b4e275103eee37d5cb2b83"
+      "sha256": "914d6be6851320dbb1bf53b235238046ee1ddd8a1e7d3b6469db74cee857e187"
     },
     {
       "path": "src/types/demo-content.ts",
-      "sha256": "875147e8bdb7e112f2ed5c42dbb456e4151be88917451b23452dbfb1adba5a3d"
+      "sha256": "4ee51dfe1701e6255afd497435fea92a2338238412b459d60e32b00947c18ab0"
     },
     {
       "path": "src/types/demo-delivery.ts",
@@ -2054,6 +2114,10 @@
       "sha256": "d539f618d6fae6f5ab871541cf324ee9890988cbacf7e00e5b0a9abd07be30f0"
     },
     {
+      "path": "src/types/hp-product.ts",
+      "sha256": "9756e1e4146cdce35ac9c9206cfc70ed85fed78bd6b2e0964a1d65befed4dc72"
+    },
+    {
       "path": "src/types/izakaya-casual.ts",
       "sha256": "84349f15a6dad0373c70c58f46175b4334e59b52731fc07d3d495bf177fb868f"
     },
@@ -2063,7 +2127,7 @@
     },
     {
       "path": "src/types/store.ts",
-      "sha256": "6af92c00bdb579cc7368dfc195020a4eedfa3736d1b7f53affdf324697e087c7"
+      "sha256": "6272bde946398685e58f07c2ebd5b3f52d917beac61147862f34aa49b293bb71"
     },
     {
       "path": "supabase/migrations/001_initial_schema.sql",
@@ -2104,6 +2168,10 @@
     {
       "path": "supabase/proposals/customer-portal-access-v4.sql",
       "sha256": "a36df379eb5bf09e147e3a480288dee33727d16d3825a96943745739afd8cd09"
+    },
+    {
+      "path": "supabase/proposals/hp-product-content-v1.DRAFT.sql",
+      "sha256": "809bd8932fdff9b520691e41514ea1337537b020ecda069a62c7bd9c067d2145"
     },
     {
       "path": "supabase/proposals/media-assets-v1.sql",
@@ -2175,7 +2243,7 @@
     },
     {
       "path": "tests/customer.test.cjs",
-      "sha256": "03c3248bbdf633df195da5c57cffe1d1050f7d60970380cc48640ae5634e9ebf"
+      "sha256": "ec6129af70476f2214f269d4c437c0d8624d08aea5b2aa429850f0acc34f2ef2"
     },
     {
       "path": "tests/dates.test.cjs",
@@ -2212,6 +2280,10 @@
     {
       "path": "tests/first-paint-followup.test.cjs",
       "sha256": "2eeb30ae53f0ddbc09885e3c5b2ca2305be211c916935e6d2ea32c79b6cc245a"
+    },
+    {
+      "path": "tests/hp-product.test.cjs",
+      "sha256": "53d155486e0df2e7c3837d0608a7f1012cd21151075302024532172192483c8a"
     },
     {
       "path": "tests/image-signature.test.cjs",
@@ -2322,6 +2394,10 @@
       "sha256": "551df46285a33d73338679a2fc2b89631e6eedc17f0f962d7b3f06a54ba5cd8f"
     },
     {
+      "path": "tests/product-media.test.cjs",
+      "sha256": "17ad6842123839a2fa052ad44356f1162ac4ccd7c37cd819969dc828ce7a199b"
+    },
+    {
       "path": "tests/provider-preparation.test.cjs",
       "sha256": "03c42acba8012d68eeff0061cf3b2a7496f5d09ed95c5791fcec11928a4db695"
     },
@@ -2405,6 +2481,5 @@
       "path": "workers/media/wrangler.example.jsonc",
       "sha256": "d571b9f022bfee657d3c19f1e3040722820b6d02a431cde12cea87edae8f0d06"
     }
-  ],
-  "normalization": "UTF-8 text LF, binary unchanged"
+  ]
 }

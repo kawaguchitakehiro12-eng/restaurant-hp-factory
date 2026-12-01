@@ -18,9 +18,9 @@ function object(value:unknown):Record<string,unknown>{if(!value||typeof value!==
 function text(value:unknown,max=200,optional=false){if(optional&&value===undefined)return;if(typeof value!=="string"||value.length>max||value.includes("\0"))throw new OperatorInputError("文字数・入力形式を確認してください。");}
 function one(value:unknown,values:string[]){if(typeof value!=="string"||!values.includes(value))throw new OperatorInputError("選択項目を確認してください。");}
 export function validateOperatorContent(value:unknown):DemoSiteContent{
-  const c=object(value);if(Object.keys(c).some(k=>!["basicInfo","photos","menus","topics","importedPhotos"].includes(k)))throw new OperatorInputError("変更できない項目です。");
+  const c=object(value);if(Object.keys(c).some(k=>!["basicInfo","photos","menus","topics","importedPhotos","product"].includes(k)))throw new OperatorInputError("変更できない項目です。");
   try{
-    const parsed=parseCustomerContent({basicInfo:c.basicInfo,photos:c.photos,menus:c.menus,topics:c.topics});
+    const parsed=parseCustomerContent({basicInfo:c.basicInfo,photos:c.photos,menus:c.menus,topics:c.topics,...(c.product===undefined?{}:{product:c.product})});
     if(c.importedPhotos!==undefined){if(!Array.isArray(c.importedPhotos)||c.importedPhotos.length>500)throw Error();for(const value of c.importedPhotos){const photo=object(value);text(photo.id,150);text(photo.alt,1000);safeUrl(photo.url,true);one(photo.source,["tabelog","instagram","official","upload"]);}}
     return {...parsed,...(c.importedPhotos===undefined?{}:{importedPhotos:c.importedPhotos as DemoSiteContent["importedPhotos"]})};
   }catch(error){throw new OperatorInputError(error instanceof CustomerInputError?error.message:"店舗情報・写真・メニュー・お知らせの入力を確認してください。");}

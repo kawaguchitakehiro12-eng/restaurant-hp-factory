@@ -1,3 +1,4 @@
+import {ProductSlot} from "@/components/public/HpProductPresentation";
 import { About } from "./About";
 import { Commitment } from "./Commitment";
 import { Courses } from "./Courses";
@@ -37,8 +38,8 @@ export function LuxuryIzakayaPage({ data }: LuxuryIzakayaPageProps) {
 
   return (
     <div className="luxury-template">
-      <Header store={store} showPhotoShowcase={showPhotoShowcase} />
-      <Hero
+      <ProductSlot name="header"><Header store={store} showPhotoShowcase={showPhotoShowcase} /></ProductSlot>
+      <ProductSlot name="hero"><Hero
         data={{
           store,
           heroImage,
@@ -46,39 +47,38 @@ export function LuxuryIzakayaPage({ data }: LuxuryIzakayaPageProps) {
           heroImageFit: data.heroImageFit,
           heroObjectPosition: data.heroObjectPosition,
         }}
-      />
+      /></ProductSlot>
       <div className="relative z-10">
         <div className="bg-washi atm-surface atm-surface--warm">
           <main>
+
             {/* 白っぽい和紙 */}
-            <About store={store} aboutImage={aboutImage} />
+            <ProductSlot name="concept"><About store={store} aboutImage={aboutImage} /></ProductSlot>
             {/* 少し深い和紙 */}
-            <Story store={store} />
+            <ProductSlot name="legacy-menu"><Story store={store} /></ProductSlot>
             {/* 淡い紙の余白（旧・黒帯を廃止） */}
-            <UseCases useCases={useCases} />
+            <ProductSlot name="legacy-menu"><UseCases useCases={useCases} /></ProductSlot>
             {/* 唯一の深い墨 — 技の章 */}
-            <Commitment commitments={commitments} />
+            <ProductSlot name="legacy-menu"><Commitment commitments={commitments} /></ProductSlot>
             {/* 白い紙 — 料理主役 */}
-            <Recommendations recommendations={recommendations} />
+            <ProductSlot name="chef"/><ProductSlot name="recommended"><Recommendations recommendations={recommendations} /></ProductSlot>
             {/* 和紙 — 献立表 */}
-            <Courses courses={courses} />
+            <ProductSlot name="menu"><Courses courses={courses} /></ProductSlot>
             {/* 白 */}
-            <Gallery interiorSpaceImages={interiorSpaceImages} />
-            {showPhotoShowcase ? (
-              <PhotoShowcase photoShowcaseImages={photoShowcaseImages} />
-            ) : null}
+            <ProductSlot name="space"><Gallery interiorSpaceImages={interiorSpaceImages} /></ProductSlot>
+            <ProductSlot name="gallery">{showPhotoShowcase ? <PhotoShowcase photoShowcaseImages={photoShowcaseImages} /> : null}</ProductSlot>
             {/* 浅い霧の紙 */}
-            <Topics topics={topics} />
+            <ProductSlot name="news"><Topics topics={topics} /></ProductSlot>
             {/* 和紙 */}
-            <StoreInfo store={store} />
+            <ProductSlot name="legacy-menu"><StoreInfo store={store} /></ProductSlot>
             {/* 締めの墨 */}
-            <Map store={store} />
+            <ProductSlot name="access"><Map store={store} /></ProductSlot>
           </main>
-          <Footer store={store} />
+          <ProductSlot name="footer"><Footer store={store} /></ProductSlot>
         </div>
       </div>
-      <FixedReserveButton store={store} />
-      <MobileReserveBar store={store} />
+      <ProductSlot name="contacts"><FixedReserveButton store={store} /></ProductSlot>
+      <ProductSlot name="legacy-menu"><MobileReserveBar store={store} /></ProductSlot>
     </div>
   );
 }

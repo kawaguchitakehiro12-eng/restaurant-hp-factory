@@ -4,15 +4,16 @@ const root=path.resolve(__dirname,'..'),manifest=require('./candidate-files.json
 const branch='verify/editor-operations-20261127',origin='https://mesexqltlpybptifwsox.supabase.co';
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 function verify(){
- if(manifest.files.length!==601||manifest.sourceCommit!=='7294aff565f682c8d66742db5f939a98ea35f240')throw Error('VERIFY_SOURCE_ID');
+ if(manifest.files.length!==620||manifest.sourceCommit!=='5b718a341c72075e2bb5de750078cc1699c5ee57')throw Error('VERIFY_SOURCE_ID');
  for(const f of manifest.files){const p=f.path==='vercel.json'?'.verification/original-vercel.json':f.path;if(hash(fs.readFileSync(path.join(root,p)))!==f.sha256)throw Error('VERIFY_SOURCE_CHANGED');}
  if(fs.readdirSync(root).some(n=>/^\.env(?:\.|$)/i.test(n)&&n!=='.env.example'))throw Error('VERIFY_ENV_FILE');
 }
 try{
- verify();if(process.argv.includes('--source-check-only')){console.log('PASS: 601_EDITOR_SOURCE_HASHES');return;}
+ verify();if(process.argv.includes('--source-check-only')){console.log('PASS: 620_EDITOR_SOURCE_HASHES');return;}
  const p=process.env;
  if(p.VERCEL_ENV!=='preview'||p.VERCEL_GIT_COMMIT_REF!==branch||p.NEXT_PUBLIC_SUPABASE_URL!==origin)throw Error('VERIFY_PREVIEW_TARGET');
  if(hash(p.NEXT_PUBLIC_SUPABASE_ANON_KEY||'')!=='bfa58f4581da3f8b6039636faf207a880508c03db4fdce29646f346f4d89c454'||hash(p.SUPABASE_SERVICE_ROLE_KEY||'')!=='9f312a9e0ce281ba74d4e38448e54241f49f9b9ec1589d94694e72bac7852fde')throw Error('VERIFY_KEY_PROVENANCE');
+ if(p.NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED&&p.NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED!=='false')throw Error('VERIFY_PRODUCT_FLAG');
  const expected={OPERATOR_ATOMIC_WRITES_ENABLED:'true',DEMO_DELIVERY_MODE:'disabled',MANUAL_BILLING_ENABLED:'false',SALES_OPERATIONS_ENABLED:'false',MEDIA_STORAGE_MODE:'disabled',SAKUPAGE_COMMERCE_MODE:'disabled'};
  for(const [k,v]of Object.entries(expected))if(p[k]!==v)throw Error('VERIFY_FEATURE_FLAGS');
  for(const k of Object.keys(p))if(p[k]&&/^(DATABASE_URL|POSTGRES|SUPABASE_DB_|TWILIO_|RESEND_|STRIPE_|GMO_|R2_|AWS_ACCESS_KEY)/.test(k))throw Error('VERIFY_UNEXPECTED_CREDENTIAL');
@@ -20,7 +21,7 @@ try{
  const app='https://'+p.VERCEL_BRANCH_URL;
  if(new URL(app).host!==p.VERCEL_BRANCH_URL)throw Error('VERIFY_APP_HOST');
  const env={};for(const k of ['PATH','HOME','TMPDIR','TEMP','TMP','CI','VERCEL','VERCEL_ENV','VERCEL_GIT_COMMIT_REF','VERCEL_GIT_COMMIT_SHA'])if(p[k])env[k]=p[k];
- Object.assign(env,expected,{NODE_ENV:'production',NEXT_TELEMETRY_DISABLED:'1',NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY:'true',NEXT_PUBLIC_APP_URL:app,NEXT_PUBLIC_SUPABASE_URL:origin,NEXT_PUBLIC_SUPABASE_ANON_KEY:p.NEXT_PUBLIC_SUPABASE_ANON_KEY,NODE_OPTIONS:'--require "'+path.join(__dirname,'network-guard.cjs').replaceAll('\\','/')+'"'});
+ Object.assign(env,expected,{NODE_ENV:'production',NEXT_TELEMETRY_DISABLED:'1',NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY:'true',NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED:'false',NEXT_PUBLIC_APP_URL:app,NEXT_PUBLIC_SUPABASE_URL:origin,NEXT_PUBLIC_SUPABASE_ANON_KEY:p.NEXT_PUBLIC_SUPABASE_ANON_KEY,NODE_OPTIONS:'--require "'+path.join(__dirname,'network-guard.cjs').replaceAll('\\','/')+'"'});
  // Runtime-only Secret is never passed to the Next build process.
  const result=cp.spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build'],{cwd:root,env,stdio:'inherit',windowsHide:true});
  if(result.status!==0)throw Error('VERIFY_NEXT_BUILD_FAILED');

@@ -1,3 +1,4 @@
+import {ProductSlot} from "@/components/public/HpProductPresentation";
 import { Access } from "./Access";
 import { Footer } from "./Footer";
 import { Gallery } from "./Gallery";
@@ -22,29 +23,30 @@ export function BalPage({ data }: BalPageProps) {
 
   return (
     <div className="bal-template">
-      <Header store={store} />
+      <ProductSlot name="header"><Header store={store} /></ProductSlot>
       <main>
-        <Hero data={data} />
-        <Tapas tapas={data.tapas} />
-        <Wine wines={data.wines} />
-        <TodaysBoard boardItems={data.boardItems} courses={data.courses} />
-        <HappyHour happyHour={data.happyHour} />
-        <OurTable
+
+        <ProductSlot name="hero"><Hero data={data} /></ProductSlot>
+        <ProductSlot name="chef"/><ProductSlot name="recommended"><Tapas tapas={data.tapas} /></ProductSlot>
+        <ProductSlot name="menu"><Wine wines={data.wines} /></ProductSlot>
+        <ProductSlot name="legacy-menu"><TodaysBoard boardItems={data.boardItems} courses={data.courses} /></ProductSlot>
+        <ProductSlot name="legacy-menu"><HappyHour happyHour={data.happyHour} /></ProductSlot>
+        <ProductSlot name="concept"><OurTable
           table={data.table}
           storeName={store.name}
           concept={store.concept}
           conceptIsSample={data.conceptIsSample}
-        />
-        <Gallery
+        /></ProductSlot>
+        <ProductSlot name="space"/><ProductSlot name="gallery"><Gallery
           galleryImages={data.galleryImages}
           instagramUrl={store.instagramUrl}
           instagramHandle={store.instagramHandle}
-        />
-        <News topics={data.topics} />
-        <Access store={store} />
+        /></ProductSlot>
+        <ProductSlot name="news"><News topics={data.topics} /></ProductSlot>
+        <ProductSlot name="access"><Access store={store} /></ProductSlot>
       </main>
-      <Footer store={store} />
-      <MobileCta store={store} />
+      <ProductSlot name="footer"><Footer store={store} /></ProductSlot>
+      <ProductSlot name="contacts"><MobileCta store={store} /></ProductSlot>
     </div>
   );
 }

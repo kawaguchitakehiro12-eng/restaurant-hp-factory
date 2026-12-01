@@ -1,4 +1,5 @@
 "use client";
+import {useProductHero} from "@/components/public/HpProductPresentation";
 import { FlexibleImageFill } from "@/components/ui/FlexibleImageFill";
 import { CafeLink } from "@/components/templates/cafe/ui/CafeLink";
 import { SampleLabel } from "@/components/demo/SampleLabel";
@@ -9,6 +10,7 @@ type HeroProps = {
 };
 export function Hero({ data }: HeroProps) {
     const { store, heroImage, heroImageIsSample } = data;
+    const activeHero=useProductHero(heroImage);
     const heroFit = normalizeHeroFit(data.heroImageFit);
     const heroObjectPosition = normalizeHeroObjectPosition(data.heroObjectPosition);
     const fitClass = heroFit === "contain" ? "object-contain" : "object-cover";
@@ -40,7 +42,7 @@ export function Hero({ data }: HeroProps) {
 
       <div className="cafe-hero-media-wrap">
         <div className="cafe-hero-media">
-          <FlexibleImageFill src={heroImage} alt={`${store.name}の店内`} priority className={`cafe-image-fill cafe-image-fill--hero ${fitClass} ${positionClass}${heroFit === "contain" ? " bg-[var(--cafe-milk)]" : ""}`} sizes="(max-width: 1024px) 100vw, 58vw"/>
+          <FlexibleImageFill src={activeHero} alt={`${store.name}の店内`} priority className={`cafe-image-fill cafe-image-fill--hero ${fitClass} ${positionClass}${heroFit === "contain" ? " bg-[var(--cafe-milk)]" : ""}`} sizes="(max-width: 1024px) 100vw, 58vw"/>
           {heroImageIsSample ? (<SampleLabel className="demo-sample-label--image demo-sample-label--hero"/>) : null}
           <div className="cafe-hero-media-grade" aria-hidden/>
           <div className="cafe-hero-media-grain" aria-hidden/>

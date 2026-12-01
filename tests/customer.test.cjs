@@ -33,7 +33,7 @@ test('validator rejects active URLs, invalid dates, duplicate IDs and oversized 
  assert.ok(parseCustomerContent(content()));
  for(const url of ['javascript:alert(1)','data:text/html;base64,AAA','//evil.invalid/p.png','https://user:password@example.invalid/a','https:\\evil.invalid']){const value=content();value.photos.hero=url;assert.throws(()=>parseCustomerContent(value));}
  let value=content();value.topics=[{id:'one',title:'a',body:'b',date:'2026-02-30',visible:true}];assert.throws(()=>parseCustomerContent(value));
- value=content();value.menus=Array.from({length:101},(_,i)=>({id:String(i),name:'x',price:'1',description:'',imageUrl:'',visible:true,sortOrder:i}));assert.throws(()=>parseCustomerContent(value));
+ value=content();value.menus=Array.from({length:201},(_,i)=>({id:String(i),name:'x',price:'1',description:'',imageUrl:'',visible:true,sortOrder:i}));assert.throws(()=>parseCustomerContent(value));
  value=content();value.photos.gallery=Array(2).fill({id:'duplicate',url:'',alt:'',caption:'',sortOrder:0});assert.throws(()=>parseCustomerContent(value));
  assert.throws(()=>parseCustomerSave({content:content(),revision:'yesterday'}));
 });

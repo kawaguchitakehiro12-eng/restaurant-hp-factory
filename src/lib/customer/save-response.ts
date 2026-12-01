@@ -12,6 +12,7 @@ export function parseCustomerSaveResponse(value:unknown,expected:Pick<CustomerSi
   if(v.billingStatus!==null&&typeof v.billingStatus!=="string")throw invalid();
   if(typeof v.revision!=="string"||!/^\d{4}-\d{2}-\d{2}T/.test(v.revision)||!Number.isFinite(Date.parse(v.revision)))throw invalid();
   if(v.contractStatus!==undefined&&!['demo','contracted','suspended','ended','lost'].includes(String(v.contractStatus)))throw invalid();
-  return {...(v.contractStatus!==undefined?{contractStatus:v.contractStatus as string}:{}),id:expected.id,slug:expected.slug,name:v.name,publishStatus:v.publishStatus as string,monthlyFee:v.monthlyFee as number|null,contractStartDate:v.contractStartDate as string|null,minimumTermEndDate:v.minimumTermEndDate as string|null,nextBillingDate:v.nextBillingDate as string|null,billingStatus:v.billingStatus as string|null,revision:v.revision,content:parseCustomerContent(v.content)};
+  if(v.templateId!==undefined&&!["luxury-japanese","cafe","bar","bal","izakaya-casual"].includes(String(v.templateId)))throw invalid();
+  return {...(v.templateId?{templateId:v.templateId as CustomerSite["templateId"]}:{}),...(v.contractStatus!==undefined?{contractStatus:v.contractStatus as string}:{}),id:expected.id,slug:expected.slug,name:v.name,publishStatus:v.publishStatus as string,monthlyFee:v.monthlyFee as number|null,contractStartDate:v.contractStartDate as string|null,minimumTermEndDate:v.minimumTermEndDate as string|null,nextBillingDate:v.nextBillingDate as string|null,billingStatus:v.billingStatus as string|null,revision:v.revision,content:parseCustomerContent(v.content)};
  }catch{throw invalid();}
 }

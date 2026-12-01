@@ -1,3 +1,4 @@
+import {compactCustomerBody,expandCustomerReceipt} from '@/lib/data/site-save-transport';
 import {browserApiFetch,readApiJson,apiErrorMessage,SaveResultUnknownError} from '@/lib/browser/api-fetch';
 import {parseCustomerSaveResponse} from './save-response';
 import {serializeSaveBody} from '@/lib/data/json-body';
@@ -13,11 +14,11 @@ export async function confirmCustomerSave(site:CustomerSite,content:CustomerCont
 }
 export async function saveCustomerContent(site:CustomerSite,content:CustomerContent):Promise<CustomerSite>{
  try{
-  const response=await browserApiFetch('/api/customer/sites/'+encodeURIComponent(site.slug),{method:'PATCH',headers:{'Content-Type':'application/json'},body:serializeSaveBody({content,revision:site.revision})});
+  const response=await browserApiFetch('/api/customer/sites/'+encodeURIComponent(site.slug),{method:'PATCH',headers:{'Content-Type':'application/json'},body:serializeSaveBody(compactCustomerBody(content,site))});
   if(response.status>=400&&response.status<500){const body=await response.json().catch(()=>({}));throw new CustomerSaveRejected(response.status,apiErrorMessage(body,response.status));}
   if(!response.ok&&response.headers.get("X-SAKUPAGE-Save-Result")==="not-started")throw new CustomerSaveRejected(response.status,apiErrorMessage(await response.json().catch(()=>({})),response.status));
   if(!response.ok)throw new SaveResultUnknownError();
-  try{const saved=parseCustomerSaveResponse(await readApiJson(response),site);if(saved.revision===site.revision)throw new SaveResultUnknownError();return saved;}catch{throw new SaveResultUnknownError();}
+  try{const saved=parseCustomerSaveResponse(expandCustomerReceipt(await readApiJson(response),content),site);if(saved.revision===site.revision)throw new SaveResultUnknownError();return saved;}catch{throw new SaveResultUnknownError();}
  }catch(error){
   if(error instanceof CustomerSaveRejected)throw error;
   try{return await confirmCustomerSave(site,content);}catch{throw new SaveResultUnknownError();}

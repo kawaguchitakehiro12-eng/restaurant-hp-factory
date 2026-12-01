@@ -1,3 +1,4 @@
+import {HpProductProvider} from './HpProductPresentation';
 import "./managed-content.css";
 import type { ReactNode } from "react";
 import "@/app/bar/bar.css";
@@ -67,7 +68,7 @@ export function PublicStoreView({
     <>
       <StoreSeoHead store={store} isDemo={isDemo} canonicalPath={canonicalPath} />
       {topBanner}
-      <div className={store.managedContent?"managed-store":undefined}>{content}</div>
+      <HpProductProvider value={store.productView}><div className={store.managedContent?"managed-store":undefined}>{content}</div></HpProductProvider>
     </>
   );
 }

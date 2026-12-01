@@ -1,4 +1,5 @@
 "use client";
+import {useProductHero} from "@/components/public/HpProductPresentation";
 import { OptionalContactLink } from '@/components/public/OptionalContactLink';
 import { FlexibleImageFill } from "@/components/ui/FlexibleImageFill";
 import { SampleLabel } from "@/components/demo/SampleLabel";
@@ -13,6 +14,7 @@ function pickHeroLines(store: LuxuryIzakayaData['store']) {
 }
 export function Hero({ data }: HeroProps) {
     const { store, heroImage, heroImageIsSample } = data;
+    const activeHero=useProductHero(heroImage);
     const heroFit = normalizeHeroFit(data.heroImageFit);
     const heroObjectPosition = normalizeHeroObjectPosition(data.heroObjectPosition);
     const fitClass = heroFit === "contain" ? "object-contain" : "object-cover";
@@ -22,7 +24,7 @@ export function Hero({ data }: HeroProps) {
     return (<section className="luxury-hero relative z-0 h-[100svh] w-full overflow-hidden">
       <div className="absolute inset-0">
         <div className="relative h-full w-full">
-          <FlexibleImageFill background src={heroImage} alt={`${store.name}の店内`} priority className={`luxury-hero-image ${fitClass} ${positionClass}${heroFit === "contain" ? " bg-ink" : ""}`} sizes="100vw"/>
+          <FlexibleImageFill background src={activeHero} alt={`${store.name}の店内`} priority className={`luxury-hero-image ${fitClass} ${positionClass}${heroFit === "contain" ? " bg-ink" : ""}`} sizes="100vw"/>
           {heroImageIsSample ? (<SampleLabel className="demo-sample-label--image demo-sample-label--hero"/>) : null}
         </div>
       </div>

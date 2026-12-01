@@ -315,7 +315,7 @@ export function createEmptyTopic(): DemoTopicItem {
     id: generateId("topic"),
     title: "",
     body: "",
-    date: new Date().toISOString().slice(0, 7).replace("-", "."),
+    date: new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"}),
     visible: true,
   };
 }

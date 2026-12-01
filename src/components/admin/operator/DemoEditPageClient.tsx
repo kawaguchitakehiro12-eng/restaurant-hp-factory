@@ -1,4 +1,7 @@
 "use client";
+import {syncProductSlots} from '@/lib/stores/hp-product';
+import {HpDraftPreview} from '@/components/customer/HpDraftPreview';
+import {HpProductEditor} from '@/components/customer/HpProductEditor';
 import {SaveResultUnknownError} from '@/lib/browser/api-fetch';
 import {fetchDemoSiteBySlugFromApi,isConfirmedSiteSave} from '@/lib/data/site-data-client';
 import {browserApiFetch,readApiJson} from '@/lib/browser/api-fetch';
@@ -114,7 +117,7 @@ export function DemoEditPageClient() {
       prev
         ? {
             ...prev,
-            content: {
+            content: syncProductSlots(ensureDemoContent(prev.content),{
               ...ensureDemoContent(prev.content),
               ...patch,
               basicInfo: patch.basicInfo
@@ -123,7 +126,7 @@ export function DemoEditPageClient() {
               photos: patch.photos
                 ? { ...ensureDemoContent(prev.content).photos, ...patch.photos }
                 : ensureDemoContent(prev.content).photos,
-            },
+            }),
           }
         : prev
     );
@@ -139,13 +142,13 @@ export function DemoEditPageClient() {
       prev
         ? {
             ...prev,
-            content: {
+            content: syncProductSlots(ensureDemoContent(prev.content),{
               ...ensureDemoContent(prev.content),
               photos: payload.photos,
               importedPhotos:
                 payload.importedPhotos ??
                 ensureDemoContent(prev.content).importedPhotos,
-            },
+            }),
           }
         : prev
     );
@@ -242,6 +245,7 @@ export function DemoEditPageClient() {
         }
       />
 
+      {process.env.NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED==='true'&&<><HpProductEditor content={content} onChange={next=>patchContent(next)}/><HpDraftPreview content={content} name={draft.storeName} templateId={draft.templateId}/></>}
       <SectionCard title="テンプレート" description="写真・文章・メニューは保持されます。変更後に保存し、表示を確認してください。">
         <label className="admin-form-label" htmlFor="demo-template">デザインを選択</label>
         <select id="demo-template" className="admin-form-input" value={draft.templateId}
@@ -477,6 +481,7 @@ export function DemoEditPageClient() {
         <button
           type="button"
           className="admin-btn admin-btn--secondary mt-3"
+          disabled={saving || content.menus.length>=200}
           onClick={() =>
             patchContent({
               menus: [...content.menus, createEmptyMenuItem(content.menus.length + 1)],
@@ -536,6 +541,7 @@ export function DemoEditPageClient() {
         <button
           type="button"
           className="admin-btn admin-btn--secondary mt-3"
+          disabled={saving || content.topics.length>=100}
           onClick={() => patchContent({ topics: [...content.topics, createEmptyTopic()] })}
         >
           + トピックスを追加

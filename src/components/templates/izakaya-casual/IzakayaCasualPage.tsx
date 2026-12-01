@@ -1,3 +1,4 @@
+import {ProductSlot} from "@/components/public/HpProductPresentation";
 import { Access } from "./Access";
 import { BanquetCourses } from "./BanquetCourses";
 import { Footer } from "./Footer";
@@ -32,8 +33,8 @@ export function IzakayaCasualPage({ data }: IzakayaCasualPageProps) {
 
   return (
     <div className="izakaya-casual-template">
-      <Header store={store} hasCourses={courses.length>0} />
-      <Hero
+      <ProductSlot name="header"><Header store={store} hasCourses={courses.length>0} /></ProductSlot>
+      <ProductSlot name="hero"><Hero
         data={{
           store,
           heroImage,
@@ -43,23 +44,24 @@ export function IzakayaCasualPage({ data }: IzakayaCasualPageProps) {
           specialtyDishes,
           menuItems,
         }}
-      />
+      /></ProductSlot>
       <main>
-        {store.concept&&<section className="izk-section registered-concept"><h2>お店について</h2><p>{store.concept}</p></section>}
-        <SpecialtyDishes specialtyDishes={specialtyDishes} />
-        <TodaysSpecials todaysSpecials={todaysSpecials} />
-        <MenuBoard menuItems={menuItems} />
-        <BanquetCourses
+
+        <ProductSlot name="concept">{store.concept&&<section className="izk-section registered-concept"><h2>お店について</h2><p>{store.concept}</p></section>}</ProductSlot>
+        <ProductSlot name="chef"/><ProductSlot name="recommended"><SpecialtyDishes specialtyDishes={specialtyDishes} /></ProductSlot>
+        <ProductSlot name="legacy-menu"><TodaysSpecials todaysSpecials={todaysSpecials} /></ProductSlot>
+        <ProductSlot name="menu"><MenuBoard menuItems={menuItems} /></ProductSlot>
+        <ProductSlot name="legacy-menu"><BanquetCourses
           courses={courses}
           reservationUrl={store.reservationUrl}
-        />
-        <Space space={space} galleryImages={galleryImages} />
-        <PhotoGallery galleryImages={galleryImages} />
-        <News topics={topics} />
-        <Access store={store} />
-        <Footer store={store} hasCourses={courses.length>0} />
+        /></ProductSlot>
+        <ProductSlot name="space"><Space space={space} galleryImages={galleryImages} /></ProductSlot>
+        <ProductSlot name="gallery"><PhotoGallery galleryImages={galleryImages} /></ProductSlot>
+        <ProductSlot name="news"><News topics={topics} /></ProductSlot>
+        <ProductSlot name="access"><Access store={store} /></ProductSlot>
+        <ProductSlot name="footer"><Footer store={store} hasCourses={courses.length>0} /></ProductSlot>
       </main>
-      <MobileCta store={store} />
+      <ProductSlot name="contacts"><MobileCta store={store} /></ProductSlot>
     </div>
   );
 }

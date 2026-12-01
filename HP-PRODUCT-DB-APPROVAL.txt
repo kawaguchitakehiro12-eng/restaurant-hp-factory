@@ -1,0 +1,27 @@
+HP product extension: approval required before DB write activation (2026-12-01)
+1. Existing storage
+store_content.content JSONB currently carries basicInfo/photos/menus/topics; customer RPC rejects extra top-level keys. Existing menus and historical YYYY.MM dates remain untouched. New optional root product stores visibility, chef, categories, recommendedIds, price/category metadata keyed by menu ID, news metadata keyed by topic ID and multi-photo references. No new business columns are needed for these features.
+
+2. Required customer RPC change (NOT APPLIED; final SQL must be based on exact deployed pg_get_functiondef)
+Change ONLY the p_content top-level allowed-key array from ['basicInfo','photos','menus','topics'] to ['basicInfo','photos','menus','topics','product']; if product exists, require an object and version=1. Preserve verified owner join, contracted and not-suspended conditions, lock order, revision CAS, atomic write, server-only EXECUTE and SECURITY INVOKER. Do not apply customer-portal-access-v4.sql. Do not change suspension, RLS, roles or grants.
+Extend photo-reference bookkeeping to include chef/news/heroPhotos/conceptPhotos/spacePhotos references using existing supported slots and collision-safe per-store IDs. Both operator and customer paths must agree. Existing photo rows must not be physically deleted from object storage. Proposed additional references need server validation, ownership checks and transactional reconciliation.
+Expected effects: new product settings become persistable for authorized users only. Existing content rows are not migrated, updated or backfilled.
+
+3. Required durable product-image catalog (NOT CREATED)
+The new ProductImageLibrary interface needs a durable serializable catalog per store: revision, images[id,fingerprint,state,reserved/ready/review,three variants(id,key,bytes,hash,width,height,name)]. Enforce unique store+fingerprint, 500 logical images, summed bytes including reserved/review/retained objects <=1,000,000,000. Catalog/API denies client table access; ownership checks remain server-side. All compare-and-swap changes atomic; unknown result means read-only reconciliation, never blind retry or object deletion. Existing media_metadata/50MB RPC is incompatible and remains unchanged.
+A new schema/CAS function or explicitly versioned adaptation needs approval after a concrete migration based on deployed metadata. No blanket permission changes are proposed. The current ProductImageLibrary is dependency-injected and tested with synthetic in-memory catalog only.
+
+4. Publication rules (NOT CHANGED)
+Existing SQL007 requires customer ownership, address, phone, hours, hero photo and visible menu plus contract/publication guards. New spec additionally requires closedDays, map, explicitly selected valid recommendation. productPublicationIssues is a dry-run helper, not attached to publication endpoints. Applying stricter publication checks needs approval; existing draft/demo save remains possible with missing fields.
+No automatic published-store backfill, unpublish, or forced 100% completeness.
+
+5. Activation, migration and rollback
+NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED remains absent/false. Both operator/customer new-product writes fail clearly before mutation while disabled; legacy writes remain supported. Preview QA is explicitly synthetic, DB-unconnected and operator-authenticated.
+Before enabling: approve RPC change, reconcile all new image references, validate durable catalog and R2 delivery policy bridge, validate HEIC decoder runtime, run isolated PG integration and restore test, then enable only independent Preview first. Do not enable on existing five QA stores for testing; create separately authorized fixtures.
+No existing Base64 migration, deletion or bulk update. Future migration: immutable pre-change manifest+encrypted backup, upload+hash verify variants, durable job checkpoint, revision CAS reference switch, restart from ledger; retain old content until independent restore passes and deletion separately approved. Cross-store duplicate deduplication forbidden.
+Rollback: disable feature flag, keep extension and bytes. Use a compatible code version that preserves product JSON even while editing legacy fields. Do not roll back to a parser that drops product and then allow saves. Freeze affected writes if such older code is unavoidable. Never drop catalogs/objects as rollback.
+
+6. Further implementation held
+Live product upload API/20MB streaming, batch upload/crop UI connected to variants, responsive srcset reference schema, durable catalog adapter, worker policy bridge for variants, R2 encrypted object backup/restore and actual HEIC converter validation. These cannot be called production-ready. No service subscription, install or payment settings changed.
+
+A non-executable function-edit review draft is saved as supabase/proposals/hp-product-content-v1.DRAFT.sql. It has an unconditional stop, unknown SHA placeholder, no EXECUTE and ends ROLLBACK. It is not a final migration or activation package; photo-reference insertion and exact deployed baseline still require finalization.

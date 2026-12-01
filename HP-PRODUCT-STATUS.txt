@@ -1,0 +1,34 @@
+SAKUPAGE HP product implementation / 2026-12-01
+Base:7294aff565f682c8d66742db5f939a98ea35f240
+Branch:feature/hp-product-spec-20261201
+
+Implemented in source (new persistence remains disabled pending approval):
+- Versioned optional product JSON extension; absence retains legacy display. Existing store content is never backfilled.
+- Shared operator/customer editor: optional visibility toggles, text-only chef introduction, up to20 free-name categories, independent1-6 recommendation selection/order,7 typed price formats, category assignment/order and unclassified move on deletion.
+- Menu limit200; legacy numeric prices retained and formatted as税込, no invented zero. Menu individual photo editing already exists and is reused.
+- News metadata/photo/category/one pin;100 entries, newest5 including pin, query-page all-history view on the same authorized path. Existing YYYY.MM retained without fabricated day; new dates default JST today. New-product news title required.
+- Hero5/concept3/space10 photo references, order and focal point; photo unlink never physically deletes objects. Existing single main/interior slots and first new reference stay synchronized.
+- Multi-image slideshow inside each existing template Hero, no uniform replacement of the five FV designs; single-image fixed, reduced-motion auto-play disabled, pause/manual controls. Current templates' main design fixes remain active for legacy stores.
+- All five template pages use shared optional sections, independent recommendations, category menus, chef, news, common themed footer and optional contact filtering. OFF sections have no DOM/navigation and their public projection removes OFF content while storage remains intact.
+- Powered by SAKUPAGE always shown; no invented service URL/link. Future approved real URL can be wired after decision.
+- In-memory draft template preview, no write/storage/public URL, modal keyboard containment using native dialog. Template ID is read-only in customer response, never a customer selection field.
+- Operator compact transport extended to product; customer now also sends changed groups with stored-image references and receives compact readback receipt. Existing auth, revision CAS, save uncertainty reconciliation and one-write lock retained.
+- Preview-only operator-authenticated /qa/product-spec with synthetic data and real iframe widths1920/1440/1280/768/430/402/390/375. No save, DB content access, shared publication or fake success message.
+
+Partial / not production-ready:
+- New separate media processor20MB ->2560/1280/400 WebP with bounded crop, signature/metadata validation, EXIF removal and hashes. Native Sharp actual conversion not executed on restricted Windows; orchestration unit tests use a mock codec.
+- New dependency-injected image catalog workflow:500 logical images,1GB including reserved/review,three verified variants, same-store dedup and no blind retry. No durable catalog or R2 policy bridge activated.
+- HEIC/HEIF needs an explicitly validated local decoder; unsupported files fail clearly. No arbitrary external conversion service or install.
+- Live20MB/batch/crop upload UI, responsive srcset variants, durable DB adapter, worker variant policies, encrypted R2 backup/restore and migration require follow-up after schema/runtime approval. Legacy8MB/50MB media workflow remains disabled and unchanged.
+- Existing gallery API allows40 legacy photos; new product gallery UI stops adding at30. Existing over-limit data must be retained; server-side grandfathering/count audit needs finalization before activation.
+- Actual save<=5sec target and all-five160/200 quality are not established by unit tests. Muse real-data/device evaluation remains required.
+
+Approval gates:
+See HP-PRODUCT-DB-APPROVAL.txt. Customer RPC root whitelist currently excludes product. Draft SQL has unconditional stop/no EXECUTE/ROLLBACK, not a migration. No DB schema/RLS/auth/role changes have been applied. Formal publication rules were investigated but not changed; new checker is proposal/dry-run only.
+NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED remains absent/false in independent Preview. New product writes are rejected before mutation while disabled; existing normal saves remain available. Do not enable against the current RPC/catalog.
+
+Protected:
+No production connection/DB writes, no changes to five Muse stores, no real messages/billing/domain actions. Sales demo production candidate and SQL007 raw hash must remain unchanged. Preview-only source pins/network guard/runtime secret exclusion remain in place.
+
+Muse handoff:
+Existing operating Preview remains for old-store validation. New /qa/product-spec uses fake data only and requires existing operator login. Select iframe width, add fictional menus/news as needed, adjust settings, open draft preview. Reload resets this synthetic page. Do not treat it as a persistence test. Do not use existing five Muse stores to test new-product writes until RPC/image approvals and separate fixtures are ready.

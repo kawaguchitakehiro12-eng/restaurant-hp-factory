@@ -1,3 +1,5 @@
+"use client";
+import {useProductHero,useProductMode} from "@/components/public/HpProductPresentation";
 import {OptionalContactLink} from '@/components/public/OptionalContactLink';
 import { SampleLabel } from "@/components/demo/SampleLabel";
 import { BalFillImage } from "@/components/templates/bal/ui/BalFillImage";
@@ -25,6 +27,8 @@ type HeroProps = {
 
 export function Hero({ data }: HeroProps) {
   const { store, heroImage, heroImageIsSample, happyHour } = data;
+    const activeHero=useProductHero(heroImage);
+    const productMode=useProductMode();
   const fitClass = normalizeHeroFit(data.heroImageFit) === "contain" ? "object-contain" : "object-cover";
   const positionClass = heroObjectPositionClass(
     normalizeHeroObjectPosition(data.heroObjectPosition)
@@ -36,11 +40,11 @@ export function Hero({ data }: HeroProps) {
   return (
     <section className="bal-hero" aria-labelledby="bal-hero-title">
       <div className="bal-shell bal-hero-stage">
-        <div className="bal-hero-type"><p className="bal-hero-eyebrow">VINO · TAPAS · GOOD NIGHT.</p><h1 id="bal-hero-title" className="bal-hero-name">{store.name}</h1>{store.nameEn && store.nameEn.toLocaleLowerCase()!==store.name.toLocaleLowerCase() && <p>{store.nameEn}</p>}<p className="bal-hero-catch">{store.tagline}{data.taglineIsSample && <SampleLabel/>}</p>{store.heroMessage && <p className="bal-hero-msg">{store.heroMessage}</p>}<a href="#tapas" className="bal-btn bal-btn--bordeaux">メニューを見る</a></div>
+        <div className="bal-hero-type"><p className="bal-hero-eyebrow">VINO · TAPAS · GOOD NIGHT.</p><h1 id="bal-hero-title" className="bal-hero-name">{store.name}</h1>{store.nameEn && store.nameEn.toLocaleLowerCase()!==store.name.toLocaleLowerCase() && <p>{store.nameEn}</p>}<p className="bal-hero-catch">{store.tagline}{data.taglineIsSample && <SampleLabel/>}</p>{store.heroMessage && <p className="bal-hero-msg">{store.heroMessage}</p>}<a href={productMode?"#hp-recommended":"#tapas"} className="bal-btn bal-btn--bordeaux">メニューを見る</a></div>
         <div className="bal-hero-arch" style={{ position: "relative" }}>
           <div className="bal-hero-arch-frame" style={{ position: "absolute", inset: 0 }}>
             <BalFillImage
-              src={heroImage}
+              src={activeHero}
               alt={`${store.name}のテーブル`}
               priority
               className={`bal-photo ${fitClass} ${positionClass}`}
@@ -85,7 +89,7 @@ export function Hero({ data }: HeroProps) {
             <OptionalContactLink href={store.reservationUrl} className="bal-btn bal-btn--bordeaux">
               席を予約する
             </OptionalContactLink>
-            <a href="#tapas" className="bal-btn bal-btn--line">
+            <a href={productMode?"#hp-recommended":"#tapas"} className="bal-btn bal-btn--line">
               メニューを見る
             </a>
           </div>

@@ -1,19 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { StoreSeoHead } from "@/components/public/StoreSeoHead";
-import { BalPage } from "@/components/templates/bal/BalPage";
-import { BarPage } from "@/components/templates/bar/BarPage";
-import { CafePage } from "@/components/templates/cafe/CafePage";
-import { IzakayaCasualPage } from "@/components/templates/izakaya-casual/IzakayaCasualPage";
-import { LuxuryIzakayaPage } from "@/components/templates/luxury-izakaya/LuxuryIzakayaPage";
-import {
-  toBalDataWithSamples,
-  toBarDataWithSamples,
-  toCafeDataWithSamples,
-  toIzakayaCasualDataWithSamples,
-  toLuxuryIzakayaDataWithSamples,
-} from "@/lib/stores/demo-adapters";
+import {PublicStoreView} from "./PublicStoreView";
 import {
   fetchPublicSiteResolution,
   isSupabaseConfigured,
@@ -129,55 +117,8 @@ function PublicStorePageInner({ slug }: PublicStorePageProps) {
     return <StoreUnpublished />;
   }
 
-  const { store, sampleFlags, heroFit, heroObjectPosition } = resolution;
-  const heroDisplay = { heroFit, heroObjectPosition };
+  return <PublicStoreView resolution={resolution} canonicalPath={`/${slug}`} />;
 
-  if (store.templateType === "cafe") {
-    return (
-      <>
-        <StoreSeoHead store={store} isDemo canonicalPath={`/${slug}`} />
-        <CafePage data={toCafeDataWithSamples(store, sampleFlags, heroDisplay)} />
-      </>
-    );
-  }
-
-  if (store.templateType === "bar") {
-    return (
-      <>
-        <StoreSeoHead store={store} isDemo canonicalPath={`/${slug}`} />
-        <BarPage data={toBarDataWithSamples(store, sampleFlags, heroDisplay)} />
-      </>
-    );
-  }
-
-  if (store.templateType === "izakaya-casual") {
-    return (
-      <>
-        <StoreSeoHead store={store} isDemo canonicalPath={`/${slug}`} />
-        <IzakayaCasualPage
-          data={toIzakayaCasualDataWithSamples(store, sampleFlags, heroDisplay)}
-        />
-      </>
-    );
-  }
-
-  if (store.templateType === "bal") {
-    return (
-      <>
-        <StoreSeoHead store={store} isDemo canonicalPath={`/${slug}`} />
-        <BalPage data={toBalDataWithSamples(store, sampleFlags, heroDisplay)} />
-      </>
-    );
-  }
-
-  return (
-    <>
-      <StoreSeoHead store={store} isDemo canonicalPath={`/${slug}`} />
-      <LuxuryIzakayaPage
-        data={toLuxuryIzakayaDataWithSamples(store, sampleFlags, heroDisplay)}
-      />
-    </>
-  );
 }
 
 export function canPreviewDemoSlug(slug: string): boolean {

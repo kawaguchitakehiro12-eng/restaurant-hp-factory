@@ -1,3 +1,4 @@
+import {ProductSlot} from "@/components/public/HpProductPresentation";
 import { Access } from "./Access";
 import { Concept } from "./Concept";
 import { Footer } from "./Footer";
@@ -30,8 +31,8 @@ export function BarPage({ data }: BarPageProps) {
 
   return (
     <div className="bar-template">
-      <Header store={store} />
-      <Hero
+      <ProductSlot name="header"><Header store={store} /></ProductSlot>
+      <ProductSlot name="hero"><Hero
         data={{
           store,
           heroImage,
@@ -39,23 +40,24 @@ export function BarPage({ data }: BarPageProps) {
           heroImageFit: data.heroImageFit,
           heroObjectPosition: data.heroObjectPosition,
         }}
-      />
+      /></ProductSlot>
       <main>
-        <Concept
+
+        <ProductSlot name="concept"><Concept
           store={store}
           conceptImage={conceptImage}
           conceptImageIsSample={data.conceptImageIsSample}
           conceptIsSample={data.conceptIsSample}
-        />
-        <SignatureDrinks signatureDrinks={signatureDrinks} />
-        <FoodSnacks foodSnacks={foodSnacks} />
-        <Space space={space} detailImages={galleryImages} />
-        <PhotoGallery galleryImages={galleryImages} />
-        <News topics={topics} />
-        <Access store={store} />
-        <Footer store={store} />
+        /></ProductSlot>
+        <ProductSlot name="chef"/><ProductSlot name="recommended"><SignatureDrinks signatureDrinks={signatureDrinks} /></ProductSlot>
+        <ProductSlot name="menu"><FoodSnacks foodSnacks={foodSnacks} /></ProductSlot>
+        <ProductSlot name="space"><Space space={space} detailImages={galleryImages} /></ProductSlot>
+        <ProductSlot name="gallery"><PhotoGallery galleryImages={galleryImages} /></ProductSlot>
+        <ProductSlot name="news"><News topics={topics} /></ProductSlot>
+        <ProductSlot name="access"><Access store={store} /></ProductSlot>
+        <ProductSlot name="footer"><Footer store={store} /></ProductSlot>
       </main>
-      <MobileCta store={store} />
+      <ProductSlot name="contacts"><MobileCta store={store} /></ProductSlot>
     </div>
   );
 }
