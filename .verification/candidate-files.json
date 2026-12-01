@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "eef95d9941be2ae1150c628c894f782c3d5f1fc1",
+  "sourceCommit": "dc97d4ea7ca88ffcf630045095412113845d38dd",
   "files": [
     {
       "path": ".gitignore",
@@ -115,7 +115,7 @@
     },
     {
       "path": "PROGRESS.md",
-      "sha256": "12fcc3071ee3bd58f1f6708dfcb4f84c5db4500038de460f7d05d2515dd40f7d"
+      "sha256": "3ae643cf66f4bea402a2ccfda8f139564e4d1c96b8c70f334103802f3f0cf613"
     },
     {
       "path": "public/brand/.gitkeep",
@@ -823,7 +823,7 @@
     },
     {
       "path": "src/components/admin/operator/OperatorMfa.tsx",
-      "sha256": "91485f76823cde5e1d29ff61767fb08da06a4a03d2be4c83b75f5c9e55e8a3da"
+      "sha256": "9b0c571d8fa66da12d854bbbff929ba1ad67c2f759b2fea10111b85e2067d99c"
     },
     {
       "path": "src/components/admin/operator/PreviewBuildBadge.tsx",
@@ -1714,6 +1714,10 @@
       "sha256": "fe2676ece7354796f691409776ee63cc7451fd73909c70ccc31582cbdb7c003b"
     },
     {
+      "path": "src/lib/auth/operator-mfa-preview-restart.ts",
+      "sha256": "475b82b233564d1ea90fc75517a4709d8e7929ef3e8489fdf6fe3f2756b0d7ed"
+    },
+    {
       "path": "src/lib/auth/operator-mfa.ts",
       "sha256": "714cac26481ede3851f4e877836861dea10e2754c099d1829e8730214a3f932e"
     },
@@ -2568,6 +2572,10 @@
     {
       "path": "tests/operator-delta.test.cjs",
       "sha256": "1e84dc26e1b0ab6c320d03513cf186571480e252ee594d0865e716b398525edc"
+    },
+    {
+      "path": "tests/operator-mfa-preview-restart.test.cjs",
+      "sha256": "e41de8a3e78a7abc602e07cef79e11997c9a0dd3bad18a442a3530ded43c7da5"
     },
     {
       "path": "tests/operator-mfa-screen.test.cjs",

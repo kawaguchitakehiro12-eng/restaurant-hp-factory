@@ -4,6 +4,7 @@ import {useRouter} from 'next/navigation';
 import {createBrowserSupabaseClient} from '@/lib/supabase/client';
 import {resumableTotpFactors,type OperatorTotpFactor} from '@/lib/auth/operator-mfa-factor';
 import {operatorMfaError} from '@/lib/auth/operator-mfa-error';
+import {previewTotpRestartEnabled,restartPreviewPendingTotp} from '@/lib/auth/operator-mfa-preview-restart';
 export function OperatorMfa({build='local'}:{build?:string}={}){
  const router=useRouter();
  const [factors,setFactors]=useState<OperatorTotpFactor[]>([]),[factor,setFactor]=useState('');
@@ -41,9 +42,19 @@ export function OperatorMfa({build='local'}:{build?:string}={}){
   }catch(error){setMessage(operatorMfaError(error));setCode('');}
   finally{setBusy(false);}
  }
+ async function restart(){
+  if(!loaded||busy||!factor)return;
+  setBusy(true);setCode('');
+  try{const data=await restartPreviewPendingTotp(createBrowserSupabaseClient(),factor);
+   setFactors([{id:data.id,factor_type:'totp',status:'unverified',friendly_name:'SAKUPAGE operator'}]);setFactor(data.id);setQr(data.totp.qr_code);
+   setMessage('新しいQRを発行しました。このQRを認証アプリで読み取り、下の枠へ最新の6桁コードを入力してください。古い登録のコードは使えません。');
+  }catch{setQr('');setMessage('再発行を完了できません。確認済みの認証は変更しません。連続操作せず、ページを再読み込みして現在の登録状態を確認してください。（MFA_RESTART_INCOMPLETE）');}
+  finally{setBusy(false);}
+ }
  return <section className="admin-card" style={{maxWidth:600,padding:24}}>
-  <h1>運営者の二要素認証</h1><p style={{fontSize:12,color:'#475569'}}>認証画面 MFA-3 · Build {build}</p><p role="status" aria-live="polite">{message}</p>
+  <h1>運営者の二要素認証</h1><p style={{fontSize:12,color:'#475569'}}>認証画面 MFA-4 · Build {build}</p><p role="status" aria-live="polite">{message}</p>
   {loaded&&factors.length===0&&<button type="button" className="admin-btn admin-btn--primary" disabled={busy} onClick={()=>void enroll()}>認証アプリを登録</button>}
+  {previewTotpRestartEnabled()&&loaded&&factors.length===1&&factors[0].status==='unverified'&&!qr&&<div style={{border:'1px solid #cbd5e1',borderRadius:8,padding:16,marginTop:16}}><p>認証アプリの登録を削除し、元のQRも残っていない場合だけ使用してください。Preview専用テスト運営者の未確認登録だけを作り直します。</p><button type="button" className="admin-btn" disabled={busy} onClick={()=>void restart()} style={{border:'2px solid #475569',padding:'12px 16px'}}>QRを再発行する</button></div>}
   {qr&&<img src={qr} width={220} height={220} alt="ご本人の認証アプリ登録用QRコード" style={{display:'block',maxWidth:'100%',margin:'16px 0'}}/>}
   <form onSubmit={e=>{e.preventDefault();void verify();}} style={{display:'grid',gap:12,marginTop:20}}>
    {factors.length>1&&<label htmlFor="operator-totp-factor">使用する認証アプリ<select id="operator-totp-factor" className="admin-form-select" value={factor} onChange={e=>{setFactor(e.target.value);setCode('');}} disabled={busy}><option value="">選択してください</option>{factors.map((f,i)=><option key={f.id} value={f.id}>{f.friendly_name||'認証アプリ'} {i+1}</option>)}</select></label>}
