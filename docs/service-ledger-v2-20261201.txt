@@ -20,3 +20,6 @@ Indicative engineering effort excluding owner/legal/provider wait and Muse QA: B
 Validation and hardening addendum
 A incremental hardening includes immutable invoice period/price/customer/due-date snapshots, exact3–5 stop range and fail-closed customer access if an old API rebinds a HP to a different ledger customer. No old API permission changed and no data rebound. Existing cross-customer ledger history cannot be read by a newly linked customer. This case requires owner review, not automatic data transfer.
 Targeted security dependencies updated: Next/eslint-config-next16.4.6,Sharp0.35.6,cross-spawn7.1.2. npm audit15remaining:0Critical,6High,9Moderate. See security report before production. New ESLint rules produce existing-code warnings, no errors.
+
+## Superseded status2026-12-01
+Historical status above is retained. Current approvals, applied Preview migrations, refund policy, audit and remaining work are in ../../PROGRESS.md (project root PROGRESS.md), DECISIONS.md and docs/preview-release-readiness-20261201.md. B is now approved/applied; financeV3 and product-awareV3 are additive; dependency audit is now zero. Earlier unapproved/not-applied/refund-undecided statements are historical, not current instructions.

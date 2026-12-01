@@ -21,3 +21,10 @@ Branch feature/release-readiness-20261201, based on5f7ba8572ccb9e1dacabfd6b92840
 5 Operations/outbox/support/domain manual workflow/backups/legal/device QA remain release gates; continue independent tasks during waits.
 
 Production, fixed sales candidate and Cursor Bar CSS untouched. No main push, live payment/refund/email/domain purchase, physical image deletion or bulk migration.
+
+## Preview build confirmation
+Verification commit3763e4f9d13ab007309a6ea33e5ec3fd15524446 (source2ad090f94d192f0583a9c37a88016231f49d8073): Vercel8Zox8Rbb8wEvBxd3sroNAsxfm3sj Ready,56seconds, Preview environment and verify/editor-operations-20261127 confirmed in Deployment Details.680source hashes checked. Fixed URL remains https://restaurant-hp-fac-git-a55802-kawaguchitakehiro12-8449s-projects.vercel.app . New /admin/security renders normally using existing owner session; enrollment button not clicked by Codex. New protected business access awaits owner TOTP enrollment; no weakening/bypass.
+
+Stripe test fixed-origin HTTP transport added independently: official API version2026-11-18.endive pinned; test key only, Payments/Setup/Refund/Customer endpoint allowlist, redirect/error/no-auto-retry,12second abort/1MB response bounds, raw card fields denied. Two additional transport tests PASS, TypeScript PASS. No external Stripe call made, no credentials configured, no Preview network allowlist expansion. Official sources: https://docs.stripe.com/api/versioning and https://docs.stripe.com/api/refunds/object . Refund object has no livemode field: refund adapter still needs test PaymentIntent binding; do not simply require a nonexistent property or disable test-mode checks globally.
+
+Long synthetic contract PDF7pages structurally verified; actual final page rendered and viewed with legible Japanese and correct page number. Original PDF object archival remains pending.
