@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "0bbe68828da14e5937ba34963fdc467fc9f00dba",
+  "sourceCommit": "4167a1cd913693c1eabf705d7fecc89e4857c27a",
   "files": [
     {
       "path": ".gitignore",
@@ -1831,7 +1831,7 @@
     },
     {
       "path": "src/lib/media/product-library.ts",
-      "sha256": "ccc36c24c4457643db293be0b95d68fe5c345fc4061044a8781b1aa2dce44966"
+      "sha256": "e8a69211fb79444b9e6651cd8892440533c3490522ca4f05e3ca57707bde17b0"
     },
     {
       "path": "src/lib/media/product-limits.ts",
@@ -2395,7 +2395,7 @@
     },
     {
       "path": "tests/product-media.test.cjs",
-      "sha256": "17ad6842123839a2fa052ad44356f1162ac4ccd7c37cd819969dc828ce7a199b"
+      "sha256": "9167480914d5aa316f4ea57d183d8d3a92034d725f81976850a5e3cf26fdb4e6"
     },
     {
       "path": "tests/provider-preparation.test.cjs",
@@ -2516,6 +2516,42 @@
     {
       "path": "tests/operator-delta.test.cjs",
       "sha256": "1e84dc26e1b0ab6c320d03513cf186571480e252ee594d0865e716b398525edc"
+    },
+    {
+      "path": "specs/service-ledger-foundation.txt",
+      "sha256": "810dd91fe30eb5ae00146951f757e4580b0541d30c0a16c3ee1621330e03bcf5"
+    },
+    {
+      "path": "src/lib/media/storage-usage.ts",
+      "sha256": "d20a090fc2c172cd395b36344ca0e63d5e7e650b6818fb199dedb362d6c5b3ab"
+    },
+    {
+      "path": "src/lib/service-ledger/access.ts",
+      "sha256": "a6cb680ef70888c59690e760cae6d7860a3501c69cbcacc2c8b1e9f5ca2e5c8e"
+    },
+    {
+      "path": "src/lib/service-ledger/compatibility.ts",
+      "sha256": "288a12610746a1e0df5a04f9f13475a675b58af14f36172693f8d0503ba4b6a6"
+    },
+    {
+      "path": "src/lib/service-ledger/evidence.ts",
+      "sha256": "4e98894a8f9addc3996fbc1dd9ecbffae641e0ac88c06c0d14737d21229a7f37"
+    },
+    {
+      "path": "src/lib/service-ledger/model.ts",
+      "sha256": "d0dd905e5cec4e2685ad9afd0e724f792288ff17330a94d0fe18e6c299ff156d"
+    },
+    {
+      "path": "src/lib/service-ledger/policy.ts",
+      "sha256": "93b5db65eb2a21b87247af0cbcc2e093c5971bd0deaa65a785cfd7e28d8d5dee"
+    },
+    {
+      "path": "tests/service-foundation-storage.test.cjs",
+      "sha256": "002adad05f7aee5382ea2b0f9f305493c584e4a0353ddee5eabfe08d0e7b49be"
+    },
+    {
+      "path": "tests/service-ledger.test.cjs",
+      "sha256": "b568db3424a682a46fdb7723514b6639b6c1283716bd400ff8e80f8ace1cbf7f"
     }
   ]
 }

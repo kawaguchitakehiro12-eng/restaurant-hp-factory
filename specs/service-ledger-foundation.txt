@@ -1,0 +1,149 @@
+SAKUPAGE サービス台帳基盤 v1 設計・承認対象（2026-12-01）
+
+■ 今回の実装範囲
+service-ledger/model.ts: 契約・請求・決済試行・担当者・顧客所属の共通型。
+policy.ts: 料金スナップショット検証、HP/月の請求重複検出、20/25/翌月5日の日程、
+未収金/過払い/一部入金、最低期間中の停止禁止、未収3/6件の対象抽出、終了後の回収、
+再契約前の未収確認、支払済/処理中/結果不明/再試行不可の二重請求防止計画。
+access.ts: オーナー/現担当者/顧客所属の判定。旧担当者は個別閲覧不可、獲得HP件数のみ維持。
+evidence.ts: 契約者スナップショット、12項目同意、規約・方針全文と版、時刻/IP/UA、
+認証・カード確認参照の複製とハッシュ。入力変更に影響されない文書を作る。
+注意: Object.freeze/ハッシュはDBの改ざん防止・署名・契約成立の代用ではない。
+署名済Webhook等でサーバー検証済みの参照のみ渡す。公開規約/本番契約は未有効。
+compatibility.ts: sales/commerce両方の存在・競合を検出。自動選択/二重書込み/0件fallbackなし。
+media/storage-usage.ts: 予約・確認待ちを含む実容量/画像数/キー数を集計。同一キー重複排除、
+他HPキー/矛盾したサイズ・所有者/オーバーフロー拒否。既存開発用ProductImageLibraryに接続。
+これ以外の新しい台帳ロジックはAPI/DBへ未接続。既存認可や課金動作を置き換えていない。
+
+■ 確認事実と現状差分
+ソースのsales提案: sales_contractsはsite_id主キーで1HP1契約行、再契約履歴を持てない。
+sales_invoicesは(site_id,period)一意、支払済日1件のみでStripe複数試行・部分返金に不足。
+契約時の税率/税抜/税込・契約者詳細の不変スナップショットがない。
+commerce提案: commerce_sites.documentに契約配列/請求/操作を保持し、revision/CASあり。
+ただしproviderはmock、実決済ではない。再請求自動化は旧仕様で未承認扱い。
+commerce_access.ownerは顧客であり、今回の運営ownerとは意味が逆。自動変換禁止。
+commerce.assignはagent追加型で旧担当の除外・原獲得担当の不変保存を満たさない。
+commerce.publicationAllowedは独自ドメインactiveが必要で、最新の仮URL公開仕様と不一致。
+旧sales/commerceを同時に本番正本にせず、旧経路は有効化しないまま段階的に接続する。
+Preview mesexqltlpybptifwsoxの読み取り専用pg_catalog監査では、publicのsales_*/commerce_*/
+media_*テーブル0件。ソース提案の存在と適用済みを混同しない。本番は未接続・未確認。
+HP商品編集は段階実装あり。NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED=falseを維持。
+既存media.modelとDB提案は50MB、product-limitsは1GB・500枚で不一致。勝手に上限を緩めない。
+HEICは変換器がない場合に拒否。Linuxでの対応デコーダ/ライセンス/資源上限の確認が必要。
+
+■ 推奨する正本（DB承認前の設計。未適用）
+顧客アカウント=既存customers。1アカウント→複数HP。HP=既存demo_sites.id。
+当初1店舗1HPなので新しい店舗中間テーブル/アカウントHP中間テーブルを増やさない。
+既存customers.auth_user_idで共有アカウント運用。スタッフ別顧客ログインが必要になった時のみ
+customer_membershipsを追加。今回の型はその将来の所属判定にも対応する。
+店舗の物理的な同一性や2HP課金は今は導入しない。契約・料金・請求・ドメインはHP単位。
+customersに可変のcontractor_profile(JSONB)を追加候補とし、契約成立時に別の不変証跡へ複製。
+住所等の後日のプロフィール変更が過去契約/請求を変更してはいけない。
+
+推奨は既存sales系のテーブル概念を再利用する正規化v2（新しいPreviewの未作成環境用）。
+旧SQL提案を直接書き換えたり、そのまま先に適用しない。最終SQLは承認後に別ファイルで生成。
+1 sales_contracts: id UUID PK、site_id FK demo_sites、customer_id FK customers、state、start_on、
+  end_on、ended_at、price_snapshot(net/taxBps/tax/gross/version)、acquired_by、revision。
+  1HPに複数の過去契約、同時にactive/cancellation_requestedは1件だけ（部分UNIQUE）。
+  契約成立はメール認証/個別同意/Stripe SetupIntent確認が揃う同一トランザクション。
+  pendingは成立扱いしない。新規契約価格は有効な設定を確認し、未設定時の自動価格補完は禁止。
+2 sales_invoices: 既存のHP/月一意を維持、contract_idとsite_idの複合FKで取り違え防止。
+  金額と税率のスナップショット、issued/draft/void、期日。paid/failedは別の決済集計状態。
+  (site_id,period) UNIQUEとidempotencyで契約ID変更による二重月額請求も拒否。
+3 sales_payment_attempts（新規が必要）: invoice_id、sequence、kind、state、amount、provider_ref、
+  idempotency_key、retryable、requested/resolved_at。UNIQUE(invoice_id,sequence)、冪等キー一意。
+4 sales_payment_events（新規が必要）: 検証済providerイベント/決済/返金の追記履歴。
+  provider+event_id一意、成功した資金移動のprovider参照も一意。amount/fee/refund/reason記録。
+  複数Webhookや順序逆転で入金を二重加算しない。カード番号/秘密キー/SetupIntent secret禁止。
+5 sales_contract_evidence（新規が必要）: contract_id、契約者と料金/同意/規約全文スナップショット、
+  hash、認証/カード確認参照。成立証跡は追記のみ、UPDATE/DELETE権限なし。
+  PDF・メール送付履歴は証跡の外部参照/イベントとして追加し原文は変更しない。
+6 service_staff（新規が必要）: auth.users FK、owner/staff、active。owner初期1名。
+  既存operatorを全員ownerへ自動昇格しない。初回ownerの本人ID確認/付与は別途承認。
+  demo_sites.current_staff_id、sales_contracts.acquired_byを分離。担当変更はsales_auditへ追記。
+7 sales_actions/sales_audit/sales_mail_outbox等は既存提案の仕組みを再利用・拡張候補。
+  commandsはactor/HP/action/ハッシュ/結果、outboxは通知種別/対象/日時/冪等キーを一意化。
+  リマインドは解約予約にしない。新しい会計基盤をcommerce.documentと二重更新しない。
+決済純額と債権減額は区別する。返金に伴う請求取消/credit伝票の運用はAPI接続前に確認。
+回収断念は債務免除ではない。部分回収・返金・過払いは金額台帳で残し自動相殺しない。
+
+■ 状態と処理境界
+契約 pending→active→cancellation_requested→ended。効力発生前はactiveへ取消可能。
+終了後は同じ契約を再開せず新contract_id。未収0が再契約の必要条件。最低6か月を再適用。
+HP公開draft/published/suspendedは契約stateと別。未収や停止で契約・請求を終わらせない。
+終了月の請求も翌月20日。公開停止時刻は既存の翌月1日01:00 JSTを維持し、申請時停止しない。
+独自ドメイン準備中でも仮URLで公開可能とする次期公開APIが必要。今回は未変更。
+支払はpending/processing/requires_action/succeeded/failed/unknown。unknownは照合まで再送禁止。
+通常20日、1回目25日、2回目翌々月5日。再試行不可/状態不明/既払いでは新しい指示を作らない。
+ジョブが予定日を逃した場合は勝手な後日自動課金を行わず、要確認としてオーナーへ提示。
+未収は当該HPの期限超過・残額ありの月別請求件数（非連続を含む）。過去契約分も回収対象。
+最低期間内は回収のみ。終了後3～5件は停止対象、6件以上は強制解約対象。実行はowner操作必須。
+請求期日は保存されたdue_onを正本とし、再請求日と混同しない。法務文言との一致を最終確認。
+
+■ API/RLS設計（未有効）
+GET /api/service/hps/{id}, /contracts, /invoices, /payments: 所属確認後の読取DTOのみ。
+POST applications/agreements/card-setup/cancellations/cancellation-withdrawals: 顧客の本人操作。
+POST operator/payment-retries/refunds/suspensions/forced-ends: オーナー権限を個別判定。
+各更新はサーバー検証済user ID、expectedRevision、Idempotency-Key UUIDが必須。
+role/operator/金額/HP所有者をクライアントの自己申告で受け取らない。
+サービスオーナーはservice_staff、担当者はcurrent_staff_id、顧客はcustomers.auth_user_idで判定。
+旧commerce.owner/customerと新ownerのキャスト禁止。状態変更後は権限/金額/Revisionを再検査。
+権限のないHPはAPI/DB双方で拒否。所有外IDの存在も不要に開示しない。
+全テーブルRLS有効、初期はbrowserからの直接書込禁止。server専用SECURITY INVOKER RPC。
+service_roleはRLSを迂回するので、RPC自身にもactor/所属/担当者のWHERE条件が不可欠。
+担当者の旧獲得実績は集計件数だけ返す。担当外HPの個別情報/リンクは返さない。
+オーナー以外の全体利益・返金・強制終了・設定をAPI/DBの双方で拒否する。
+ジョブは別の限定RPCで請求/outboxのみ処理し、停止/強制終了の自動実行権限を付けない。
+今回の純粋関数テストはDB/RLS検証の代替ではない。適用後にPG統合/認証テストが必要。
+
+■ 互換性・移行・戻し方
+Preview新規構造の最終DDL/RPCと権限を、承認後にローカルPG17で正常/失敗/競合/異所属検証。
+旧sales_contractsが存在するDBではsite_id主キーが複数契約に不適合で、そのまま適用しない。
+適用済み列/RPC/制約・件数・指紋・バックアップを確認し、専用の承認済移行を別途作る。
+旧monthly_yenの税抜/税込、過去契約開始日・契約者・同意・決済参照が不明ならUNKNOWN。
+過去データへ現在の税率・料金・規約・架空の日付を埋めない。両台帳があればBLOCKED。
+旧書込を止め、承認されたバックフィルだけを新正本へ入れ、件数/金額/指紋を照合して切替。
+本番バックアップ/独立復元成功は本番移行の前提。今回本番へは接続していない。
+戻し方は機能フラグOFF/決済送信停止/読取専用化が基本。証跡・決済結果・冪等キーは保存。
+新契約・返金等が存在した後に旧単一契約スキーマへ無理に戻さない。DBのDROP/逆移行は自動化しない。
+適用前の空Previewならレビュー済み解除SQLで新規物のみ撤去可能だが、実データ削除は別途承認。
+
+■ HP共通データ・画像の実保存（別のDB承認が必要）
+掲載設定/メニュー詳細/カテゴリ/おすすめ/価格形式/店主/ニュースはcontent.product(version1)を再利用。
+別々の小テーブルを増やさず既存JSONB/CASを維持。OFFでも元データは保存しpublic投影だけを除く。
+フッターは基本情報から自動生成し重複保存しない。全5テンプレートのCSSには今回触れない。
+顧客RPCのproduct許可・新規画像パスの所有者/参照ガードを指紋付きで改訂する最小SQLが必要。
+product新掲載条件を正式公開ゲートに組み込む変更は別途承認。完成率100%は要件にしない。
+R2の既存MetadataStoreと新ProductLibraryCatalogの形式は互換でない。画像→3variantsの関係を
+既存media_metadataのversion2としてまとめ、旧APIからの降格/書込をDBで防ぐ案を優先。
+不可避なら新catalog表案と比較し、最終DDL時に承認。50MB旧DB関数は勝手に1GBへ変更しない。
+1HP1GB/500画像、1枚20MB入力、2560/1280/400 WebP生成は既存実装を利用。
+物理オブジェクト（予約/確認待ち/未使用を含む）の合計を同一HPの直列トランザクションで制御。
+同HP内の重複を削減し、別HP間の保存キー/署名/参照は共有しない。表示箇所の再利用は1回計上。
+HEIC/HEIFのデコーダはデプロイ環境/ライセンス/メモリと異常系の確認後に追加承認。
+R2は非公開、Workerは公開/契約/共有状態の期限付きキャッシュ。失効/停止時は安全側へ拒否。
+原画像を保持しない通常運用と、旧画像の安全移行/暗号化バックアップを区別する。
+移行は既存の永続台帳/CAS/アップロード検証/参照切替を使い、失敗時は旧参照を保持。
+自動物理削除/一括移行/実R2接続/新有料サービス契約は今回行わない。
+90日保持と削除7日前通知は将来の承認済削除ジョブで実装。共有参照・バックアップを検査してから削除。
+今回の画像容量集計はDB上限を変更しない。R2/新HP編集は引き続き無効。
+
+■ まとめて承認が必要な次工程
+A. 正本を正規化sales-v2とする方針、上記のPreview専用最終DDL/RPC/最小権限の作成・隔離検証・適用。
+   本番は含まない。owner初期割当は本人IDを確認後に別途記録する。Stripe実課金は含まない。
+B. product保存の顧客RPC/参照ガードと1GB画像カタログの最終DDL（別パッケージ）。
+   既存画像移行、実R2、有料設定、公開ゲート変更は含めず、各影響を提示してから適用する。
+C. 申込URLの有効期間は以前から実装前の最終確認事項。規約/法務文言と返金credit運用も未確定。
+A待ちでもStripe/Resendのテスト用アダプターやPDFのローカル生成等の独立作業は可能。
+実サービス設定/送信/課金を伴う接続は事前承認。安全条件を満たす前に本番で有効化しない。
+
+■ 推奨工程・完了条件・概算（1人の実作業日。待ち時間/Muse/Cursorは別）
+1 台帳DDL/RPC/権限・互換性・API接続: 2～4人日。PG17で原子性/重複/異所属/旧データ保持PASS。
+2 Stripeテスト接続・20/25/5・Webhook・返金: 3～5人日。署名/冪等/障害/3DS/照合PASS、実課金なし。
+3 Web同意・証跡・PDF・通知: 3～5人日。法務版確定、本人認証、証跡追記保護、PDF権限確認。
+4 ドメイン/画像/メール/解約・保持ジョブ: 3～6人日。実接続承認別、状態/失効/回復を検証。
+5 運営/未収/収益/権限接続: 2～4人日。HP分離/担当変更/集計/入金の一致を確認。
+6 バックアップ復元・総合QA/実機修正: 3～5人日。営業開始条件を個別PASSにし、重大不具合0。
+合計16～29人日程度の初期見積り。既存実装の再利用・外部API制約・法務/設定待ちで変動。
+今週は1と2の優先部分を進める計画。全営業開始条件の今週完了を保証する見積りではない。
+今回の追加固定費0、外部契約/有料設定変更なし。将来の従量費は採用サービスの最新料金で別途確認。
