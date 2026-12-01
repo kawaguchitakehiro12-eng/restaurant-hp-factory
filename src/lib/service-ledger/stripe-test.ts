@@ -16,6 +16,11 @@ export class StripeTestPayments{
   if(result.object!=='customer'||typeof result.id!=='string'||!/^cus_[A-Za-z0-9]+$/.test(result.id)||(result.metadata as Record<string,unknown>|undefined)?.account_id!==accountId)throw Error('STRIPE_CUSTOMER_NOT_VERIFIED');
   return {customerId:result.id};
  }
+ async retrieveCardSetup(id:string,customer:string,hpId:string){
+  if(!/^seti_[A-Za-z0-9]+$/.test(id)||!/^cus_[A-Za-z0-9]+$/.test(customer)||!/^[a-zA-Z0-9_-]{1,100}$/.test(hpId))throw Error('STRIPE_SETUP_INPUT');
+  const result=await this.call('GET','/v1/setup_intents/'+id,{});
+  if(result.object!=='setup_intent'||result.id!==id||result.customer!==customer||(result.metadata as Record<string,unknown>|undefined)?.hp_id!==hpId)throw Error('STRIPE_SETUP_NOT_VERIFIED');return result;
+ }
  async createCardSetup(customer:string,hpId:string,requestId:string){
   if(!/^cus_[A-Za-z0-9]+$/.test(customer)||!/^[a-zA-Z0-9_-]{1,100}$/.test(hpId))throw Error('STRIPE_SETUP_INPUT');
   const result=await this.call('POST','/v1/setup_intents',{customer,usage:'off_session','payment_method_types[0]':'card','metadata[hp_id]':hpId},requestId);
@@ -24,7 +29,7 @@ export class StripeTestPayments{
  }
  async verifyCardSetup(id:string,customer:string,hpId:string){
   if(!/^seti_[A-Za-z0-9]+$/.test(id)||!/^cus_[A-Za-z0-9]+$/.test(customer)||!/^[a-zA-Z0-9_-]{1,100}$/.test(hpId))throw Error('STRIPE_SETUP_INPUT');
-  const result=await this.call('GET','/v1/setup_intents/'+id,{}),metadata=result.metadata as Record<string,unknown>|undefined;
+  const result=await this.retrieveCardSetup(id,customer,hpId),metadata=result.metadata as Record<string,unknown>|undefined;
   if(result.id!==id||result.object!=='setup_intent'||result.status!=='succeeded'||result.customer!==customer||metadata?.hp_id!==hpId||typeof result.payment_method!=='string'||!/^pm_[A-Za-z0-9]+$/.test(result.payment_method))throw Error('STRIPE_SETUP_NOT_VERIFIED');
   return {setupId:id,methodId:result.payment_method,verified:true as const};
  }

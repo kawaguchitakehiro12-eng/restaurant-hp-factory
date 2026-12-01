@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "7313abc8e883d9b1199f752d29b6a731c31e15f4",
+  "sourceCommit": "6d825b4c17141fcb6f04605ec3d006716ed1b3b7",
   "files": [
     {
       "path": ".gitignore",
@@ -23,7 +23,7 @@
     },
     {
       "path": "BLOCKERS.md",
-      "sha256": "315dbe3f349251ce218c92bd9f0d3c0cf4f8711250913b0a60ac33d22690e063"
+      "sha256": "81525d38545be81abd8317e38a5ae2fa5eb5fe2d335a9fce807adfeda59e2315"
     },
     {
       "path": "config/preview-readiness.json",
@@ -51,7 +51,11 @@
     },
     {
       "path": "docs/preview-card-v3-20261201.md",
-      "sha256": "0bf9af790f02f4e36534bafe829a8d6b29f1aa0b3ff9b6f008e8f8a7c4e2f476"
+      "sha256": "939a4ae9357e84622b39420c9f01f29a6218928be06d5a6ea4514802d16eecf6"
+    },
+    {
+      "path": "docs/preview-native-contract-v4-20261201.md",
+      "sha256": "b885aa29ee67a7f0afe3c52b998aa5f219ab0d41550a1ab7c9dade45b2aea769"
     },
     {
       "path": "docs/preview-release-readiness-20261201.md",
@@ -119,7 +123,7 @@
     },
     {
       "path": "PROGRESS.md",
-      "sha256": "5a82eaa35b757a60d5982c1876bd24ff3fdc73b338252c81f177edfac8d2bb59"
+      "sha256": "363d42c483c28669baf02d541dca72ded03b95aa8b4d9ffde23f036f8c717ef5"
     },
     {
       "path": "public/brand/.gitkeep",
@@ -191,7 +195,7 @@
     },
     {
       "path": "RELEASE_CHECKLIST.md",
-      "sha256": "b1ca00328919cb8439f9037a4430f81e0b4194e23ec40a6e21808f07e9b687ed"
+      "sha256": "041e3b4c3222c5d6be48cde054eedefc8c04bf692f1f77092def73aefafe70fa"
     },
     {
       "path": "scripts/benchmark-save-transport.cjs",
@@ -406,6 +410,10 @@
       "sha256": "59f44ada4ced89a1a081f0da44c70331d715d1ae7aedc24de9934e429ebb4f45"
     },
     {
+      "path": "src/app/api/applications/review/route.ts",
+      "sha256": "a62676f9ca245addb5791877809ce58ccdf6369ccf80fb81a298b6aedba52fad"
+    },
+    {
       "path": "src/app/api/commerce/claim/route.ts",
       "sha256": "177ff4b598a0ab91950dcd8e587484e6e3f3e8511ca24fe422e47028ebfba79c"
     },
@@ -492,6 +500,10 @@
     {
       "path": "src/app/api/service-ledger/[siteId]/documents/route.ts",
       "sha256": "8f0dbe1e19d5c150517b1bb362e24817501303c9569becfbff66aea37927ec85"
+    },
+    {
+      "path": "src/app/api/service-ledger/[siteId]/offers/route.ts",
+      "sha256": "d0a4cdbd2297ee3e8f9f5ca0501b4896f52c13ef05469e5096ca196bee9c9a62"
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/route.ts",
@@ -934,6 +946,10 @@
       "sha256": "65b15c70b066fc3236069e44b3fbe5f8ad8f1864b49158b5dd4947ece49e514d"
     },
     {
+      "path": "src/components/customer/ApplicationTermsReview.tsx",
+      "sha256": "470bd7ed831cddc91950306cc8bd28c14c055fbb07a5e1d7f5e07c24afc56656"
+    },
+    {
       "path": "src/components/customer/CustomerAccount.tsx",
       "sha256": "87b9db02715585551e616825ac43004f59160410dc151c14e8bfc5718c794e86"
     },
@@ -1011,7 +1027,7 @@
     },
     {
       "path": "src/components/customer/ServiceApplication.tsx",
-      "sha256": "e1d27923b179beeb8ea0fa051019fcf8cc515946a75dbc6da106ee487fdc516e"
+      "sha256": "d3e86c00011114481be5d12149c4baf4c39e33779767a27d7c0e78f288ee721e"
     },
     {
       "path": "src/components/dashboard/CustomerPhotosPageClient.tsx",
@@ -2114,8 +2130,16 @@
       "sha256": "a6cb680ef70888c59690e760cae6d7860a3501c69cbcacc2c8b1e9f5ca2e5c8e"
     },
     {
+      "path": "src/lib/service-ledger/application-completion-v4.ts",
+      "sha256": "9fb41d60192cb906731890e225dd8c1bc5589c5b22d298c8d9c1ad86b6784b26"
+    },
+    {
       "path": "src/lib/service-ledger/application-profile.ts",
       "sha256": "6ba260e2bb66ca3d021628ccd6dde124875b48ce88b447082cee4c1606ce8c9a"
+    },
+    {
+      "path": "src/lib/service-ledger/application-review-v4.ts",
+      "sha256": "d946d0b5ac8a1f321e13a9c3bb26ea7d425a1fb8aea2b0654b6a0ac37269244c"
     },
     {
       "path": "src/lib/service-ledger/availability.ts",
@@ -2174,12 +2198,20 @@
       "sha256": "7245f1c57a72252ac56b587fa1c5cbdad7c97c068b2572d00b2eacded19f8db0"
     },
     {
+      "path": "src/lib/service-ledger/setup-coordinator-v4.ts",
+      "sha256": "de289cab4b7d8e01923909d06fdd233f5344a36731c4b57a2a7c52aecf0572e1"
+    },
+    {
+      "path": "src/lib/service-ledger/setup-repository-v4.ts",
+      "sha256": "3685d3ddcab2de6ce1d96199e8171e5a3c4cf56ba871e31544495abccf9aced4"
+    },
+    {
       "path": "src/lib/service-ledger/stripe-test-http.ts",
       "sha256": "a6658b5e1977f3f97862922624596491417f58692890e4de6bcd51e7a63e20d0"
     },
     {
       "path": "src/lib/service-ledger/stripe-test.ts",
-      "sha256": "6d38a616207a0c8057ddc5d15f9f9fcf144fa7a7f7a8aab9a25038aec85e3072"
+      "sha256": "cc5444ea91e2095b87ea6e45ad481e2dc5cef091e5dd49f0f4588397e12a41b0"
     },
     {
       "path": "src/lib/service-ledger/web-agreement-v2.ts",
@@ -2474,6 +2506,10 @@
       "sha256": "8ef5141d14422933ec91274b84526ea215bd6c068b567d02374321b3ebd8380b"
     },
     {
+      "path": "supabase/proposals/service-contract-v4-preview.sql",
+      "sha256": "f37c2cbca3b1ae65d02243c25dfac61d751055a7bac69813cce35a127997fe50"
+    },
+    {
       "path": "supabase/proposals/service-finance-v3-preview.sql",
       "sha256": "bc030784fab71b529a48388ecb86e603c7fddcb90144463fd3001ef3b30af87a"
     },
@@ -2486,8 +2522,20 @@
       "sha256": "7a394e29586e85671375731c26e90cd3b10b960f15d656e5236f1cdfbacca62f"
     },
     {
+      "path": "supabase/proposals/service-offer-management-v4-preview.sql",
+      "sha256": "a4476f01770ca0467c4e7311fc1c5454bd7da1981bb899b768b29ae07419098d"
+    },
+    {
+      "path": "supabase/proposals/service-offer-v4-preview.sql",
+      "sha256": "736b1f75d25dfaa77e67df66d7dcdfeb74708b0f169d77f6670ba972dd44ebfd"
+    },
+    {
       "path": "supabase/proposals/service-portal-v3-preview.sql",
       "sha256": "293e349b09d8daf0abc3ef04ac0c20762513337308d5d2a77e28bae52362b386"
+    },
+    {
+      "path": "supabase/proposals/service-setup-v4-preview.sql",
+      "sha256": "4e4361a2accb31c9e5b84653db1c3d7da52495230229ea2642a2b552c424eadf"
     },
     {
       "path": "tests/agreed-fee.test.cjs",
@@ -2496,6 +2544,14 @@
     {
       "path": "tests/api-key-compatibility.test.cjs",
       "sha256": "25645faa1c8ff813a1abad343b263a7173f5fcf0c195ec09b014bdabf619a9ef"
+    },
+    {
+      "path": "tests/application-completion-v4.test.cjs",
+      "sha256": "bce86d5ca0e6118b7d4a63e5452a8d7a8416e7760fc02eedbb541101b1c56230"
+    },
+    {
+      "path": "tests/application-review-v4.test.cjs",
+      "sha256": "59c05542b9b5bd52218e3f77fdb85ccdb5992b4169e6ecc2d13c1b6d0dc8c424"
     },
     {
       "path": "tests/auth-callback-safety.test.cjs",
@@ -2803,7 +2859,7 @@
     },
     {
       "path": "tests/service-ledger-postgres.cjs",
-      "sha256": "8288414eab208819d992b0cd0e609638980fd26d70f79a032e78d2575a176723"
+      "sha256": "5d9722fc3968f0c35f4b3f255db7b41cb27fe26b94ef5bd5945a5025c6d141f4"
     },
     {
       "path": "tests/service-ledger-reauth.test.cjs",
@@ -2814,8 +2870,16 @@
       "sha256": "348cf552f35cbcbf2e8281a1d6d2d3bae96ceb6dae5c6a1dd93b1427e0979ca0"
     },
     {
+      "path": "tests/service-offers-v4-api.test.cjs",
+      "sha256": "178f1d9e22c957547fef56b924023b303b40e35cac8303c619a01db32cfb1732"
+    },
+    {
       "path": "tests/service-portal-snapshot.test.cjs",
       "sha256": "40fadf492fdc826271acc77c4b9e91c021d711c1252b59769399185776405b69"
+    },
+    {
+      "path": "tests/setup-coordinator-v4.test.cjs",
+      "sha256": "a546e26d3c9df6773257a7d2df9fb5d68eb4678054d002486ad5d2d4ea80f35c"
     },
     {
       "path": "tests/share-counter.test.cjs",

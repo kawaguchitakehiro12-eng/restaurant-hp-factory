@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import Link from 'next/link';
+import {ApplicationTermsReview} from './ApplicationTermsReview';
 import {APPLICATION_FIELDS,applicationToken,parseApplicationProfile,type ApplicationProfile} from '@/lib/service-ledger/application-profile';
 import {installUnsavedChangesGuard} from '@/lib/browser/unsaved-changes';
 type Snapshot={siteId:string;storeName:string;expiresAt:string;revision:number;email:string;draft:Record<string,string>};
@@ -53,6 +54,7 @@ function ApplicationForm({token}:{token:string}){
    <div style={{display:'flex',gap:12,flexWrap:'wrap'}}><button className="admin-btn admin-btn--primary" type="submit" disabled={busy||blocked}>下書きを保存</button><button className="admin-btn" type="button" disabled={busy||blocked} onClick={()=>void save(true)}>申込情報を確認</button></div>
   </form><p>1店舗あたり月額2,980円（税別）／3,278円（税込）。初期費用なし・初月日割りなし・最低利用期間6か月、最低総額19,668円（税込）。契約時はカード確認のみで即時決済しません。</p>
   <p>規約同意・カード登録・有効性確認がすべて完了するまで契約は成立しません。現在はその接続を準備中です。</p>
+  {!dirty&&!blocked&&!busy&&<ApplicationTermsReview key={snapshot.revision} token={token} revision={snapshot.revision}/>}
   {blocked&&<button className="admin-btn" type="button" disabled={busy} onClick={()=>void reconcile()}>保存結果を再確認</button>}</>}
  </section></main>;
 }

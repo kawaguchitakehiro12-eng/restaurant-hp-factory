@@ -11,3 +11,5 @@ Before apply: exact Preview checked; financial contracts0; protected5 baseline u
 Rollback: revert new API/UI readers and leave new empty catalog/RPCs inert. If any binding has been recorded, retain it and immutable audit/request evidence; do not drop or delete histories. Do not dispatch legacy seti_ method refs. No broad privilege/security/feature rollback. No automatic destructive DOWN script.
 
 Hosted application and after-audit pending at creation of this record. Record actual results in PROGRESS.md.
+
+Applied service_card_v3_preview successfully after local35/0. Post-audit:0cardrows,0financialcontracts,RLStrue,publicRPCgrants0,authenticatedtableSELECTfalse; protected5 full-row fingerprint unchanged96a273f5d47aec89b4e3365478cb468d526153fcc94029c3b0a274a0fae7aebf. New authenticated masked-cardGET returned data:null on dedicated syntheticHP after Preview00ea7a7 build. No new binding inserted into hostedDB, no provider connection, no business data changed.

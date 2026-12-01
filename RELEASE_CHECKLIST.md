@@ -4,18 +4,18 @@ Status PASS/FAIL/BLOCKED/NOT RUN/PARTIAL; implementation and real integration ar
 
 |ID|Final-design gate05|Status|Evidence / remaining|
 |---|---|---|---|
-|R01|Demo7day/share/count/revoke,signup30day,retention/formalization race|PARTIAL|30day native links/draft CAS DB/API tests PASS; retention/formalization/signup completion open|
+|R01|Demo7day/share/count/revoke,signup30day,retention/formalization race|PARTIAL|Native link/draft and local atomic sameHP formalization/share-revoke PASS; actual Stripe/signup/retention workflow open|
 |R02|Five templates each160/200,PC/iPhone/Android,no fabricated info|BLOCKED|Muse final scores/device evidence required|
 |R03|All product editing/persistence/deletion/preview/publication,5s heavy photos|NOT RUN|Delta save small fixtureMusePASS; product integrations pending|
 |R04|RealR2/3sizes/HEIC/quota/reuse/crop/recovery|BLOCKED|Local-only variants/catalog; real configuration pending|
-|R05|Real web signup/auth/consent/setup/contract/evidence/PDF/tempURL|PARTIAL|Native draft persistence verified; legal/card/completion/tempURL still incomplete|
+|R05|Real web signup/auth/consent/setup/contract/evidence/PDF/tempURL|PARTIAL|V4 durable setup/offer/atomic completion/evidence/PDF locally verified; real Stripe/SCA/full consent UI/tempURL/archival incomplete|
 |R06|Stripe actual testAPI20/25/5/SCA/unknown/refund/documents|BLOCKED|Test settings missing; no live action allowed|
-|R07|Six months/reminder/end00:00/final bill/retention/recontract|NOT RUN|Policy/PG tests partial, real workflow pending|
+|R07|Six months/reminder/end00:00/final bill/retention/recontract|PARTIAL|Local old-debt denial/newID/new6month re-contract verified; actual job/mail/retention and timed workflow pending|
 |R08|Arrears/minimum/grace/stop/force/payments/emergency/collection|NOT RUN|DB/policy tests partial, operations incomplete|
 |R09|Domains5choices/tempURL/DNS/SSL/redirect/renewal|BLOCKED|Actual configuration/purchase separate approval|
 |R10|Operator11/customer7/KPI/role/costs/search/mobile|PARTIAL|Canonical customer contract/payment/doc-list wired; remaining menus/KPI/costs/mobile QA open|
 |R11|Notifications/tasks/FAQ/support/maintenance/non-AI monitoring|PARTIAL|Authenticated help/manual page added; native support/outbox/real mail/settings and full flow pending|
-|R12|RLS/API isolation/MFA/recovery/secrets/dependencies/audit|PARTIAL|Owner MFA+HTTP verified; dependencies0; localPG35PASS; recovery/provider/full isolation gates open|
+|R12|RLS/API isolation/MFA/recovery/secrets/dependencies/audit|PARTIAL|Owner MFA+HTTP verified; dependencies0; localPG47PASS; recovery/provider/full isolation and existing Auth advisory gates open|
 |R13|Daily backup/retention/images/restore/tombstones/Stripe/80%|BLOCKED|Actual restore/secure provider setup required|
 |R14|Legal/tax/privacy/consent/docs/domain responsibility|BLOCKED|Owner professional review|
 |R15|External production/cost/owner/migration/rollback/final checks|BLOCKED|Not authorized; prepare only|
