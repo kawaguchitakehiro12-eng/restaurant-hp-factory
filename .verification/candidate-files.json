@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "c1d6a48cc3ccb83805392a8461b4ed51eb4863ed",
+  "sourceCommit": "7313abc8e883d9b1199f752d29b6a731c31e15f4",
   "files": [
     {
       "path": ".gitignore",
@@ -23,7 +23,7 @@
     },
     {
       "path": "BLOCKERS.md",
-      "sha256": "8f0de598717ba36c470db09e0c46c530cfc222ea3a0143c700b42eb8279e7954"
+      "sha256": "315dbe3f349251ce218c92bd9f0d3c0cf4f8711250913b0a60ac33d22690e063"
     },
     {
       "path": "config/preview-readiness.json",
@@ -119,7 +119,7 @@
     },
     {
       "path": "PROGRESS.md",
-      "sha256": "fa3dfd7f43704a7e505580295244369a01f40eaf48225eb792bb08f4d9e70f4e"
+      "sha256": "5a82eaa35b757a60d5982c1876bd24ff3fdc73b338252c81f177edfac8d2bb59"
     },
     {
       "path": "public/brand/.gitkeep",
@@ -191,7 +191,7 @@
     },
     {
       "path": "RELEASE_CHECKLIST.md",
-      "sha256": "274899d49480388ca96e6002296852a6cd2f38e129b623bb49928f23688553e8"
+      "sha256": "b1ca00328919cb8439f9037a4430f81e0b4194e23ec40a6e21808f07e9b687ed"
     },
     {
       "path": "scripts/benchmark-save-transport.cjs",
@@ -538,8 +538,12 @@
       "sha256": "a440b1b5d2f95f1be716457f5071be5521736b624b85ce472d9faaf64db88ff2"
     },
     {
+      "path": "src/app/customer/(portal)/help/page.tsx",
+      "sha256": "b261ef0ecf53e21fe99a644bf6ff6a13710c062c1ce5e1f241213be89e4901a7"
+    },
+    {
       "path": "src/app/customer/(portal)/layout.tsx",
-      "sha256": "af50c9fb59531c7de74d2f07acbccfe0df36c28f004b7c2344a612d3b784feca"
+      "sha256": "6e0298c1d3ed125354f7da5c1a40fbd7a79d6b42d2aa4e36a4d54810a260f506"
     },
     {
       "path": "src/app/customer/(portal)/operations/page.tsx",

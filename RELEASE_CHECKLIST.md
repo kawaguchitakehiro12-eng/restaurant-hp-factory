@@ -14,8 +14,8 @@ Status PASS/FAIL/BLOCKED/NOT RUN/PARTIAL; implementation and real integration ar
 |R08|Arrears/minimum/grace/stop/force/payments/emergency/collection|NOT RUN|DB/policy tests partial, operations incomplete|
 |R09|Domains5choices/tempURL/DNS/SSL/redirect/renewal|BLOCKED|Actual configuration/purchase separate approval|
 |R10|Operator11/customer7/KPI/role/costs/search/mobile|PARTIAL|Canonical customer contract/payment/doc-list wired; remaining menus/KPI/costs/mobile QA open|
-|R11|Notifications/tasks/FAQ/support/maintenance/non-AI monitoring|NOT RUN|Outbox partial, real mail/settings pending|
-|R12|RLS/API isolation/MFA/recovery/secrets/dependencies/audit|PARTIAL|Owner MFA+HTTP verified; dependencies0; localPG32PASS; recovery/provider/full isolation gates open|
+|R11|Notifications/tasks/FAQ/support/maintenance/non-AI monitoring|PARTIAL|Authenticated help/manual page added; native support/outbox/real mail/settings and full flow pending|
+|R12|RLS/API isolation/MFA/recovery/secrets/dependencies/audit|PARTIAL|Owner MFA+HTTP verified; dependencies0; localPG35PASS; recovery/provider/full isolation gates open|
 |R13|Daily backup/retention/images/restore/tombstones/Stripe/80%|BLOCKED|Actual restore/secure provider setup required|
 |R14|Legal/tax/privacy/consent/docs/domain responsibility|BLOCKED|Owner professional review|
 |R15|External production/cost/owner/migration/rollback/final checks|BLOCKED|Not authorized; prepare only|

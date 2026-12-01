@@ -3,7 +3,7 @@
 - Owner TOTP enrollment/reissue and MFA-protected Preview3625d9e admin/ledger HTTP GET are verified. Dedicated product-bearing fixture browser save/reload/restore verified. Fresh owner financial mutation HTTP and mature MFA recovery/lockout validation still NOT RUN. Do not weaken protection.
 - Stripe test credentials/config absent; real test API, SCA, Webhook and refund integration NOT RUN. Current test adapter is injected/local. Never expose keys to chat/Git/logs. No Billing/Invoicing/live calls.
 - Real R2/Worker and HEIC decoder not validated. Existing Base64 compatibility path remains; no bulk migration or physical deletion. B catalog metadata tests do not demonstrate object upload/delivery.
-- PDF frozen snapshots and deterministic Japanese renderer exist, but original PDF file archival, listing/UI, complete accounting reports and tax/legal issuer configuration remain incomplete. Verification-only PDFs are not formal commercial documents.
+- PDF frozen snapshots, metadata list/download UI and deterministic Japanese renderers exist, but original PDF file archival, complete accounting reports and tax/legal issuer configuration remain incomplete. Verification-only PDFs are not formal commercial documents.
 - Legal/tax terms/privacy/evidence and issuer/refund documentation require professional confirmation before real contracts.
 - Confirm formal publication mandatory fields, retention-rate denominator, Powered-by target URL and demo deletion notice scope rather than inventing them.
 - Real service commercial terms/free limits, backups/restoration, deletion tombstones, monitoring and final Muse PC/iPhone/Android QA remain release gates. No renewed Windows/Firewall/WSL investigations.
