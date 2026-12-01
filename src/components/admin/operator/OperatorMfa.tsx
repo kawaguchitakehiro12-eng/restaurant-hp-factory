@@ -3,7 +3,8 @@ import {useEffect,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {createBrowserSupabaseClient} from '@/lib/supabase/client';
 import {resumableTotpFactors,type OperatorTotpFactor} from '@/lib/auth/operator-mfa-factor';
-export function OperatorMfa(){
+import {operatorMfaError} from '@/lib/auth/operator-mfa-error';
+export function OperatorMfa({build='local'}:{build?:string}={}){
  const router=useRouter();
  const [factors,setFactors]=useState<OperatorTotpFactor[]>([]),[factor,setFactor]=useState('');
  const [qr,setQr]=useState(''),[code,setCode]=useState(''),[message,setMessage]=useState('登録状態を確認中です。');
@@ -30,20 +31,24 @@ export function OperatorMfa(){
  async function verify(){
   if(!factor||!/^\d{6}$/.test(code)||busy)return;
   setBusy(true);
-  try{const {error}=await createBrowserSupabaseClient().auth.mfa.challengeAndVerify({factorId:factor,code});
-   if(error)throw Error();
+  try{const client=createBrowserSupabaseClient();
+   const current=await client.auth.mfa.listFactors();
+   if(current.error)throw current.error;
+   if(!current.data?.all.some(f=>f.id===factor&&f.factor_type==='totp'))throw {code:'mfa_factor_not_found'};
+   const {error}=await client.auth.mfa.challengeAndVerify({factorId:factor,code});
+   if(error)throw error;
    setQr('');setCode('');setMessage('認証しました。運営管理画面へ移動します。');router.replace('/admin');router.refresh();
-  }catch{setMessage('コードを確認できません。認証アプリに表示された新しい6桁コードで再試行してください。');setCode('');}
+  }catch(error){setMessage(operatorMfaError(error));setCode('');}
   finally{setBusy(false);}
  }
  return <section className="admin-card" style={{maxWidth:600,padding:24}}>
-  <h1>運営者の二要素認証</h1><p role="status" aria-live="polite">{message}</p>
+  <h1>運営者の二要素認証</h1><p style={{fontSize:12,color:'#475569'}}>認証画面 MFA-3 · Build {build}</p><p role="status" aria-live="polite">{message}</p>
   {loaded&&factors.length===0&&<button type="button" className="admin-btn admin-btn--primary" disabled={busy} onClick={()=>void enroll()}>認証アプリを登録</button>}
   {qr&&<img src={qr} width={220} height={220} alt="ご本人の認証アプリ登録用QRコード" style={{display:'block',maxWidth:'100%',margin:'16px 0'}}/>}
   <form onSubmit={e=>{e.preventDefault();void verify();}} style={{display:'grid',gap:12,marginTop:20}}>
    {factors.length>1&&<label htmlFor="operator-totp-factor">使用する認証アプリ<select id="operator-totp-factor" className="admin-form-select" value={factor} onChange={e=>{setFactor(e.target.value);setCode('');}} disabled={busy}><option value="">選択してください</option>{factors.map((f,i)=><option key={f.id} value={f.id}>{f.friendly_name||'認証アプリ'} {i+1}</option>)}</select></label>}
    <label htmlFor="operator-totp-code" style={{display:'grid',gap:8}}>認証アプリの6桁コード
-    <input id="operator-totp-code" name="totp-code" type="text" className="admin-form-input" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6桁の数字" value={code} disabled={!loaded||!factor||busy} aria-describedby="operator-totp-help" style={{fontSize:20,minHeight:48,letterSpacing:4}} onChange={e=>setCode(e.target.value.replace(/\D/g,''))}/>
+    <input id="operator-totp-code" name="totp-code" type="text" className="admin-form-input" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="例：123456" value={code} disabled={!loaded||!factor||busy} aria-describedby="operator-totp-help" style={{display:'block',fontSize:24,minHeight:56,letterSpacing:6,border:'2px solid #475569',borderRadius:8,backgroundColor:'#ffffff',color:'#111827',width:'100%',maxWidth:340,padding:'12px 14px',boxSizing:'border-box',fontFamily:'ui-monospace, monospace'}} onChange={e=>setCode(e.target.value.replace(/\D/g,''))}/>
    </label>
    <p id="operator-totp-help" style={{margin:0}}>スマートフォンの認証アプリに表示される数字を、この欄へ入力してください。コードはチャットに送らないでください。</p>
    <button type="submit" className="admin-btn admin-btn--primary" disabled={!loaded||!factor||busy||code.length!==6}>{busy?'確認中…':'認証する'}</button>
