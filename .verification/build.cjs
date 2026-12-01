@@ -4,12 +4,12 @@ const root=path.resolve(__dirname,'..'),manifest=require('./candidate-files.json
 const branch='verify/editor-operations-20261127',origin='https://mesexqltlpybptifwsox.supabase.co';
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 function verify(){
- if(manifest.files.length!==698||manifest.sourceCommit!=='c4a34e208b82a90bc221b7d8785f11a544fceeba')throw Error('VERIFY_SOURCE_ID');
+ if(manifest.files.length!==706||manifest.sourceCommit!=='d911151859a0c86737e014a3f4c0ed688ddc9997')throw Error('VERIFY_SOURCE_ID');
  for(const f of manifest.files){const p=f.path==='vercel.json'?'.verification/original-vercel.json':f.path;if(hash(fs.readFileSync(path.join(root,p)))!==f.sha256)throw Error('VERIFY_SOURCE_CHANGED');}
  if(fs.readdirSync(root).some(n=>/^\.env(?:\.|$)/i.test(n)&&n!=='.env.example'))throw Error('VERIFY_ENV_FILE');
 }
 try{
- verify();if(process.argv.includes('--source-check-only')){console.log('PASS: 698_EDITOR_SOURCE_HASHES');return;}
+ verify();if(process.argv.includes('--source-check-only')){console.log('PASS: 706_EDITOR_SOURCE_HASHES');return;}
  const p=process.env;
  if(p.VERCEL_ENV!=='preview'||p.VERCEL_GIT_COMMIT_REF!==branch||p.NEXT_PUBLIC_SUPABASE_URL!==origin)throw Error('VERIFY_PREVIEW_TARGET');
  if(hash(p.NEXT_PUBLIC_SUPABASE_ANON_KEY||'')!=='bfa58f4581da3f8b6039636faf207a880508c03db4fdce29646f346f4d89c454'||hash(p.SUPABASE_SERVICE_ROLE_KEY||'')!=='9f312a9e0ce281ba74d4e38448e54241f49f9b9ec1589d94694e72bac7852fde')throw Error('VERIFY_KEY_PROVENANCE');

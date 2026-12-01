@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "c4a34e208b82a90bc221b7d8785f11a544fceeba",
+  "sourceCommit": "d911151859a0c86737e014a3f4c0ed688ddc9997",
   "files": [
     {
       "path": ".gitignore",
@@ -115,7 +115,7 @@
     },
     {
       "path": "PROGRESS.md",
-      "sha256": "fb546dcad2c46ec052db464fc982a2d44fb54c41bbdec947dc70ee592bcf0252"
+      "sha256": "39799445c6005209c90759dcedee376b82672dba7ce19a9ad8eb7728d0490fdc"
     },
     {
       "path": "public/brand/.gitkeep",
@@ -187,7 +187,7 @@
     },
     {
       "path": "RELEASE_CHECKLIST.md",
-      "sha256": "3fb8d3ffd9043dcf2959a7bde5edfd2dd6e3837a12e23a3d82765152263d94b7"
+      "sha256": "274899d49480388ca96e6002296852a6cd2f38e129b623bb49928f23688553e8"
     },
     {
       "path": "scripts/benchmark-save-transport.cjs",
@@ -328,6 +328,10 @@
     {
       "path": "src/app/admin/layout.tsx",
       "sha256": "735876eee942d77624493ca7e5f602975763ac5f7654b97302e48d60c1c41fa6"
+    },
+    {
+      "path": "src/app/admin/ledger/[siteId]/page.tsx",
+      "sha256": "59e4f45e6bfbf3fd33cb6f20ae7b44247bddec9a56bfb633ea97ab68700f2009"
     },
     {
       "path": "src/app/admin/operations/page.tsx",
@@ -478,8 +482,12 @@
       "sha256": "048aac07b25220788269966375866dbb76b60ab558191b7639d12905c0060f6b"
     },
     {
+      "path": "src/app/api/service-ledger/[siteId]/documents/route.ts",
+      "sha256": "8f0dbe1e19d5c150517b1bb362e24817501303c9569becfbff66aea37927ec85"
+    },
+    {
       "path": "src/app/api/service-ledger/[siteId]/route.ts",
-      "sha256": "4f5840b9d467514b3e13baa729da6767830857a580f0b225ef798bb0eac06e1e"
+      "sha256": "02304143aad31cda100c4470aba32e2f47b503910c3529e1dea90fd6f934839c"
     },
     {
       "path": "src/app/application/page.tsx",
@@ -539,7 +547,7 @@
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/[section]/page.tsx",
-      "sha256": "42de467a0a237eabf6ad8b4c0526d91dca53f88bdd300202c57c700b1e4ba077"
+      "sha256": "ab36f186b2ecfcba2f289df1a17e26dbae828784901a7e7aaf84f4216e73f4e1"
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/layout.tsx",
@@ -926,6 +934,10 @@
       "sha256": "22ef38667f64b209840b5bcef80aa30891a1d30c0a8d8a137ced3adddc9ca745"
     },
     {
+      "path": "src/components/customer/CustomerLedger.tsx",
+      "sha256": "41bce66856d760af27f7299c8668ef2517fe558f63852271d4c381fa81f88823"
+    },
+    {
       "path": "src/components/customer/CustomerLogin.tsx",
       "sha256": "0c6e403f88835ffda834bcf00218a6f8d894b87b59f0bf3952a446a7311f1c1f"
     },
@@ -960,6 +972,10 @@
     {
       "path": "src/components/customer/HpProductQa.tsx",
       "sha256": "bc53f52939e4442fbfff05fdd209b36fb74eca706a76e2f3d8233bd7441f7be5"
+    },
+    {
+      "path": "src/components/customer/LedgerDocuments.tsx",
+      "sha256": "ea8176f322c3c1ba4818c96ea69e20951d265bad8e9bb505017d70326fab9dfd"
     },
     {
       "path": "src/components/customer/LogoUpload.tsx",
@@ -2122,6 +2138,10 @@
       "sha256": "71d8730bc5e5a3e676f11c3041f02ee893f885f317c59b3f6006972b697a8445"
     },
     {
+      "path": "src/lib/service-ledger/portal-snapshot.ts",
+      "sha256": "f096b80c1213ef648317fb72a3271f7158c2ff99eb7e2af498a2c55286554ef7"
+    },
+    {
       "path": "src/lib/service-ledger/reauth.ts",
       "sha256": "cd3e925386da597869d515932110efeca8825abe6e8e2a87b6c7bc1756be473d"
     },
@@ -2434,6 +2454,10 @@
       "sha256": "7a394e29586e85671375731c26e90cd3b10b960f15d656e5236f1cdfbacca62f"
     },
     {
+      "path": "supabase/proposals/service-portal-v3-preview.sql",
+      "sha256": "293e349b09d8daf0abc3ef04ac0c20762513337308d5d2a77e28bae52362b386"
+    },
+    {
       "path": "tests/agreed-fee.test.cjs",
       "sha256": "cd81ed0cbb7f86964d8ed3892976d4d6d89002a03507618b8018be7430063c8d"
     },
@@ -2726,16 +2750,20 @@
       "sha256": "5f9e29c79bdbd8f4f5755d4c99f75c5e5c0f7b4a906f132ef38f7182701b9074"
     },
     {
+      "path": "tests/service-document-list-api.test.cjs",
+      "sha256": "9b41491a9b4f3224d3ccd6c1fcabbe53179de3cfdc28ddeb141e80c9e79a8e2b"
+    },
+    {
       "path": "tests/service-foundation-storage.test.cjs",
       "sha256": "002adad05f7aee5382ea2b0f9f305493c584e4a0353ddee5eabfe08d0e7b49be"
     },
     {
       "path": "tests/service-ledger-api.test.cjs",
-      "sha256": "eb3240c66b251a9c208b07ab2bc3bd3df9db425e3960ca2937f974324c839190"
+      "sha256": "dc215467964d9e7eaf46354e74cdb31ba8550f2b0a399851cdd66cb17d18859b"
     },
     {
       "path": "tests/service-ledger-postgres.cjs",
-      "sha256": "f42bc13f691ec69b89569eca14dfcb4377e23cb51a2029d600208be1ea6d59be"
+      "sha256": "1fdbcf0fd5de5a011b09732ed872fc740b66506273f4646b31e8ddd4ebd1717a"
     },
     {
       "path": "tests/service-ledger-reauth.test.cjs",
@@ -2744,6 +2772,10 @@
     {
       "path": "tests/service-ledger.test.cjs",
       "sha256": "348cf552f35cbcbf2e8281a1d6d2d3bae96ceb6dae5c6a1dd93b1427e0979ca0"
+    },
+    {
+      "path": "tests/service-portal-snapshot.test.cjs",
+      "sha256": "40fadf492fdc826271acc77c4b9e91c021d711c1252b59769399185776405b69"
     },
     {
       "path": "tests/share-counter.test.cjs",
