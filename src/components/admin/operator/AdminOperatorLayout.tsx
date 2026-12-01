@@ -1,5 +1,6 @@
 "use client";
 
+import {PreviewBuildBadge} from "./PreviewBuildBadge";
 import { CreateDemoButton } from "@/components/admin/operator/CreateDemoButton";
 import { CreateDemoFlow } from "@/components/admin/operator/CreateDemoFlow";
 import { PublishSiteFlow } from "@/components/admin/operator/PublishSiteFlow";
@@ -77,6 +78,7 @@ function AdminOperatorShell({
       navItems={navItems}
       headerRight={
         <div className="admin-header-actions">
+          <PreviewBuildBadge />
           <CreateDemoButton />
           <OperatorAccountMenu email={operatorEmail} />
         </div>

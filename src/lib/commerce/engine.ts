@@ -17,7 +17,7 @@ function fail(message:string,status=409):never{throw new CommerceError(status,me
 export function jstDate(now:string){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date(now))}
 export function monthEnd(date:string){const[y,m]=civilDate(date).split('-').map(Number);return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)}
 export function nextDue(period:string){const[y,m]=month(period).split('-').map(Number);return new Date(Date.UTC(y,m,20)).toISOString().slice(0,10)}
-export function shutdownAt(endOn:string){const[y,m]=civilDate(endOn).split('-').map(Number);return new Date(Date.UTC(y,m,1,1-9)).toISOString()}
+export function shutdownAt(endOn:string){const[y,m]=civilDate(endOn).split('-').map(Number);return new Date(Date.UTC(y,m,1,-9)).toISOString()}
 export function publicationAllowed(s:State,now:string){const c=s.contracts.at(-1);return !!c&&!c.finished&&(!c.endOn||Date.parse(now)<Date.parse(shutdownAt(c.endOn)))&&s.domain.state==='active'&&!s.operatorStopped}
 function inputText(x:unknown,max=200){if(typeof x!=='string'||!x.trim()||x.length>max||/[\x00-\x08]/.test(x))fail('入力項目を確認してください。',400);return (x as string).trim()}
 export function applicant(x:Record<string,unknown>):Applicant{

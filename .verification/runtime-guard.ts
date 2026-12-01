@@ -10,6 +10,9 @@ export function install(){
  // Approved additive RPC is installed only on this exact Preview project. Explicit false rolls back.
  if(e.OPERATOR_DELTA_WRITES_ENABLED&&!['true','false'].includes(e.OPERATOR_DELTA_WRITES_ENABLED))throw Error('VERIFY_DELTA_FLAG');
  e.OPERATOR_DELTA_WRITES_ENABLED??='true';
+ // Canonical ledger A was locally verified and applied to this Preview; B/product and external providers remain off.
+ if(e.SALES_LEDGER_V2_ENABLED&&!['true','false'].includes(e.SALES_LEDGER_V2_ENABLED))throw Error('VERIFY_LEDGER_FLAG');
+ e.SALES_LEDGER_V2_ENABLED??='true';
  const original=globalThis.fetch;
  globalThis.fetch=(input,init={})=>{
   const url=new URL(input instanceof Request?input.url:String(input));

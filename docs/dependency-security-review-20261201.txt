@@ -1,0 +1,104 @@
+DEPENDENCY SECURITY REVIEW 2026-12-01
+
+Exact lock versions compared with official npm bulk advisories. Twelve actually affected package names; earlier npm19 includes meta-vulnerable parents. Counts are not interchangeable; no claim findings disappeared. The inventory below is the pre-update baseline. Targeted changes and final counts follow at the end.
+
+minimatch — 10.2.5 (dev: node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch)
+Direct runtime:false; direct dev:false
+  moderate minimatch has potential denial of service via globparts amplification; affected >=7.0.0 <11.0.1; https://github.com/advisories/GHSA-g3hv-75wg-m249
+
+cross-spawn — 7.0.6 (dev: node_modules/cross-spawn)
+Direct runtime:false; direct dev:false
+  critical cross-spawn: Command injection on Windows when spawning batch files; affected >=7.0.0 <7.1.0; https://github.com/advisories/GHSA-ghv9-86vm-4v8m
+
+js-yaml — 4.2.0 (dev: node_modules/js-yaml)
+Direct runtime:false; direct dev:false
+  high js-yaml: YAML merge-key chains can force quadratic CPU consumption; affected >=4.0.0 <4.3.0; https://github.com/advisories/GHSA-52cp-r559-cp3m
+  high JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) — CVE-2026-59870 fix not backported; affected >=4.0.0 <4.3.1; https://github.com/advisories/GHSA-5p4m-2wfm-xmqj
+  high js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources; affected >=4.0.0 <4.3.2; https://github.com/advisories/GHSA-2883-xcg3-v3hh
+
+source-map-js — 1.2.1 (non-dev: node_modules/source-map-js)
+Direct runtime:false; direct dev:false
+  high source-map-js allows event-loop denial of service through indexed source-map section offsets; affected >=1.0.0 <1.2.2; https://github.com/advisories/GHSA-68fv-2mgg-jv7q
+
+baseline-browser-mapping — 2.10.37 (non-dev: node_modules/baseline-browser-mapping)
+Direct runtime:false; direct dev:false
+  moderate baseline-browser-mapping process termination on invalid input causes denial of service; affected >=2.0.0 <2.11.0; https://github.com/advisories/GHSA-w5vr-8v7q-w6rv
+
+browserslist — 4.28.2 (dev: node_modules/browserslist)
+Direct runtime:false; direct dev:false
+  high Browserslist: Unbounded memory growth (no cache eviction) via distinct query results, leading to eventual OOM; affected <=4.28.6; https://github.com/advisories/GHSA-c83g-rgw3-j3cx
+  high Browserslist: Uncaught crash / prototype write via untrusted browserslist-stats.json custom stats (normalizeStats); affected <=4.28.6; https://github.com/advisories/GHSA-73wf-gq98-2v4g
+
+nanoid — 3.3.12 (non-dev: node_modules/nanoid)
+Direct runtime:false; direct dev:false
+  high nanoid: non-secure generators can loop indefinitely with negative size; affected <3.3.16; https://github.com/advisories/GHSA-28wg-ghj8-5hjv
+  high nanoid: custom generators can loop indefinitely when size is zero; affected <3.3.18; https://github.com/advisories/GHSA-2v37-7h3g-55p8
+
+brace-expansion — 5.0.6 (dev: node_modules/@typescript-eslint/typescript-estree/node_modules/brace-expansion); 1.1.15 (dev: node_modules/brace-expansion)
+Direct runtime:false; direct dev:false
+  high brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash; affected <1.1.17; https://github.com/advisories/GHSA-mh99-v99m-4gvg
+  high brace-expansion: DoS via unbounded expansion length causing an out-of-memory process crash; affected >=4.0.0 <5.0.8; https://github.com/advisories/GHSA-mh99-v99m-4gvg
+  high brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation; affected >=4.0.0 <5.0.9; https://github.com/advisories/GHSA-rgw5-rvv9-x895
+  high brace-expansion: DoS via unbounded intermediate arrays, bypassing the CVE-2026-14257 mitigation; affected <1.1.18; https://github.com/advisories/GHSA-rgw5-rvv9-x895
+  high brace-expansion: DoS via exponential-time expansion of consecutive non-expanding {} groups; affected <1.1.16; https://github.com/advisories/GHSA-3jxr-9vmj-r5cp
+  high brace-expansion: DoS via exponential-time expansion of consecutive non-expanding {} groups; affected >=3.0.0 <5.0.7; https://github.com/advisories/GHSA-3jxr-9vmj-r5cp
+  high brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion; affected >=4.0.0 <5.0.11; https://github.com/advisories/GHSA-qhr7-859c-m2p7
+  high brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion; affected <1.1.19; https://github.com/advisories/GHSA-6j4f-fj2g-mc7p
+  high brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion; affected >=4.0.0 <5.0.10; https://github.com/advisories/GHSA-6j4f-fj2g-mc7p
+  moderate brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service; affected <1.1.21; https://github.com/advisories/GHSA-q2hr-2g5m-vwhr
+  moderate brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service; affected >=4.0.0 <5.0.12; https://github.com/advisories/GHSA-q2hr-2g5m-vwhr
+  high brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion; affected <1.1.20; https://github.com/advisories/GHSA-qhr7-859c-m2p7
+
+sharp — 0.34.5 (non-dev: node_modules/next/node_modules/sharp); 0.35.1 (non-dev: node_modules/sharp)
+Direct runtime:true; direct dev:false
+  high sharp inherited vulnerabilities in libvips: CVE-2026-33327, CVE-2026-33328, CVE-2026-35590, CVE-2026-35591; affected <0.35.0; https://github.com/advisories/GHSA-f88m-g3jw-g9cj
+  high sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545; affected <0.35.4; https://github.com/advisories/GHSA-rgj7-g3m4-5g8c
+  high sharp : Vulnerability in librsvg dependency CVE-2026-96889; affected <0.35.5; https://github.com/advisories/GHSA-wq5f-xc86-pv6w
+
+zod — 4.4.3 (dev: node_modules/zod)
+Direct runtime:false; direct dev:false
+  high Zod can exhaust memory while validating oversized constrained collections; affected <4.6.6; https://github.com/advisories/GHSA-mrhx-c7xc-m3w5
+
+postcss — 8.4.31 (non-dev: node_modules/next/node_modules/postcss); 8.5.15 (dev: node_modules/postcss)
+Direct runtime:false; direct dev:false
+  moderate PostCSS: incomplete fix of GHSA-6g55-p6wh-862q — attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset; affected <=8.5.22; https://github.com/advisories/GHSA-fxqj-rqcc-2cmp
+  moderate PostCSS has XSS via Unescaped </style> in its CSS Stringify Output; affected <8.5.10; https://github.com/advisories/GHSA-qx2v-qp2m-jg93
+  high PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments; affected <=8.5.11; https://github.com/advisories/GHSA-6g55-p6wh-862q
+  high PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure; affected <=8.5.17; https://github.com/advisories/GHSA-r28c-9q8g-f849
+
+next — 16.2.9 (non-dev: node_modules/next)
+Direct runtime:true; direct dev:false
+  high Next.js: Server-Side Request Forgery in Server Actions on custom servers; affected >=16.0.0 <16.2.11; https://github.com/advisories/GHSA-89xv-2m56-2m9x
+  moderate Next.js: Cache confusion of response bodies for requests with bodies; affected >=16.0.0 <16.2.11; https://github.com/advisories/GHSA-68g3-v927-f742
+  high Next.js: Middleware / Proxy bypass in App Router applications using Turbopack and single locale; affected >=16.0.0 <16.2.11; https://github.com/advisories/GHSA-6gpp-xcg3-4w24
+  high Next.js: Denial of Service in App Router using Server Actions; affected >=16.0.0 <16.2.11; https://github.com/advisories/GHSA-m99w-x7hq-7vfj
+  moderate Next.js: Cache confusion of response bodies for requests with bodies containing invalid UTF-8 byte sequences; affected >=16.0.0 <16.2.11; https://github.com/advisories/GHSA-4633-3j49-mh5q
+  moderate Next.js: Unbounded Server Action payload in Edge runtime; affected >=16.0.0 <16.2.11; https://github.com/advisories/GHSA-4c39-4ccg-62r3
+  high Next.js: Server-Side Request Forgery in rewrites via attacker-controlled destination hostname; affected >=16.0.0 <16.2.11; https://github.com/advisories/GHSA-p9j2-gv94-2wf4
+  moderate Next.js: Denial of Service in the Image Optimization API using SVGs; affected >=16.0.0 <16.2.11; https://github.com/advisories/GHSA-q8wf-6r8g-63ch
+  moderate Next.js: Unauthenticated disclosure of internal Server Function endpoints; affected >=16.0.0 <16.2.11; https://github.com/advisories/GHSA-955p-x3mx-jcvp
+  high Next.js has Server-Side Request Forgery in Image Optimization; affected >=16.0.0 <16.3.8; https://github.com/advisories/GHSA-cjq9-62q9-8jv4
+  critical Next.js: Unauthenticated Remote Code Execution on windows-hosted servers; affected >=16.0.0 <16.3.3; https://github.com/advisories/GHSA-p293-qw3h-jr36
+  critical Next.js: Unauthenticated Remote Code Execution in Image Optimization API when AVIF files are used; affected >=16.0.0 <16.3.3; https://github.com/advisories/GHSA-2xp9-vwfh-vxw4
+  critical Next.js: Remote Code Execution in next/og ImageResponse; affected >=16.2.0 <16.3.6; https://github.com/advisories/GHSA-vcvr-r3jv-pc5j
+  moderate Next.js has information disclosure in App Router metadata image routes via dynamicParams bypass; affected >=16.0.0 <16.3.8; https://github.com/advisories/GHSA-f87g-xv8r-7p7x
+  moderate Next.js has cache poisoning in SSG/ISR rendering that leads to cross-user content substitution and persistent denial of service; affected >=16.0.0 <16.3.8; https://github.com/advisories/GHSA-mcj8-r9mp-w47p
+  moderate Next.js has cache poisoning of SSG and ISR pages in self-hosted applications; affected >=16.0.0 <16.3.8; https://github.com/advisories/GHSA-4jqv-mc3x-m676
+  low Next.js has information disclosure in development server's Model Context Protocol endpoint; affected >=16.0.0 <16.3.8; https://github.com/advisories/GHSA-39w2-rjm5-chcv
+  high Next.js: Denial of Service in App Router using Server Actions; affected >=16.0.0 <=16.4.0; https://github.com/advisories/GHSA-p3m5-59mp-jv5r
+  critical Next.js: Unauthenticated Remote Code Execution in Image Optimization API when SVG files are used; affected >=16.0.0 <=16.4.0; https://github.com/advisories/GHSA-2464-fhr4-w9xw
+  critical Next.js: Unauthenticated Remote Code Execution in `use cache` functions returning typed arrays; affected >=16.0.0 <=16.4.0; https://github.com/advisories/GHSA-673q-mjm6-r5xr
+  moderate Next.js: Cache leak across root param values in nested 'use cache' functions via delayed inner stream metadata; affected >=16.2.0 <=16.4.4; https://github.com/advisories/GHSA-vc7v-qv4w-wrv8
+  moderate Next.js: SVG rejection bypass in the image optimization; affected >=16.0.0 <=16.4.4; https://github.com/advisories/GHSA-7qx7-33qx-rqx2
+  moderate Next.js: HttpOnly cookie exposure through internal response header on Next.js Edge runtime routes; affected >=16.0.0 <=16.4.4; https://github.com/advisories/GHSA-f3mh-rxg3-f5g2
+  moderate Next.js: Cross-client response injection and disclosure in self-hosted Next.js applications forwarding fetched responses; affected >=16.0.0 <=16.4.4; https://github.com/advisories/GHSA-pc58-hwjq-p385
+  moderate Next.js: Cross-user cache disclosure and poisoning in Next.js use cache with binary arguments; affected >=16.0.0 <=16.4.4; https://github.com/advisories/GHSA-rhh4-g77r-r9qj
+
+P0 BEFORE PRODUCTION: Next16.2.9 and Sharp0.35.1 plus nested0.34.5. Actual next/image and native Sharp used; Linux image parsing RCE risk not ruled out by absent SVG toggle. No use-cache/next-og ImageResponse source usage found, but official advisory recommends upgrade. Candidate coordinated next/eslint-config-next16.4.6 and sharp0.35.6; verify nestedSharp>=0.35.5 and Linux full build/image regression.16.4.1 fixes highlighted Critical pair but not all later advisories.
+P1: cross-spawn7.0.6 indirect/dev, Windows .cmd/.bat untrusted argument injection. Not the Linux production attack condition. Compatible fix7.1.0 preferred over blind major8.0.0(Node>=22.13).
+Non-dev lock flag alone does not prove runtime reachability: compiler paths postcss/source-map-js/nanoid/baseline-browser-mapping need parent review. Other dev chain packages still need fixing. Verified registry latest: postcss8.5.34,source-map-js1.3.0,baseline-browser-mapping2.11.41,browserslist4.29.6,zod4.6.7. Major changes nanoid6/minimatch11/js-yaml5/brace-expansion5 NOT unconditional replacement recommendations; upgrade parents or verify same-major fixed release.
+Impact: Next compiler/router/cache and native image compatibility; ESLint/glob/build changes. The baseline findings require tracked remediation; current status is below. Raw advisory/installed paths/registry snapshot in work/service-ledger-v2-20261201 outside source.
+
+TARGETED REMEDIATION COMPLETED IN DEVELOPMENT
+next/eslint-config-next16.4.6,sharp0.35.6 pinned; obsolete nestedSharp removed by resolution; cross-spawn7.1.2 updated only within parent-supported range. Lifecycle scripts disabled; no audit-fix/force/blanket upgrade. Latest official audit:15 total,0Critical,6High,9Moderate (including meta-vulnerable parents). Remaining names: @tailwindcss/postcss, @typescript-eslint/eslint-plugin, @typescript-eslint/parser, @typescript-eslint/type-utils, @typescript-eslint/typescript-estree, @typescript-eslint/utils, baseline-browser-mapping, brace-expansion, browserslist, js-yaml, minimatch, postcss, source-map-js, typescript-eslint, zod.
+No production change. Remaining High runtime reachability must be closed before sales release, even though Critical count is now zero. Native/full Linux build validation via protected Preview; real image/Muse QA still required after framework/native update.

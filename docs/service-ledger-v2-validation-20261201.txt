@@ -1,0 +1,7 @@
+Source validation 2026-12-01
+Unit/regression625 passed,0 failed (including patched Next/Sharp). PG17 single-user20 passed,0 failed, no TCP listener, synthetic-only. TypeScript PASS. ESLint0errors,5warnings (one existing unused variable; four new lint-rule warnings on existing location.assign auth flows; no auth behavior altered).
+Official npm audit after scoped updates:15 findings,0Critical,6High,9Moderate; no forced major/bulk upgrade.
+Preview A migrations service_ledger_v2_preview_foundation and service_ledger_v2_preview_hardening applied; owner registry1. Tables11,RLS disabled0,public RPC execute0. Contracts/invoices0: no real/synthetic financial contract was created in Preview. Owner RPC read authorization confirmed.
+B SQL20-case PG lab covers catalog CAS, cross-store key denial, reservation retention, product-only CAS and old-writer guard. B NOT applied to Preview. Real conversion/native/browser/R2 E2E are not replaced by these catalog tests.
+Muse5 fingerprint unchanged after both migrations:9320a5413ebdbdc6c1eb7baf88f79557367822515cfcdf7a134499948b835ba0. SQL007 git SHA256 unchanged:a1650b5f4e0b72d94bf7114cc222c97a4a07f615a710be7e3a41fa29646ae127. Protected sales-demo candidate clean; Cursor Bar CSS untouched.
+Full Next Linux build: to be verified by independent protected Preview after this source commit. Detailed browser and real image/device QA remains Muse work. API unit + DB authorization checks are not an authenticated end-to-end browser test.

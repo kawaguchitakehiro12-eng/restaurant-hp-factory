@@ -1,3 +1,4 @@
+import {ledgerContractAvailability} from '@/lib/service-ledger/availability';
 import {isAuthUnavailable} from "@/lib/auth/service-error";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminDbClient } from "@/lib/supabase/admin";
@@ -37,5 +38,7 @@ export async function getCustomerSite(userId:string,slug:string):Promise<Custome
   const {data,error}=await createAdminDbClient().from("demo_sites").select(SELECT).eq("customer.auth_user_id",userId).eq("store_slug",slug).maybeSingle();
   if(error)throw new CustomerAccessError(503);
   if(!data)throw new CustomerAccessError(404);
-  return toCustomerSite(data as unknown as Row);
+  const site=toCustomerSite(data as unknown as Row);
+  try{const availability=await ledgerContractAvailability(site.id);if(availability?.ended)return {...site,contractStatus:"ended",publishStatus:"suspended"};if(availability?.pending)return {...site,contractStatus:"demo",publishStatus:"draft"};}catch{throw new CustomerAccessError(503);}
+  return site;
 }
