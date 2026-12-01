@@ -1,0 +1,57 @@
+Scope: approved Preview project mesexqltlpybptifwsox only. No Production approval.
+
+Added functions: operator_image_receipt_v2, operator_expand_images_v2,
+operator_photo_rows_v2, read_operator_save_v2, save_operator_demo_delta_v2.
+All SECURITY INVOKER, empty search_path, owner postgres, EXECUTE postgres/service_role
+only. No table/schema columns, RLS policies, existing RPC/grants, or data migration changed.
+The new migration ledger entry is managed by Supabase apply_migration only.
+Do not mix CLI repair/manual migration-history INSERT.
+
+Deployment order:
+1. Verify exact Preview ID, existing RPC fingerprint and protected QA fingerprints.
+2. Run local PG17 atomicity/permissions/receipt/CAS/photo-preservation tests.
+3. Apply additive SQL via Preview migration tool once. Audit all new function ACLs.
+4. Verify dedicated synthetic fixture only. Never change Muse five stores.
+5. Pin source in existing isolated operations Preview; opt in using
+   OPERATOR_DELTA_WRITES_ENABLED=true. Source gate also requires VERCEL_ENV=preview
+   and exact Preview Supabase URL. Production cannot enable this path.
+6. Full build; then Muse authenticated API/PC/mobile ordinary saves, target<=5s.
+
+Semantics:
+Metadata delta contains only changed editable columns. Content delta contains only
+changed groups; unchanged groups/unknown root keys remain in DB. Changes within a
+group preserve that group's submitted existing fields. No unchanged Base64 is sent
+to DB; references resolve exclusively against the same locked store/revision.
+The JSONB column is still rewritten internally when content changes: this is NOT a
+claim that PostgreSQL avoids all TOAST/WAL costs. No storage migration is included.
+Legacy photo reference ledger is derived in DB. Unchanged references never reinsert
+photos. Removing content references never deletes image objects or other stores.
+Photo ledger alt/caption mirror fields are refreshed when that reference changes;
+the authoritative editable captions/descriptions remain in store_content.
+New product images remain in JSON content; this does not enable the inactive R2 flow.
+
+Verification:
+Receipt comes from persisted rows in the same transaction and contains SHA-256 of
+each inline image. Server accepts image reconstruction only when the submitted image
+at that exact path hashes to the persisted value. Other values are the DB readback,
+not submitted echoes. Existing browser final content/revision comparison remains.
+Any receipt error is result-unknown, with existing one-read reconciliation; no write
+retry, legacy fallback retry, input reset or blind success. CAS rejects stale writes.
+DB function error rolls back the complete statement. Auth/origin checks unchanged.
+
+Performance:
+Browser existing compact transport remains. Server still reads current full content
+once before saving for validation/security. New mutation avoids full Base64 upload
+and full post-save DB download. Metrics separate RPC, receipt verification and current
+load. DB benchmark times exclude Vercel/auth/network/browser and cannot prove the 5s
+end-to-end goal. Image upload is a separate workload, not counted as ordinary save.
+
+Rollback:
+Set Preview OPERATOR_DELTA_WRITES_ENABLED=false, redeploy/verify legacy path first.
+No automatic fallback after a failed v2 write. Original RPC is preserved and can read
+the same compatible data. Function removal SQL is supplied separately; no CASCADE,
+data rewrites or destructive data restore. Preserve migration history and evidence.
+
+Stop on wrong project, unexpected existing function, incomplete response, unauthorized
+ACL/RLS changes, protected data mismatch, failed image/CAS checks, or unknown migration
+result. Inspect state read-only; never blindly reapply migration or repeat a write.

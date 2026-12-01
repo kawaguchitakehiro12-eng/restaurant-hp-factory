@@ -1,4 +1,5 @@
 import {sameSaveValue} from '@/lib/data/site-save-transport';
+import {operatorDeltaEnabled,operatorDeltaArguments,operatorReceiptRow} from './operator-delta-save';
 import { createAdminDbClient } from "@/lib/supabase/admin";
 import type { DemoSiteRepository } from "@/lib/repositories/types";
 import {
@@ -105,6 +106,15 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
     async update(site,options) {
       if(site.contentLoaded===false)throw new Error("一覧情報だけでは保存できません。編集内容を読み込んでください。");
       if(process.env.NODE_ENV==="production"&&process.env.OPERATOR_ATOMIC_WRITES_ENABLED!=="true")throw new Error("Production operator saves require the approved atomic-save RPC.");
+      if(operatorDeltaEnabled()&&options?.previous){
+        const args=operatorDeltaArguments(site,options.previous),start=performance.now();
+        const requestBytes=new TextEncoder().encode(JSON.stringify(args)).byteLength;
+        const invoke=async()=>{try{return await db().rpc('save_operator_demo_delta_v2',args);}finally{options.onTiming?.('rpc',performance.now()-start);}};
+        const {data,error}=await invoke();
+        options.onTransfer?.(requestBytes,new TextEncoder().encode(JSON.stringify(data??null)).byteLength);
+        if(error)throw error;
+        const verify=performance.now();try{return await rowToSite(operatorReceiptRow(data,site));}finally{options.onTiming?.('verify_receipt',performance.now()-verify);}
+      }
       if(process.env.OPERATOR_ATOMIC_WRITES_ENABLED==="true"){
         const same=options?.previous?.id===site.id && options.previous.contentRevision===site.contentRevision && sameSaveValue(site.content,options.previous.content);
         const start=performance.now();const {error}=await db().rpc("save_operator_demo_v1",{p_site:demoSiteToRow(site),p_content:site.content&&!same?ensureDemoContent(site.content):null,p_photos:site.content&&!same?extractPhotosFromContent(site.id,site.content):null,p_create:false,p_expected_updated_at:site.contentRevision??null});

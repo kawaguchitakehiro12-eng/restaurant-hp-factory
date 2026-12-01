@@ -7,6 +7,9 @@ export function install(){
  if(e.VERCEL_ENV!=='preview'||e.VERCEL_GIT_COMMIT_REF!=='verify/editor-operations-20261127'||e.NEXT_PUBLIC_SUPABASE_URL!==preview)throw Error('VERIFY_RUNTIME_TARGET');
  // During Next build the private key is deliberately absent; build networking is denied.
  if(e.SUPABASE_SERVICE_ROLE_KEY&&createHash('sha256').update(e.SUPABASE_SERVICE_ROLE_KEY).digest('hex')!=='9f312a9e0ce281ba74d4e38448e54241f49f9b9ec1589d94694e72bac7852fde')throw Error('VERIFY_RUNTIME_KEY');
+ // Approved additive RPC is installed only on this exact Preview project. Explicit false rolls back.
+ if(e.OPERATOR_DELTA_WRITES_ENABLED&&!['true','false'].includes(e.OPERATOR_DELTA_WRITES_ENABLED))throw Error('VERIFY_DELTA_FLAG');
+ e.OPERATOR_DELTA_WRITES_ENABLED??='true';
  const original=globalThis.fetch;
  globalThis.fetch=(input,init={})=>{
   const url=new URL(input instanceof Request?input.url:String(input));

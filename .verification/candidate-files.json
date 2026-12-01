@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "2d640b679cfa36b2c56c5c42b796cc7303640660",
+  "sourceCommit": "0a1260afc3808060041b24ef9f04316fdea54cf0",
   "files": [
     {
       "path": ".gitignore",
@@ -343,7 +343,7 @@
     },
     {
       "path": "src/app/api/demo-sites/[id]/route.ts",
-      "sha256": "1ab0bcf08740f61c6611ffc8e420c5bc0194137fd6025fdd37bae6b36b4a28fe"
+      "sha256": "3463084eab3d9e7f6bd3865bb38309ed7610cdaae61820f3e47400a04f139b69"
     },
     {
       "path": "src/app/api/demo-sites/by-slug/[slug]/content/route.ts",
@@ -1599,7 +1599,7 @@
     },
     {
       "path": "src/lib/api/save-performance.ts",
-      "sha256": "fef32e74a2aea824f48e14e6c7de8902ffa3005454265d9476da009a5bebd0ef"
+      "sha256": "65f5bc652c230614a4ba7c61b0cace126dd3c066469b5f516c16cd9ae606d2f1"
     },
     {
       "path": "src/lib/api/supabase-route.ts",
@@ -1911,7 +1911,7 @@
     },
     {
       "path": "src/lib/repositories/supabase/demo-site-supabase.ts",
-      "sha256": "c37e1933a03a2e95d53e036ea6c22f4cf1a9467518255e10dfe96f1f960cb792"
+      "sha256": "eed8a675ffb7e8cc1f9be56f20f4d505992f81353d5497844e1c241e0e9e8e97"
     },
     {
       "path": "src/lib/repositories/supabase/mappers.ts",
@@ -1923,7 +1923,7 @@
     },
     {
       "path": "src/lib/repositories/types.ts",
-      "sha256": "bfc65bce7d49d5099dab1a5d2da82baddd079d428077152d448e9ef5142b0e79"
+      "sha256": "0580e5b07f247825445bbf27d70ce1602da703fce14639520384f98272603207"
     },
     {
       "path": "src/lib/share/load-shared-demo.ts",
@@ -2484,6 +2484,38 @@
     {
       "path": "tests/save-failure-timing.test.cjs",
       "sha256": "5390726df2f363d378ef4304e7a901681ec48606984b4e24067af5a8448cb000"
+    },
+    {
+      "path": "scripts/operator-delta-preview-benchmark.cjs",
+      "sha256": "36e4db888af8032d9d0f4f5022a7c024bc36eacfe055bc91dea4eb151a057f04"
+    },
+    {
+      "path": "scripts/operator-delta-preview-fixture.cjs",
+      "sha256": "f9047dab81fbb95014a855feb574127a99dd4f5e0dc99caa395aefd6b5c5b23d"
+    },
+    {
+      "path": "src/lib/repositories/supabase/operator-delta-save.ts",
+      "sha256": "d512b94c1a6b86435536eafb54e2e0ba6e8163f573b4ea125207a7078efc657c"
+    },
+    {
+      "path": "supabase/proposals/operator-delta-save-v2-rollback.sql",
+      "sha256": "502501999a2609670106051383225079727a8465e299b578ae633b348844e194"
+    },
+    {
+      "path": "supabase/proposals/operator-delta-save-v2-runbook.txt",
+      "sha256": "b6da939422aeefe097443bee76105b36c1573ed977fdc76098c50f7e4570a58a"
+    },
+    {
+      "path": "supabase/proposals/operator-delta-save-v2.sql",
+      "sha256": "8329349449998a21a22c35aba1bad38ed4d622dacbb274fda699129d0fd3277f"
+    },
+    {
+      "path": "tests/operator-delta-postgres.cjs",
+      "sha256": "59f3ac5149cb2020ef2835ebf886733a2cb5f8b2cb55884debe3eb0a4893b395"
+    },
+    {
+      "path": "tests/operator-delta.test.cjs",
+      "sha256": "1e84dc26e1b0ab6c320d03513cf186571480e252ee594d0865e716b398525edc"
     }
   ]
 }
