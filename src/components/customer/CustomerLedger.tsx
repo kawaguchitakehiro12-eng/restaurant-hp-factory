@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {canonicalPortalSnapshot} from '@/lib/service-ledger/portal-snapshot';
 import {LedgerDocuments} from '@/components/customer/LedgerDocuments';
+import {LedgerCard} from '@/components/customer/LedgerCard';
 import {installUnsavedChangesGuard} from '@/lib/browser/unsaved-changes';
 type View=ReturnType<typeof canonicalPortalSnapshot>;
 const yen=(n:number)=>'¥'+n.toLocaleString('ja-JP');
@@ -33,7 +34,7 @@ export function CustomerLedger({siteId,title,section}:{siteId:string;title:strin
  {confirm&&<div className="customer-notice"><p>{confirm==='cancel'?'今月末の解約を申請します。未収金があっても申請できます。':'解約申請を取り消し、現在の契約を継続します。'}</p>{confirm==='cancel'&&<label>解約理由（任意）<textarea value={reason} maxLength={2000} disabled={busy||unknown} onChange={e=>setReason(e.target.value)}/></label>}<button className="admin-btn admin-btn--primary" disabled={busy||unknown} onClick={()=>void act(confirm)}>確定する</button><button className="admin-btn" disabled={busy||unknown} onClick={()=>setConfirm(null)}>戻る</button></div>}
  {view.ended&&<p>契約は終了しています。請求履歴・証憑・お問い合わせは引き続き利用できます。</p>}</section></>}
  {section==='payments'&&<><dl className="customer-payment-overview"><div><dt>契約時月額（税込）</dt><dd>{view.contract?yen(view.contract.price.grossYen):'契約未成立'}</dd></div><div><dt>支払い状況</dt><dd>{view.arrearsCount?`正式未収 ${view.arrearsCount}件`:view.outstanding?'未決済あり':'未払いなし'}</dd></div><div><dt>次回通常決済日</dt><dd>{view.nextDue??'作成済み請求に予定なし'}</dd></div><div><dt>未決済残額（税込）</dt><dd>{yen(view.outstanding)}<small>うち正式未収：{yen(view.arrears)}</small></dd></div></dl>
- <section className="admin-card"><h2>登録済みカード</h2><p>Stripe連携の準備中です。現在のカード状態・ブランド・下4桁は取得していません。実カード番号を入力しないでください。</p>{(!view.ended||view.outstanding>0)&&<button className="admin-btn" disabled>カード登録・変更（接続準備中）</button>}</section>
+ <LedgerCard siteId={siteId} canChange={!view.ended||view.outstanding>0}/>
  <section className="admin-card"><h2>請求・支払い履歴</h2><p>利用月の翌月20日が通常決済日です。20日・25日の失敗は再請求待ちで、最終5日の失敗確定後に正式未収へ計上します。結果不明・処理中は確定失敗としません。</p><div className="customer-table-scroll"><table><thead><tr><th>利用月</th><th>税込請求額</th><th>通常決済日</th><th>入金累計</th><th>返金</th><th>請求減額</th><th>残額</th><th>状態</th></tr></thead><tbody>{[...view.invoices].reverse().map(i=><tr key={i.id}><td>{i.period.slice(0,7)}</td><td>{yen(i.price.grossYen)}</td><td>{i.dueOn}</td><td>{yen(i.paidYen)}</td><td>{yen(i.refundedYen)}</td><td>{yen(i.creditedYen)}</td><td>{yen(i.balanceYen)}</td><td>{i.label}</td></tr>)}</tbody></table></div>{!view.invoices.length&&<p>請求履歴はありません。</p>}{view.arrearsCount>0&&<p>正式未収の自己支払いはStripe接続後に利用可能です。現時点では課金処理は実行しません。</p>}</section></>}
  <LedgerDocuments siteId={siteId}/></>}
  {unknown&&<button className="admin-btn" disabled={busy} onClick={()=>void reconcile()}>操作結果を再確認</button>}

@@ -2,11 +2,12 @@ import 'server-only';
 import type {StripeTestTransport} from './stripe-test';
 /** Fixed provider/version, test key only, no automatic retry, no redirect or arbitrary URL. */
 export const STRIPE_TEST_API_VERSION='2026-11-18.endive';
-const objectPath=/^\/v1\/(?:customers(?:\/cus_[A-Za-z0-9]+)?|setup_intents(?:\/seti_[A-Za-z0-9]+)?|payment_intents(?:\/pi_[A-Za-z0-9]+)?|refunds(?:\/re_[A-Za-z0-9]+)?)$/;
+const objectPath=/^\/v1\/(?:customers(?:\/cus_[A-Za-z0-9]+)?|setup_intents(?:\/seti_[A-Za-z0-9]+)?|payment_intents(?:\/pi_[A-Za-z0-9]+)?|refunds(?:\/re_[A-Za-z0-9]+)?|payment_methods\/pm_[A-Za-z0-9]+)$/;
 export function createStripeTestTransport(key:string,request:typeof fetch=globalThis.fetch):StripeTestTransport{
  if(!/^sk_test_[A-Za-z0-9]+$/.test(key))throw Error('STRIPE_TEST_KEY_REQUIRED');
  return async(method,path,fields,headers)=>{
   if(!objectPath.test(path)||!['GET','POST'].includes(method)||headers.Authorization!=='Bearer '+key||Object.keys(headers).some(k=>!['Authorization','Idempotency-Key'].includes(k)))throw Error('STRIPE_TEST_REQUEST_DENIED');
+  if(method==='POST'&&!['/v1/customers','/v1/setup_intents','/v1/payment_intents','/v1/refunds'].includes(path))throw Error('STRIPE_TEST_REQUEST_DENIED');
   if(method==='GET'&&Object.keys(fields).length)throw Error('STRIPE_TEST_GET_BODY_DENIED');
   if(method==='POST'&&!/^[A-Za-z0-9:_-]{16,200}$/.test(headers['Idempotency-Key']??''))throw Error('STRIPE_IDEMPOTENCY_REQUIRED');
   // Even trusted callers cannot send raw card data through this server transport.

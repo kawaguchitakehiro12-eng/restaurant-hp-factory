@@ -9,3 +9,8 @@
 - Real service commercial terms/free limits, backups/restoration, deletion tombstones, monitoring and final Muse PC/iPhone/Android QA remain release gates. No renewed Windows/Firewall/WSL investigations.
 - Independent feature development must continue while external settings or owner enrollment wait. Full release candidate NOT COMPLETE.
 
+
+## External commercial hosting gate (2026-12-01)
+Existing observed Vercel plan is Hobby. Current Terms section4 limits Hobby to personal/non-commercial use: https://vercel.com/legal/terms . Commercial Production must use approved suitable terms/plan before launch; do not assume free commercial hosting. Current Pro docs list USD20/month platform fee including one deploying seat and USD20 usage credit; overage/additional deploying seats extra: https://vercel.com/docs/plans/pro-plan . No plan/settings changed. Private synthetic development scope is not a legal assurance about commercial eligibility. Owner approval required before any paid change. Avoid additional paid seats/automatic additions; inspect configuration before later approval, not silently change it.
+
+Native applications/portal are deployed in Preview e900777 (source d911151,706 source hashes), full Vercel build status success, deployment8mn1ah9RGU1gkyAdek8HQJYryBab. New authenticated customer action HTTP workflow remains unverified.

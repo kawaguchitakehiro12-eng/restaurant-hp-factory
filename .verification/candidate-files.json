@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "d911151859a0c86737e014a3f4c0ed688ddc9997",
+  "sourceCommit": "c1d6a48cc3ccb83805392a8461b4ed51eb4863ed",
   "files": [
     {
       "path": ".gitignore",
@@ -23,7 +23,7 @@
     },
     {
       "path": "BLOCKERS.md",
-      "sha256": "04c520e56c7fb8b1240e825a08dcda0b8bab703a397cf973f2e3e0c37acbaef1"
+      "sha256": "8f0de598717ba36c470db09e0c46c530cfc222ea3a0143c700b42eb8279e7954"
     },
     {
       "path": "config/preview-readiness.json",
@@ -35,7 +35,7 @@
     },
     {
       "path": "DECISIONS.md",
-      "sha256": "ce55e59e11dd1deef2044555a5469f6fc50d20e029b0f9d4370e38365408cb4f"
+      "sha256": "0cbdb80641b33e5041ec35ae4a8b285dec09ad8a9f11777cf0b488ee704ba116"
     },
     {
       "path": "DEVELOPMENT_PLAN.md",
@@ -48,6 +48,10 @@
     {
       "path": "docs/dependency-security-review-20261201.txt",
       "sha256": "5273188709482f2e0505e012b0a74abd6a6a0fa4c47e7ec00ecf9eff6afe1159"
+    },
+    {
+      "path": "docs/preview-card-v3-20261201.md",
+      "sha256": "0bf9af790f02f4e36534bafe829a8d6b29f1aa0b3ff9b6f008e8f8a7c4e2f476"
     },
     {
       "path": "docs/preview-release-readiness-20261201.md",
@@ -115,7 +119,7 @@
     },
     {
       "path": "PROGRESS.md",
-      "sha256": "39799445c6005209c90759dcedee376b82672dba7ce19a9ad8eb7728d0490fdc"
+      "sha256": "fa3dfd7f43704a7e505580295244369a01f40eaf48225eb792bb08f4d9e70f4e"
     },
     {
       "path": "public/brand/.gitkeep",
@@ -478,8 +482,12 @@
       "sha256": "ce705a34e9aa571f1e15bbf64781824baeb9f03b42e81706c61ea8257edd4434"
     },
     {
+      "path": "src/app/api/service-ledger/[siteId]/card/route.ts",
+      "sha256": "e613fd063f50898b01463b7d37ea948f7f7d84007ec6e7b05ffe4bac7820d29f"
+    },
+    {
       "path": "src/app/api/service-ledger/[siteId]/documents/[id]/route.ts",
-      "sha256": "048aac07b25220788269966375866dbb76b60ab558191b7639d12905c0060f6b"
+      "sha256": "6925ef91d4d5b55f8118c925c25ab9d06df33e8aa66e9bd76e8412a7518a068a"
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/documents/route.ts",
@@ -935,7 +943,7 @@
     },
     {
       "path": "src/components/customer/CustomerLedger.tsx",
-      "sha256": "41bce66856d760af27f7299c8668ef2517fe558f63852271d4c381fa81f88823"
+      "sha256": "a1cd6f33147bedcc2917ece840ea69f635ba91064ab29d1dda4dff4b62f5e1d8"
     },
     {
       "path": "src/components/customer/CustomerLogin.tsx",
@@ -972,6 +980,10 @@
     {
       "path": "src/components/customer/HpProductQa.tsx",
       "sha256": "bc53f52939e4442fbfff05fdd209b36fb74eca706a76e2f3d8233bd7441f7be5"
+    },
+    {
+      "path": "src/components/customer/LedgerCard.tsx",
+      "sha256": "714ae582fa1e0e7bfc75472618b67547281f22e602d965e9fe3a377a5693007a"
     },
     {
       "path": "src/components/customer/LedgerDocuments.tsx",
@@ -2114,12 +2126,20 @@
       "sha256": "1aafa6b6914cd80c5ac5c887db4d3840e38eeabd86d47b330ac2e70fbe346b5b"
     },
     {
+      "path": "src/lib/service-ledger/contract-consents.ts",
+      "sha256": "70de0d2b0c81b4bfc2c3656f2342704d4315fdc936c815581e1fb2ad4e288e92"
+    },
+    {
+      "path": "src/lib/service-ledger/contract-pdf-v2.ts",
+      "sha256": "4c604259804f7f0aa4c5f52cd4ebd1fe78348c66d9b187dccea4f6f53ebe7ca1"
+    },
+    {
       "path": "src/lib/service-ledger/document-pdf-v1.ts",
       "sha256": "304f006d7c627c194d595ea719e5f575f5cce6b795f7a1bed97f18fd2785d25e"
     },
     {
       "path": "src/lib/service-ledger/evidence.ts",
-      "sha256": "4e98894a8f9addc3996fbc1dd9ecbffae641e0ac88c06c0d14737d21229a7f37"
+      "sha256": "a10c2a733a80e22c675001e505b48d5d6993f106e169b98a220e231e7ae4e96e"
     },
     {
       "path": "src/lib/service-ledger/lifecycle.ts",
@@ -2151,11 +2171,15 @@
     },
     {
       "path": "src/lib/service-ledger/stripe-test-http.ts",
-      "sha256": "7486ed211dce74ea3004918a4a0dbad91a3c88c2c199a68886cab37e2a238f65"
+      "sha256": "a6658b5e1977f3f97862922624596491417f58692890e4de6bcd51e7a63e20d0"
     },
     {
       "path": "src/lib/service-ledger/stripe-test.ts",
-      "sha256": "0c84c0fcd1a2f971d8912098c791d14fcbda503e1ebb24b8d8c2dd98a4bc5fe7"
+      "sha256": "6d38a616207a0c8057ddc5d15f9f9fcf144fa7a7f7a8aab9a25038aec85e3072"
+    },
+    {
+      "path": "src/lib/service-ledger/web-agreement-v2.ts",
+      "sha256": "7633fd499948824b43998a545808471ee9044de9b3b98d763ec66f9f8223772a"
     },
     {
       "path": "src/lib/share/load-shared-demo.ts",
@@ -2442,6 +2466,10 @@
       "sha256": "8780d37a3a57de50fd91cc79491445da49dec095ed6ca42400c749e15fe8ae95"
     },
     {
+      "path": "supabase/proposals/service-card-v3-preview.sql",
+      "sha256": "8ef5141d14422933ec91274b84526ea215bd6c068b567d02374321b3ebd8380b"
+    },
+    {
       "path": "supabase/proposals/service-finance-v3-preview.sql",
       "sha256": "bc030784fab71b529a48388ecb86e603c7fddcb90144463fd3001ef3b30af87a"
     },
@@ -2500,6 +2528,10 @@
     {
       "path": "tests/commercial-ledger.test.cjs",
       "sha256": "0b61f1550470230f9c58bbeb6a312d988d1ccd5a97ff251ef0cbfb00f1d03fa5"
+    },
+    {
+      "path": "tests/contract-pdf-v2.test.cjs",
+      "sha256": "f4f92d11176b31f7cc81b6eb0173ad2ed9017351789a8f8a8e1eef11505e3c4b"
     },
     {
       "path": "tests/contracts.test.cjs",
@@ -2750,6 +2782,10 @@
       "sha256": "5f9e29c79bdbd8f4f5755d4c99f75c5e5c0f7b4a906f132ef38f7182701b9074"
     },
     {
+      "path": "tests/service-card-api.test.cjs",
+      "sha256": "879cf306dbfc0a4fbb3f62f220414a41bd56b734cb8c8d1b40484855f6f70a09"
+    },
+    {
       "path": "tests/service-document-list-api.test.cjs",
       "sha256": "9b41491a9b4f3224d3ccd6c1fcabbe53179de3cfdc28ddeb141e80c9e79a8e2b"
     },
@@ -2763,7 +2799,7 @@
     },
     {
       "path": "tests/service-ledger-postgres.cjs",
-      "sha256": "1fdbcf0fd5de5a011b09732ed872fc740b66506273f4646b31e8ddd4ebd1717a"
+      "sha256": "8288414eab208819d992b0cd0e609638980fd26d70f79a032e78d2575a176723"
     },
     {
       "path": "tests/service-ledger-reauth.test.cjs",
@@ -2790,12 +2826,16 @@
       "sha256": "178ec6a832378d25e9a8ac2479c53595d06e5bcbe700efc680ccf33cddf35260"
     },
     {
+      "path": "tests/stripe-refund-adapter.test.cjs",
+      "sha256": "d294c61abb870a8086ea3179de4a4978a398f17844a8e235c862ee183c2ffce4"
+    },
+    {
       "path": "tests/stripe-test-adapter.test.cjs",
-      "sha256": "3547e6854f2e426a9c2a46c974313e0bf39d4aaf01fa7225b3385a02a5e2974b"
+      "sha256": "ddcc489fe406c57f126093b902f2075d08b2577b66c4acc6429e0bde1a0d41f5"
     },
     {
       "path": "tests/stripe-test-http.test.cjs",
-      "sha256": "f33b135d164fa3495aa1a34dade2a98aeafdc704ea421f8a61800f1206a760e4"
+      "sha256": "4ab3724121d6617ec9007bf45209debc84c424f284dd5845e1d8cde42b5d57a7"
     },
     {
       "path": "tests/support/fixture-backend.cjs",
@@ -2808,6 +2848,10 @@
     {
       "path": "tests/unsaved-changes.test.cjs",
       "sha256": "4820319874577717b0207050931de2749f549a373b49a5c0cfb41acf54d6017c"
+    },
+    {
+      "path": "tests/web-agreement-v2.test.cjs",
+      "sha256": "11c0e310df8c7076c845817b89fa4b70c25565c478f3b92920d9bb4004b61390"
     },
     {
       "path": "tsconfig.json",

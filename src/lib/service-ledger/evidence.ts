@@ -2,7 +2,8 @@ import 'server-only';
 import {createHash} from 'node:crypto';
 import {validatePrice} from './policy';
 import type {PriceSnapshot} from './model';
-export const REQUIRED_CONSENTS=['monthly_price','no_initial_fee','no_proration','minimum_six_months','no_early_cancellation','minimum_total','automatic_renewal','automatic_card_payment','next_month_twentieth','arrears_policy','terms','privacy'] as const;
+import {CONTRACT_CONSENT_KEYS} from './contract-consents';
+export const REQUIRED_CONSENTS=CONTRACT_CONSENT_KEYS;
 export type AgreementInput={contractId:string;hpId:string;contractorSnapshotId:string;contractorSnapshot:Record<string,string>;price:PriceSnapshot;acceptedAt:string;observedIp:string;observedUserAgent:string;terms:{version:string;text:string};privacy:{version:string;text:string};consents:Record<typeof REQUIRED_CONSENTS[number],boolean>;emailVerificationRef:string;cardVerificationRef:string};
 /** Server-verified references only. This prepares an evidence document, not a contract or charge. */
 export function prepareAgreementEvidence(input:AgreementInput){
