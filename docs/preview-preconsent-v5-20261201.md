@@ -1,0 +1,13 @@
+# Pre-card consent V5 — Preview-only change record
+
+One additive RLS table sales_application_consents and3service-role-only invoker RPCs. Immutable pre-card snapshot: authenticated actor/application/setup, current offer, exact draft revision/profile, price, legal hashes (full immutable text retained in offer),12individual consents, signature/corporate authority, server-observed context/time and explicit card/setup reuse choice. Record is committed before provider dispatch; no call to Stripe occurs here.
+
+sales_setup_reserve_v5 atomically validates and records consent with a durable setup reservation. Unknown receipts never auto-redispatch provider calls. Existing setup/card reuse requires explicit true; no automatic card reuse acrossHPs. Changed applicant/legal/profile requires a new immutable consent record; prior records retained. corporate applicant+authority and valid distinct com proposals checked before reservation.
+
+sales_application_complete_v5 wraps unchanged V4 completion and requires exact retained consent/profile/price/legal hashes/signature, matching draft revision and consent/card verification chronology or explicit reuse. Existing V4 RPCs retained for compatibility; future native public card-enabled callers must use V5 service path, not legacy V4. sales_application_context_v5 returns own latest consent internally or own permanent completion receipt. Public review projection does not expose private proof data.
+
+LocalPG17 final50PASS/0fail: ../service-ledger-pg-1796135940877/results.json. Includes pre-dispatch persistence/replay/immutability, corporate and domain rejection, explicit reuse and final signature match; atomic no-first-invoice retained. New server-only preconsent helper4unit tests and V5 finalization test PASS; no provider/network operation. Full regression/type/lint evidence in PROGRESS.md.
+
+Before hosted application: original contracts/offers/setupSessions all0; no native provider proofs/consents seeded. Muse5 and original ledger RPC fingerprints remain preservation gates. No SQL007/old RPC replacement, old row migration, auth configuration or paid setting change.
+
+Rollback: revert new V5 callers, retain immutable consent/setup/contract/evidence/receipts. Never delete proof or clear unknown state; do not expose V4 as a fallback that skips pre-card consent. Public card and contract-completion endpoints remain disabled until real Stripe test/SCA/security/configuration verification and complete UI. Owner states Stripe account not created and will prepare later; do not create account or request secrets in chat. Expired/revoked unknown setup owner reconciliation still pending; continue independent service development during wait.
