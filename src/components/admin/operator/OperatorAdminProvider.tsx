@@ -185,9 +185,9 @@ export function OperatorAdminProvider({ children }: { children: ReactNode }) {
   const persistDemoSite = useCallback(
     async (site: DemoSite) => {
       if (!useRemote) throw new Error("サーバー保存先が未設定です。画面上だけの保存は行いません。");
-      return runRemote(() => updateDemoSiteViaApi(site));
+      return runRemote(() => updateDemoSiteViaApi(site,demoSites.find(current=>current.id===site.id)));
     },
-    [useRemote, runRemote]
+    [useRemote, runRemote, demoSites]
   );
 
   const isSlugTaken = useCallback(

@@ -1,3 +1,4 @@
+import {StoreMapEmbed} from '@/components/public/StoreMapEmbed';
 import {OptionalContactLink} from '@/components/public/OptionalContactLink';
 import { FadeIn } from "@/components/ui/FadeIn";
 import { telHref } from "@/components/templates/bal/nav";
@@ -56,13 +57,7 @@ export function Access({ store }: AccessProps) {
 
           {store.mapEmbedUrl ? (
             <FadeIn delay={0.08} className="bal-access-map">
-              <iframe
-                src={store.mapEmbedUrl}
-                title={`${store.name}の地図`}
-                loading="eager"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
+              <StoreMapEmbed url={store.mapEmbedUrl} title={`${store.name}の地図`}/>
             </FadeIn>
           ) : null}
         </div>

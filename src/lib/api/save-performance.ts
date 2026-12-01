@@ -1,0 +1,8 @@
+/** Numeric timing and sizes only. Never records content, identifiers, cookies or credentials. */
+export class SavePerformance{
+ private start=performance.now();private phases:Record<string,number>={};private requestBytes=0;
+ async time<T>(name:string,work:()=>Promise<T>):Promise<T>{const t=performance.now();try{return await work();}finally{this.phases[name]=performance.now()-t;}}
+ record=(name:string,ms:number)=>{if(/^[a-z_]+$/.test(name)&&Number.isFinite(ms))this.phases[name]=ms;};
+ input(v:unknown){this.requestBytes=new TextEncoder().encode(JSON.stringify(v)).byteLength;}
+ response(body:unknown,status=200){const t=performance.now(),text=JSON.stringify(body),bytes=new TextEncoder().encode(text).byteLength;this.record('serialize',performance.now()-t);this.record('total',performance.now()-this.start);return new Response(text,{status,headers:{'Content-Type':'application/json','Cache-Control':'private, no-store','Server-Timing':Object.entries(this.phases).map(([name,ms])=>name+';dur='+ms.toFixed(1)).join(', '),'X-SAKUPAGE-Request-Bytes':String(this.requestBytes),'X-SAKUPAGE-Response-Bytes':String(bytes)}});}
+}

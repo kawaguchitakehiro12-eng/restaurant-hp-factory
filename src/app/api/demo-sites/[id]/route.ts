@@ -1,3 +1,6 @@
+import {SavePerformance} from '@/lib/api/save-performance';
+import {isCompactSiteSave,expandSiteSave,compactSavedSite} from '@/lib/data/site-save-transport';
+import {serializeSaveBody} from '@/lib/data/json-body';
 import {saveFailure} from '@/lib/api/save-failure';
 import {mediaDevelopmentEnabled,prepareDevelopmentContent,runDevelopmentMediaSync} from '@/lib/media/development-service';
 import {assertCustomerMedia} from '@/lib/media/customer-ownership';
@@ -31,31 +34,37 @@ export async function GET(_request: Request, context: RouteContext) {
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
-  const denied = await requireOperatorApi();
+  const timing=new SavePerformance();
+  const denied = await timing.time("auth",requireOperatorApi);
   if (denied) return denied;
   const blocked = requireSupabaseAdmin();
   if (blocked) return blocked;
 
   const { id } = await context.params;
   try {
-    const site = validateOperatorSite(await readOperatorJson(request));
+    const raw=await timing.time('body',()=>readOperatorJson(request));timing.input(raw);
+    const compact=isCompactSiteSave(raw);
+    let site=await timing.time('validate',async()=>validateOperatorSite(compact?raw.site:raw));
+    const repo=getDemoSiteRepository(),current=await timing.time('load_current',()=>repo.findById(id));
+    if(!current)return timing.response({error:'Not found'},404);
+    let expanded:unknown=raw;
+    if(compact){const metadata=raw.site as Record<string,unknown>|undefined;if(metadata?.contentRevision!==current.contentRevision)return timing.response({error:'別の画面で更新されています。再読み込みしてください。'},409);try{expanded=expandSiteSave(raw,current);serializeSaveBody(expanded);}catch{throw new OperatorInputError('保存形式・容量・写真参照を確認してください。');}}
+    if(compact)site=await timing.time('validate_expanded',async()=>validateOperatorSite(expanded));
     if (site.id !== id) {
       return NextResponse.json({ error: "ID mismatch" }, { status: 400 });
     }
-    const current=await getDemoSiteRepository().findById(id);
-    if(!current)return NextResponse.json({error:"Not found"},{status:404});
     if(["contracted","suspended"].includes(current.siteContractStatus)&&site.salesStatus!==current.salesStatus)return NextResponse.json({error:"契約済み店舗の営業状態は変更できません。対応履歴は営業メモに記録してください。"},{status:409});
     const contractFields:(keyof DemoSite)[]=["storeId","createdAt","customerId","contractStartDate","minimumTermEndDate","monthlyFee","domainStatus","loginEmail","nextBillingDate","billingStatus","planName","paymentMethod","publishedAt"];
     if(site.initialPassword || contractFields.some(key=>site[key]!==current[key]) || (site.siteContractStatus!==current.siteContractStatus && !(current.siteContractStatus==="demo" && site.siteContractStatus==="lost")) || site.publishStatus!==current.publishStatus) {
       return NextResponse.json({error:"契約・公開状態の変更には専用の契約処理を使用してください。"},{status:409});
     }
-    if(mediaDevelopmentEnabled()&&site.content){site.content=await prepareDevelopmentContent(site.content,'operator',site.id) as DemoSiteContent;await assertCustomerMedia(site.content,site.id);}const updated = await getDemoSiteRepository().update(site);if(mediaDevelopmentEnabled())await runDevelopmentMediaSync();
-    return NextResponse.json(updated);
+    if(mediaDevelopmentEnabled()&&site.content){site.content=await prepareDevelopmentContent(site.content,'operator',site.id) as DemoSiteContent;await assertCustomerMedia(site.content,site.id);}const updated = await timing.time("mutation",()=>repo.update(site,{previous:current,onTiming:timing.record}));if(mediaDevelopmentEnabled())await runDevelopmentMediaSync();
+    return timing.response(compact?compactSavedSite(updated,site):updated);
   } catch (error) {
     if(error && typeof error==='object' && 'code' in error && ['PT409','23505'].includes(String(error.code)))return NextResponse.json({error:'別の画面で更新されたか、URLが重複しています。編集内容を控えて再読み込みしてください。'},{status:409});
     if(error instanceof OperatorInputError)return NextResponse.json({error:error.message},{status:error.status});
 
-    return NextResponse.json(saveFailure(error,'operator-site'),{status:503,headers:{'Cache-Control':'no-store'}});
+    return timing.response(saveFailure(error,'operator-site'),503);
   }
 }
 

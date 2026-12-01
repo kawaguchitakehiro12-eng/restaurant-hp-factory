@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "d0602e5e4ca867b411042e9876c8e029ff3f74df",
+  "sourceCommit": "7294aff565f682c8d66742db5f939a98ea35f240",
   "files": [
     {
       "path": ".gitignore",
@@ -116,6 +116,10 @@
     {
       "path": "public/window.svg",
       "sha256": "644768c4aaeb4767bce293344eeb0c125fb804a94d801440424072202d85e3a1"
+    },
+    {
+      "path": "scripts/benchmark-save-transport.cjs",
+      "sha256": "da31a46e33f3a2d2bb161644cdff9d57b5669e011449235424529a5623db6bad"
     },
     {
       "path": "scripts/build-fs-diagnostics.cjs",
@@ -327,7 +331,7 @@
     },
     {
       "path": "src/app/api/demo-sites/[id]/route.ts",
-      "sha256": "8900f7ef097f3cedb1c6085e241517b0fedce6620f8c3d9839afa9bd4cd93bca"
+      "sha256": "a729d41fa14d1ad3da51fe10396c909d2ac88f948f88ccc5ee23dc9f685cea18"
     },
     {
       "path": "src/app/api/demo-sites/by-slug/[slug]/content/route.ts",
@@ -735,7 +739,7 @@
     },
     {
       "path": "src/components/admin/operator/DemoShareModal.tsx",
-      "sha256": "885832b95fc7024f3e49feaea019e655f52a67a964569f43c4267c98e73a09a0"
+      "sha256": "dc16567cfae1fceff85c5485429338c1ebf9cc96f02f6208f7c544ef11f856ce"
     },
     {
       "path": "src/components/admin/operator/DemoSiteTable.tsx",
@@ -751,7 +755,7 @@
     },
     {
       "path": "src/components/admin/operator/OperatorAdminProvider.tsx",
-      "sha256": "39d4ead3b502778297d463746f11012d1e1330a6ab9e7656a97843b478b58b4b"
+      "sha256": "2375c80b09a630ba7687798c66554491a1f8b7ce0745d9ca8e77ce54ae857fb4"
     },
     {
       "path": "src/components/admin/operator/PublishQualityPanel.tsx",
@@ -915,7 +919,7 @@
     },
     {
       "path": "src/components/public/managed-content.css",
-      "sha256": "bdb9db2dd6382d62b30e9ec42150aac029aec9131409c12e0d146c9ea7d5688b"
+      "sha256": "89f00de025de6d0e24c166d1d55aa190ab0e606962f6e28e393c3abe735cb530"
     },
     {
       "path": "src/components/share/ShareDemoBanner.tsx",
@@ -931,7 +935,7 @@
     },
     {
       "path": "src/components/templates/bal/Access.tsx",
-      "sha256": "8c2511a057fa794ec5da74447280312461d656541938778f9647ba540bc8ec95"
+      "sha256": "e1022628e0c9d411d8a721da1754e7e241a56566268ae53acc9fe0f524490897"
     },
     {
       "path": "src/components/templates/bal/BalPage.tsx",
@@ -1554,6 +1558,10 @@
       "sha256": "bd2be8dab8ae5b29a965464da09bc20c5236a7b17767a4052856820c5dd70de4"
     },
     {
+      "path": "src/lib/api/save-performance.ts",
+      "sha256": "fe84e86333808bf9ccce07dde9120110bb65f3d764b158867d1394d5f10415ee"
+    },
+    {
       "path": "src/lib/api/supabase-route.ts",
       "sha256": "6e13081b3448517820e133d6b08d20bbcb6849f967a44bceb3b0b0d5b48f61d4"
     },
@@ -1659,7 +1667,11 @@
     },
     {
       "path": "src/lib/data/site-data-client.ts",
-      "sha256": "1e9702926122efab00bace744b30f57c9407f40a27f9c51c683704dfd884465e"
+      "sha256": "48e67d411ade7afeef89ff5cad04f307b9742d54c660ab07559d1d6488527117"
+    },
+    {
+      "path": "src/lib/data/site-save-transport.ts",
+      "sha256": "5d51382edc62fc3a1421f2cb57f86d317200140c775b8340cb1a78c249e90e8d"
     },
     {
       "path": "src/lib/delivery/core.ts",
@@ -1847,7 +1859,7 @@
     },
     {
       "path": "src/lib/repositories/supabase/demo-site-supabase.ts",
-      "sha256": "986f346bff801c5699fff0fe1d7d8583c55dbd1cac547c8b75e79fab48856ca6"
+      "sha256": "849fb942b3319197e818d41a15093e31a5dd50284b7facd09b3bde7293d1b042"
     },
     {
       "path": "src/lib/repositories/supabase/mappers.ts",
@@ -1859,7 +1871,7 @@
     },
     {
       "path": "src/lib/repositories/types.ts",
-      "sha256": "2a294d827d6f6f9645b1e91d06a120382917afe6844d5e5b4ba6d47a612fd119"
+      "sha256": "bfc65bce7d49d5099dab1a5d2da82baddd079d428077152d448e9ef5142b0e79"
     },
     {
       "path": "src/lib/share/load-shared-demo.ts",
@@ -2195,7 +2207,7 @@
     },
     {
       "path": "tests/final-demo-fixes.test.cjs",
-      "sha256": "eb8778a9d997c915b136b66fae98b9f3f516bdcbceb4f644171b46a1bea6c013"
+      "sha256": "90f539639ba7552f99d7c27c589f1836c3373cf35a448ec58a39ad4595bcc78d"
     },
     {
       "path": "tests/first-paint-followup.test.cjs",
@@ -2336,6 +2348,14 @@
     {
       "path": "tests/sales-demo-template-flow.test.cjs",
       "sha256": "e164435df3f41bb38abf9b8620bed353f526ae61069d5de4a915f037373da56d"
+    },
+    {
+      "path": "tests/save-fixture.cjs",
+      "sha256": "a3ac6d4c848891ba564caed3ccfe979cda6bc45c936402c6331f7f441277cfe2"
+    },
+    {
+      "path": "tests/save-transport.test.cjs",
+      "sha256": "22c0bd5b5f2fd81d5cd31194e817c16e181825f65c81e1505d334c56ad9abcc2"
     },
     {
       "path": "tests/security-boundaries.test.cjs",

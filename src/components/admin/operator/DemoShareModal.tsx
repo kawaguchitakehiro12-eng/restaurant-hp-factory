@@ -392,14 +392,14 @@ function DemoShareModalInner({ demoSite, onClose, onShareUpdated }: DemoShareMod
                 >
                   新しいURLを再発行
                 </button>
-                <button
+                {share.isActive && <button
                   type="button"
                   className="admin-btn admin-btn--ghost admin-btn--danger-text"
                   onClick={()=>requestConfirmation("revoke")}
                   disabled={loading}
                 >
                   共有URLを無効化
-                </button>
+                </button>}
               </div>
             </div>
           </>

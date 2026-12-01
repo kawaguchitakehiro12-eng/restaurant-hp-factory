@@ -8,7 +8,7 @@ export type DemoSiteRepository = {
   findById(id: string): Promise<DemoSite | null>;
   findBySlug(slug: string): Promise<DemoSite | null>;
   create(site: DemoSite): Promise<DemoSite>;
-  update(site: DemoSite): Promise<DemoSite>;
+  update(site: DemoSite,options?:{previous?:DemoSite;onTiming?:(stage:string,milliseconds:number)=>void}): Promise<DemoSite>;
   updateContent(slug: string, patch: Partial<DemoSiteContent>): Promise<DemoSite | null>;
   delete(id: string): Promise<void>;
   seedIfEmpty(sites: DemoSite[]): Promise<void>;

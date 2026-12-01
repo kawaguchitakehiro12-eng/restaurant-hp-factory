@@ -1,3 +1,4 @@
+import {sameSaveValue} from '@/lib/data/site-save-transport';
 import { createAdminDbClient } from "@/lib/supabase/admin";
 import type { DemoSiteRepository } from "@/lib/repositories/types";
 import {
@@ -101,12 +102,13 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
       return (await this.findById(site.id)) ?? unconfirmedSave();
     },
 
-    async update(site) {
+    async update(site,options) {
       if(site.contentLoaded===false)throw new Error("一覧情報だけでは保存できません。編集内容を読み込んでください。");
       if(process.env.NODE_ENV==="production"&&process.env.OPERATOR_ATOMIC_WRITES_ENABLED!=="true")throw new Error("Production operator saves require the approved atomic-save RPC.");
       if(process.env.OPERATOR_ATOMIC_WRITES_ENABLED==="true"){
-        const {error}=await db().rpc("save_operator_demo_v1",{p_site:demoSiteToRow(site),p_content:site.content?ensureDemoContent(site.content):null,p_photos:site.content?extractPhotosFromContent(site.id,site.content):null,p_create:false,p_expected_updated_at:site.contentRevision??null});
-        if(error)throw error;return (await this.findById(site.id))??unconfirmedSave();
+        const same=options?.previous?.id===site.id && options.previous.contentRevision===site.contentRevision && sameSaveValue(site.content,options.previous.content);
+        const start=performance.now();const {error}=await db().rpc("save_operator_demo_v1",{p_site:demoSiteToRow(site),p_content:site.content&&!same?ensureDemoContent(site.content):null,p_photos:site.content&&!same?extractPhotosFromContent(site.id,site.content):null,p_create:false,p_expected_updated_at:site.contentRevision??null});
+        options?.onTiming?.('rpc',performance.now()-start);if(error)throw error;const read=performance.now(),saved=await this.findById(site.id);options?.onTiming?.('readback',performance.now()-read);return saved??unconfirmedSave();
       }
       const row = demoSiteToRow(site);
       const { error } = await db().from("demo_sites").update(row).eq("id", site.id);

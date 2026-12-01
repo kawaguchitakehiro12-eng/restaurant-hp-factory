@@ -1,4 +1,5 @@
 import {browserApiFetch,apiErrorMessage,readApiJson,SaveResultUnknownError} from "@/lib/browser/api-fetch";
+import {compactSiteSave,expandSavedSite} from './site-save-transport';
 import {serializeSaveBody} from "@/lib/data/json-body";
 import type { CustomerAccount } from "@/types/admin";
 import type { DemoSite } from "@/types/demo";
@@ -67,25 +68,28 @@ export async function createDemoSiteViaApi(site: DemoSite): Promise<DemoSite> {
   return parseJson(response);
 }
 
-export async function updateDemoSiteViaApi(site: DemoSite): Promise<DemoSite> {
+export async function updateDemoSiteViaApi(site: DemoSite,base?:DemoSite): Promise<DemoSite> {
   if(site.contentLoaded===false)throw new Error("一覧情報だけでは保存できません。編集画面を読み込んでください。");
-  try { const saved=await parseJson<DemoSite>(
-    await browserApiFetch(`/api/demo-sites/${encodeURIComponent(site.id)}`, {
+  const payload=compactSiteSave(site,base),start=performance.now();let observed:Response|undefined;
+  const report=(reconciled:boolean)=>{if(process.env.NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY==='true'){const phases=Object.fromEntries((observed?.headers.get('Server-Timing')??'').split(',').flatMap(part=>{const match=/^\s*([a-z_]+);dur=([0-9.]+)\s*$/.exec(part);return match?[[match[1],Number(match[2])]]:[]}));console.info('[operator-save-performance]',{elapsedMs:Math.round(performance.now()-start),requestBytes:new TextEncoder().encode(JSON.stringify(payload)).byteLength,responseBytes:Number(observed?.headers.get('X-SAKUPAGE-Response-Bytes')??0),reconciled,phases});}};
+  try { const parsed=await parseJson<unknown>(
+    observed=await browserApiFetch(`/api/demo-sites/${encodeURIComponent(site.id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: serializeSaveBody(site),
+      body: serializeSaveBody(payload),
     })
-  ); if(!isConfirmedSiteSave(site,saved))throw new SaveResultUnknownError();return saved; } catch(error) {
+  ); let saved:DemoSite;try{saved=expandSavedSite(parsed,site);}catch{throw new SaveResultUnknownError();}if(!isConfirmedSiteSave(site,saved))throw new SaveResultUnknownError();report(false);return saved; } catch(error) {
     if(!(error instanceof SaveResultUnknownError))throw error;
     try {
       const fresh=await parseJson<DemoSite>(await browserApiFetch('/api/demo-sites/'+encodeURIComponent(site.id),{cache:'no-store'}));
-      if (isConfirmedSiteSave(site,fresh)) return fresh;
+      if (isConfirmedSiteSave(site,fresh)){report(true);return fresh;}
     } catch { /* No read result means uncertainty, never permission to repeat a write. */ }
     throw error;
   }
 }
 
 export function isConfirmedSiteSave(expected:DemoSite,fresh:DemoSite):boolean {
+  if(!fresh||typeof fresh!=="object")return false;
   const canonical=(value:unknown):string=>JSON.stringify(value,(_key,item)=>item && typeof item==='object' && !Array.isArray(item)?Object.fromEntries(Object.entries(item).sort(([a],[b])=>a.localeCompare(b))):item);
   const keys=['storeName','storeSlug','templateId','businessType','sourceUrl','prospectName','contactPersonName','email','address','phone','salesStatus','salesMemo','content'] as const;
   return fresh.id===expected.id && Boolean(fresh.contentRevision) && fresh.contentRevision!==expected.contentRevision && keys.every(key=>canonical(fresh[key])===canonical(expected[key]));

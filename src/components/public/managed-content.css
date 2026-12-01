@@ -138,3 +138,18 @@
 }
 
 .managed-store.managed-store .atm-photo-frame::after,.managed-store.managed-store .cafe-hero-media-grain { mix-blend-mode:normal; }
+
+/* Remaining QA: readable compact luxury layout; rectangular functional map; balanced dish names. */
+.managed-store.managed-store .luxury-header { background:rgba(10,9,8,.88); border-bottom:1px solid rgba(196,169,98,.25); }
+.managed-store.managed-store .luxury-hero-copy { width:min(100%,36rem); max-width:100%; min-width:0; }
+.managed-store.managed-store .luxury-hero-story { width:100%; max-width:100%; min-width:0; }
+.managed-store.managed-store :is(.luxury-hero-catch,.luxury-hero-feature,.luxury-hero-invite) { max-width:100%; box-sizing:border-box; padding-inline:.25em; white-space:pre-wrap; overflow-wrap:anywhere; text-wrap:pretty; }
+.managed-store.managed-store .luxury-section { padding-block:clamp(2.5rem,5vw,4.5rem); }
+.managed-store.managed-store #about.luxury-section { padding-top:clamp(2.5rem,4vw,4rem); }
+.managed-store.managed-store .luxury-about-editorial { margin-top:clamp(1.5rem,3vw,2.5rem); }
+@media(min-width:1024px){.managed-store.managed-store .luxury-hero { height:clamp(600px,78svh,760px); }}
+@media(max-width:430px){.managed-store.managed-store :is(.luxury-hero-catch,.luxury-hero-feature,.luxury-hero-invite){letter-spacing:.06em}.managed-store.managed-store .izk-menu-line-name{text-wrap:balance;line-break:strict;letter-spacing:.02em}}
+.managed-store.managed-store .bal-access-map { border-radius:.75rem; overflow:visible; min-height:0; align-self:start; background:transparent; }
+.managed-store.managed-store #space.izk-section { padding-bottom:1.25rem; }
+.managed-store.managed-store .izk-space-scene-label--caption { padding:.4rem 0 .1rem; }
+.managed-store.managed-store .izk-space-scene-label--caption .izk-space-scene-title { font-size:1.05rem; line-height:1.4; }
