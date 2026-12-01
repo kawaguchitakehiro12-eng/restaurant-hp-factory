@@ -1,10 +1,53 @@
 'use client';
 import {useEffect,useState} from 'react';
+import {useRouter} from 'next/navigation';
 import {createBrowserSupabaseClient} from '@/lib/supabase/client';
+import {resumableTotpFactors,type OperatorTotpFactor} from '@/lib/auth/operator-mfa-factor';
 export function OperatorMfa(){
- const [factor,setFactor]=useState<string|null>(null),[qr,setQr]=useState(''),[code,setCode]=useState(''),[message,setMessage]=useState('確認中です。'),[busy,setBusy]=useState(false),[enrolled,setEnrolled]=useState(false);
- useEffect(()=>{void createBrowserSupabaseClient().auth.mfa.listFactors().then(({data,error})=>{if(error){setMessage('認証情報を取得できません。');return;}const verified=data.totp.find(f=>f.status==='verified');setFactor(verified?.id??null);setEnrolled(Boolean(verified));setMessage(verified?'認証アプリ登録済みです。重要操作の直前にコードを確認してください。':'認証アプリを登録してください。QRコードと確認コードは他人に共有しないでください。');}).catch(()=>setMessage('認証サービスに接続できません。'));},[]);
- async function enroll(){setBusy(true);try{const {data,error}=await createBrowserSupabaseClient().auth.mfa.enroll({factorType:'totp',friendlyName:'SAKUPAGE operator'});if(error||!data)throw Error();setFactor(data.id);setQr(data.totp.qr_code);setMessage('ご本人の認証アプリでQRコードを読み取り、6桁の確認コードを入力してください。');}catch{setMessage('登録を開始できません。既存の認証設定は削除・変更していません。');}finally{setBusy(false);}}
- async function verify(){if(!factor||!/^\d{6}$/.test(code))return;setBusy(true);try{const {error}=await createBrowserSupabaseClient().auth.mfa.challengeAndVerify({factorId:factor,code});if(error)throw Error();setQr('');setCode('');setEnrolled(true);setMessage('認証しました。重要操作の再認証は5分間有効です。');}catch{setMessage('コードを確認できません。有効な新しいコードで再試行してください。');setCode('');}finally{setBusy(false);}}
- return <section className="admin-card" style={{maxWidth:600,padding:24}}><h1>運営者の二要素認証</h1><p role="status">{message}</p>{!enrolled&&!factor&&<button className="admin-btn admin-btn--primary" disabled={busy} onClick={()=>void enroll()}>認証アプリを登録</button>}{qr&&<img src={qr} width={220} height={220} alt="ご本人の認証アプリ登録用QRコード"/>}{factor&&<form onSubmit={e=>{e.preventDefault();void verify();}}><label>認証アプリの6桁コード<input inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,''))}/></label><button className="admin-btn admin-btn--primary" disabled={busy||code.length!==6}>{busy?'確認中…':'認証する'}</button></form>}<p>登録・コード入力はご本人が行ってください。復旧方法の実検証が終わるまで、二要素認証の導入全体は完了扱いにしません。</p></section>;
+ const router=useRouter();
+ const [factors,setFactors]=useState<OperatorTotpFactor[]>([]),[factor,setFactor]=useState('');
+ const [qr,setQr]=useState(''),[code,setCode]=useState(''),[message,setMessage]=useState('登録状態を確認中です。');
+ const [busy,setBusy]=useState(false),[loaded,setLoaded]=useState(false);
+ useEffect(()=>{let active=true;
+  void createBrowserSupabaseClient().auth.mfa.listFactors().then(({data,error})=>{
+   if(!active)return;
+   if(error||!data){setMessage('登録状態を取得できません。ページを再読み込みしてください。認証設定は変更していません。');return;}
+   const options=resumableTotpFactors(data.all);setFactors(options);setFactor(options.length===1?options[0].id:'');setLoaded(true);
+   setMessage(options.length>1?'使用する認証アプリを選び、6桁コードを入力してください。':options.length===1?'認証アプリに表示されている最新の6桁コードを入力してください。QRの再登録は不要です。':'最初に認証アプリを登録してください。QRを読み取った後、この画面の6桁コード欄に入力してください。');
+  }).catch(()=>{if(active)setMessage('認証サービスに接続できません。ページを再読み込みしてください。');});
+  return()=>{active=false;};
+ },[]);
+ async function enroll(){
+  if(!loaded||busy||factors.length)return;
+  setBusy(true);
+  try{const {data,error}=await createBrowserSupabaseClient().auth.mfa.enroll({factorType:'totp',friendlyName:'SAKUPAGE operator'});
+   if(error||!data)throw Error();
+   setFactors([{id:data.id,factor_type:'totp',status:'unverified',friendly_name:'SAKUPAGE operator'}]);setFactor(data.id);setQr(data.totp.qr_code);
+   setMessage('QRを認証アプリで読み取り、その下の入力欄に最新の6桁コードを入力してください。');
+  }catch{setMessage('登録を開始できません。既存の認証設定は削除・変更していません。ページを再読み込みして登録状態を確認してください。');}
+  finally{setBusy(false);}
+ }
+ async function verify(){
+  if(!factor||!/^\d{6}$/.test(code)||busy)return;
+  setBusy(true);
+  try{const {error}=await createBrowserSupabaseClient().auth.mfa.challengeAndVerify({factorId:factor,code});
+   if(error)throw Error();
+   setQr('');setCode('');setMessage('認証しました。運営管理画面へ移動します。');router.replace('/admin');router.refresh();
+  }catch{setMessage('コードを確認できません。認証アプリに表示された新しい6桁コードで再試行してください。');setCode('');}
+  finally{setBusy(false);}
+ }
+ return <section className="admin-card" style={{maxWidth:600,padding:24}}>
+  <h1>運営者の二要素認証</h1><p role="status" aria-live="polite">{message}</p>
+  {loaded&&factors.length===0&&<button type="button" className="admin-btn admin-btn--primary" disabled={busy} onClick={()=>void enroll()}>認証アプリを登録</button>}
+  {qr&&<img src={qr} width={220} height={220} alt="ご本人の認証アプリ登録用QRコード" style={{display:'block',maxWidth:'100%',margin:'16px 0'}}/>}
+  <form onSubmit={e=>{e.preventDefault();void verify();}} style={{display:'grid',gap:12,marginTop:20}}>
+   {factors.length>1&&<label htmlFor="operator-totp-factor">使用する認証アプリ<select id="operator-totp-factor" className="admin-form-select" value={factor} onChange={e=>{setFactor(e.target.value);setCode('');}} disabled={busy}><option value="">選択してください</option>{factors.map((f,i)=><option key={f.id} value={f.id}>{f.friendly_name||'認証アプリ'} {i+1}</option>)}</select></label>}
+   <label htmlFor="operator-totp-code" style={{display:'grid',gap:8}}>認証アプリの6桁コード
+    <input id="operator-totp-code" name="totp-code" type="text" className="admin-form-input" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="6桁の数字" value={code} disabled={!loaded||!factor||busy} aria-describedby="operator-totp-help" style={{fontSize:20,minHeight:48,letterSpacing:4}} onChange={e=>setCode(e.target.value.replace(/\D/g,''))}/>
+   </label>
+   <p id="operator-totp-help" style={{margin:0}}>スマートフォンの認証アプリに表示される数字を、この欄へ入力してください。コードはチャットに送らないでください。</p>
+   <button type="submit" className="admin-btn admin-btn--primary" disabled={!loaded||!factor||busy||code.length!==6}>{busy?'確認中…':'認証する'}</button>
+  </form>
+  <p>既存の認証設定を自動削除・再登録することはありません。復旧方法の実検証が終わるまで、二要素認証の導入全体は完了扱いにしません。</p>
+ </section>;
 }
