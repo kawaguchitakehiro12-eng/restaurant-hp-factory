@@ -1,3 +1,4 @@
+import {hpContentV3Enabled} from '@/lib/service-ledger/config';
 import {sameSaveValue} from '@/lib/data/site-save-transport';
 import {operatorDeltaEnabled,operatorDeltaArguments,operatorReceiptRow} from './operator-delta-save';
 import { createAdminDbClient } from "@/lib/supabase/admin";
@@ -109,7 +110,7 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
       if(operatorDeltaEnabled()&&options?.previous){
         const args=operatorDeltaArguments(site,options.previous),start=performance.now();
         const requestBytes=new TextEncoder().encode(JSON.stringify(args)).byteLength;
-        const invoke=async()=>{try{return await db().rpc('save_operator_demo_delta_v2',args);}finally{options.onTiming?.('rpc',performance.now()-start);}};
+        const invoke=async()=>{try{if(hpContentV3Enabled()){if(!options.verifiedActorId)throw Error('Verified operator identity required');return await db().rpc('save_hp_content_delta_v3',{...args,p_actor:options.verifiedActorId});}return await db().rpc('save_operator_demo_delta_v2',args);}finally{options.onTiming?.('rpc',performance.now()-start);}};
         const {data,error}=await invoke();
         options.onTransfer?.(requestBytes,new TextEncoder().encode(JSON.stringify(data??null)).byteLength);
         if(error)throw error;

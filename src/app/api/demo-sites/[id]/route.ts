@@ -1,3 +1,5 @@
+import {hpContentV3Enabled} from '@/lib/service-ledger/config';
+import {getOperatorApiIdentity} from '@/lib/auth/operator';
 import {productWriteBlocked} from '@/lib/stores/hp-product-gate';
 import {SavePerformance} from '@/lib/api/save-performance';
 import {isCompactSiteSave,expandSiteSave,compactSavedSite} from '@/lib/data/site-save-transport';
@@ -36,7 +38,8 @@ export async function GET(_request: Request, context: RouteContext) {
 
 export async function PATCH(request: Request, context: RouteContext) {
   const timing=new SavePerformance();
-  const denied = await timing.time("auth",requireOperatorApi);
+  const identity=hpContentV3Enabled()?await timing.time("auth",getOperatorApiIdentity):null;
+  const denied = identity?identity.denied:await timing.time("auth",requireOperatorApi);
   if (denied) return denied;
   const blocked = requireSupabaseAdmin();
   if (blocked) return blocked;
@@ -60,7 +63,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     if(site.initialPassword || contractFields.some(key=>site[key]!==current[key]) || (site.siteContractStatus!==current.siteContractStatus && !(current.siteContractStatus==="demo" && site.siteContractStatus==="lost")) || site.publishStatus!==current.publishStatus) {
       return NextResponse.json({error:"契約・公開状態の変更には専用の契約処理を使用してください。"},{status:409});
     }
-    if(mediaDevelopmentEnabled()&&site.content){site.content=await prepareDevelopmentContent(site.content,'operator',site.id) as DemoSiteContent;await assertCustomerMedia(site.content,site.id);}const updated = await timing.time("mutation",()=>repo.update(site,{previous:current,onTiming:timing.record,onTransfer:timing.transfer}));if(mediaDevelopmentEnabled())await runDevelopmentMediaSync();
+    if(mediaDevelopmentEnabled()&&site.content){site.content=await prepareDevelopmentContent(site.content,'operator',site.id) as DemoSiteContent;await assertCustomerMedia(site.content,site.id);}const updated = await timing.time("mutation",()=>repo.update(site,{previous:current,verifiedActorId:identity?.user?.id,onTiming:timing.record,onTransfer:timing.transfer}));if(mediaDevelopmentEnabled())await runDevelopmentMediaSync();
     return timing.response(compact?compactSavedSite(updated,site):updated);
   } catch (error) {
     if(error && typeof error==='object' && 'code' in error && ['PT409','23505'].includes(String(error.code)))return NextResponse.json({error:'別の画面で更新されたか、URLが重複しています。編集内容を控えて再読み込みしてください。'},{status:409});

@@ -1,0 +1,13 @@
+# Decisions
+
+2026-12-01 owner adopts docs/SAKUPAGE_final_design.md and approves autonomous source/API/UI/testing/Preview/Stripe-test work; conditional non-destructive Preview schema approval. Production/main/live payments/domain purchase/new costs/destructive data/business changes require approval.
+
+D01 B: one catalog/twoRPC/product-preservation trigger approved for Preview after compatibility,PG17,RLS,capacity/CAS and rollback checks. No bulk image migration/physical delete/paid R2 setting.
+D02 Refund: owner-only full/partial, reason required. Normally record equivalent invoice credit so refunded part is not receivable and is not auto-retried. Refund, debt credit and invoice void separate immutable events; original invoices/receipts retained, correction/refund evidence issued; processor fee borne by operator. Tax evidence requirements remain legal/tax gate. Supersedes old 'refund policy undecided' notes.
+D03 A already Preview-applied (foundation+hardening), one approved existing synthetic operator owner. Production planned owner account is specified by final design but MUST NOT be registered yet.
+D04 Contract end next-month1st00:00JST; formal arrears only final5th definitive failure/blocked inability, processing/unknown excluded; 7/14day both-channel notice; owner manual decisions. Signup30days distinct demo7days.
+D05 Product/real R2/real contract/real send remain disabled until their respective real integration/security/legal gates pass; enabling a partial mock is not completion.
+D06 Operator TOTP required by final design; important financial/admin operations require fresh reauthentication. No auth bypass for HTTP tests. Existing login capabilities are not proof this new MFA requirement is met.
+
+## 2026-12-01 implementation addendum
+B approved and applied to exact Preview after PG17 tests. Additive financeV3 and product-aware contentV3 also applied under comprehensive non-destructive Preview approval. No original RPC/SQL007 replacement. Owner MFA now implemented, enrollment pending. Refund reservation and result handling are not an external Stripe dispatch implementation. Documents remain verification-only until legal/tax setup; original PDF archival still required. Dependency audit after compatible targeted patches is zero across severities, not a claim of complete application security.

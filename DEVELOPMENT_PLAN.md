@@ -1,0 +1,14 @@
+# Development plan
+
+Goal: complete a pre-Production release candidate; Production migration/deploy remains separately approved. Baseline source5f7ba85, Preview702c84e. Follow requirements in PRODUCT_SPEC.md.
+
+1 Verify authenticated ledger HTTP (read and synthetic-only mutation), apply B after compatibility/security/PG tests. Completion: real protected HTTP and Preview DB persistence evidence, no Muse data changes.
+2 Wire product-aware atomic saving and durable image catalog to operator/customer workflows, reservation/recovery and owner guards; implement missing image UX/HEIC only after decoder tests. Completion: real Preview persistence; R2 actual connection separately identified, not substituted by mocks.
+3 Web application30day URL, recipient identity, profile/domains/consents/signature, verified Stripe setup and immutable evidence. Completion: synthetic test-mode complete flow, duplicate/expiry/race tests. No legal placeholder may enable real contracts.
+4 Stripe test transport/config, dispatch/reconciliation/webhook/idempotency/refunds. Completion: actual Stripe test API, SCA/nonretryable/unknown/replay tests, no live key/charge. No Billing/Invoicing.
+5 Immutable document generation/storage/download (confirmation/invoice/receipt/refund/correction); owner-only credits/void/refund and financial reports. Completion: no overwrite, Japanese rendering, totals and permissions verified.
+6 Operations: arrears/notice grace/owner actions, end jobs, domain/manual fallback, safe notification outbox, support/FAQ, costs/KPIs. Completion: deterministic replayable jobs, full API/UI workflow, external settings not falsely completed.
+7 Security/MFA/recovery, dependency fixes, backups/restoration/deletion tombstones, quota/uptime monitoring. Completion: measured proof plus explicit external/manual blocks.
+8 Cursor CSS integration review, Muse five-template160/200 and PC/iPhone/Android QA; final integration/regression and release/rollback package. User approves Production last.
+
+Independent work continues across waiting tasks. No optional-feature expansion. Cursor worktree work/cursor-ui-pilot-20261201 stays separate; Bar CSS reserved to Cursor, no automated Cursor operation. Muse receives exact build/URL and technical limitations; no mass re-entry by Codex.

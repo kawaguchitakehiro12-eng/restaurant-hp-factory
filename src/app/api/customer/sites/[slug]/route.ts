@@ -1,3 +1,5 @@
+import {hpContentV3Enabled} from '@/lib/service-ledger/config';
+import {compactCustomerBody} from '@/lib/data/site-save-transport';
 import {expandCustomerBody,compactCustomerReceipt} from '@/lib/data/site-save-transport';
 import {productWriteBlocked} from '@/lib/stores/hp-product-gate';
 import {customerAccess} from '@/lib/customer/access';
@@ -46,7 +48,8 @@ export async function PATCH(request:Request,{params}:Context) {
   if(mediaDevelopmentEnabled())await syncDevelopmentPolicy(user.id,current.id,slug,save.content);
   try{save.content.photos.logo=await sanitizeLogo(save.content.photos.logo)}catch{throw new CustomerInputError("ロゴ画像を検証できません。形式・容量を確認してください。");}
   writeStarted=true;
-  const {error}=await createAdminDbClient().rpc("save_customer_site_content",{p_user_id:user.id,p_slug:slug,p_content:save.content,p_expected_updated_at:save.revision});
+  const db=createAdminDbClient();
+  const {error}=hpContentV3Enabled()?await db.rpc('save_hp_content_delta_v3',{p_actor:user.id,p_id:current.id,p_expected_updated_at:save.revision,p_site_patch:{},p_content_patch:(compactCustomerBody(save.content,current) as {contentPatch?:unknown}).contentPatch??{}}):await db.rpc("save_customer_site_content",{p_user_id:user.id,p_slug:slug,p_content:save.content,p_expected_updated_at:save.revision});
   if(error){
     if(["PT409","40001"].includes(error.code))return NextResponse.json({error:"別の画面で更新されています。再読み込みしてから編集してください。"},{status:409,headers});
     if(error.code==="42501")throw new CustomerAccessError(404);

@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
   // Keep both the app's Sharp and Next's nested native runtime in server functions.
   outputFileTracingIncludes: {
     "/*": [
+      "./assets/fonts/**/*",
       "./node_modules/sharp/**/*",
       "./node_modules/@img/sharp-linux-x64/**/*",
       "./node_modules/@img/sharp-libvips-linux-x64/**/*",

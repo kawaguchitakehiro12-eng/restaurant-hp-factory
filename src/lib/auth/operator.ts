@@ -1,4 +1,5 @@
 import {isAuthUnavailable} from "@/lib/auth/service-error";
+import {operatorMfaRequired,operatorMfaSatisfied} from '@/lib/auth/operator-mfa';
 import type { User } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { isOperatorUser } from "@/lib/auth/operator-role";
@@ -33,6 +34,13 @@ export async function getOperatorAuth(): Promise<OperatorAuthResult> {
   if (!isOperatorUser(user)) return { status: "forbidden", user };
   return { status: "ok", user };
 }
+/** One verified Auth read for routes that must pin the actor passed to a scoped RPC. */
+export async function getOperatorApiIdentity(){
+ const auth=await getOperatorAuth();
+ if(auth.status==='ok'){if(operatorMfaRequired()&&!await operatorMfaSatisfied(auth.user))return {user:null,denied:NextResponse.json({error:'認証アプリで二要素認証してください。',code:'MFA_REQUIRED',reauthUrl:'/admin/security'},{status:403,headers:{'Cache-Control':'private, no-store'}})};return {user:auth.user,denied:null};}
+ const status=auth.status==='unavailable'?503:auth.status==='unauthenticated'?401:403;
+ return {user:null,denied:NextResponse.json({error:status===503?'認証サービスに接続できません。':status===401?'Unauthorized':'Forbidden'},{status,headers:{'Cache-Control':'private, no-store'}})};
+}
 
 /** Route Handler 用。認可済みなら null、そうでなければ返すべきレスポンス */
 export async function requireOperatorApi(): Promise<NextResponse | null> {
@@ -47,6 +55,7 @@ export async function requireOperatorApi(): Promise<NextResponse | null> {
   if (auth.status === "forbidden") {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  if(operatorMfaRequired()&&!await operatorMfaSatisfied(auth.user))return NextResponse.json({error:'認証アプリで二要素認証してください。',code:'MFA_REQUIRED',reauthUrl:'/admin/security'},{status:403,headers:{'Cache-Control':'private, no-store'}});
   return null;
 }
 

@@ -4,6 +4,7 @@ import { AdminOperatorLayout } from "@/components/admin/operator/AdminOperatorLa
 import { BRAND } from "@/lib/admin/brand";
 import { ADMIN_FAVICON_ICONS } from "@/lib/admin/tokens";
 import { getOperatorAuth } from "@/lib/auth/operator";
+import {operatorMfaRequired,operatorMfaSatisfied} from '@/lib/auth/operator-mfa';
 import "./admin.css";
 
 const adminNav = [
@@ -28,6 +29,7 @@ export default async function AdminLayout({
   if(auth.status==="unavailable")return <main role="alert"><h1>認証サービスに接続できません</h1><p>時間をおいてページを再読み込みしてください。</p></main>;
   if (auth.status === "unauthenticated") redirect("/login");
   if (auth.status === "forbidden") redirect("/login?error=forbidden");
+  if(operatorMfaRequired()&&!await operatorMfaSatisfied(auth.user))redirect('/admin/security');
 
   return (
     <AdminOperatorLayout

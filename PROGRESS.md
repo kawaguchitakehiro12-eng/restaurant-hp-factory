@@ -1,0 +1,23 @@
+# Progress
+
+## Verified checkpoint 2026-12-01
+Branch feature/release-readiness-20261201, based on5f7ba8572ccb9e1dacabfd6b92840effa5dd48b1. This is NOT a completed release candidate. Final design preserved verbatim at docs/SAKUPAGE_final_design.md (SHA25606b4d9981c0f0759ba0d1fde0bff4e781361372a9d614ca302bafbb6aa813e2c).
+
+- Actual authenticated GET /api/service-ledger/codex-service-qa-20261201 on protected fixed Preview702c84e returned owner/draft and empty ledger arrays. Owner login succeeded normally; no browser credentials extracted. New MFA implementation still requires deployment and owner enrollment before new authenticated mutation tests.
+- Preview migrations applied after isolated PG17 tests: hp_product_image_catalog_v2_preview, service_finance_v3_preview, hp_product_content_v3_preview. Original SQL007 and original save RPCs unchanged. No existing data migration/backfill.
+- Post-application audit: Muse5 full site/content/revision SHA9320a5413ebdbdc6c1eb7baf88f79557367822515cfcdf7a134499948b835ba0 unchanged. New3tables RLS true; anon/authenticated execution count0 on new public RPCs. Preview financial contracts0/payment events0 (no real contracts/charges).
+- Dedicated synthetic site codex-service-qa-20261201 only: B product CAS persisted; stale CAS/foreign actor rejected. Catalog holds reserved synthetic image metadata only (600bytes reservation, no real object/R2 upload). Legacy contracted/draft fixture is NOT a canonical financial contract.
+- Local PG17:24 test groups PASS, results ../service-ledger-pg-1796122435596/results.json. Covers canonical ledger permissions/idempotency, refunds+paired credits/void/immutable documents, product/image CAS and product-aware delta wrapper. Not actual Stripe/R2 integration.
+- Unit regression628PASS/0fail/0skip; additional configuration fail-closed test1PASS. TypeScript PASS. Lint0errors/6warnings (existing internal location navigation). npm audit after targeted compatible dependency fixes and PDF packages:0critical/0high/0moderate/0low, evidence ../service-ledger-v2-20261201/npm-audit-with-pdf.json.
+- Japanese six-kind PDF generation implemented with licensed embedded BIZUDPGothic and integrity checks; deterministic reissue/pagination unit tests PASS. Actual invoice PNG rendered and viewed legible; legal/tax identity not configured and PDFs explicitly marked verification-only. PDF original file archival/list UI still incomplete.
+- Product-aware operator/customer V3 saves implemented, exact Preview/flags/actor checks; existing v2 atomic diff/photo handling reused. Public editor activation and new source full build pending verification branch sync.
+- Operator TOTP gate plus fresh five-minute verified TOTP proof for owner financial operations implemented. Owner enrollment/recovery and protected HTTP end-to-end remain unverified. No MFA bypass or automatic enrollment.
+
+## Resume sequence
+1 Commit safe checkpoint, sync independent verification source hashes; enable only productV3/MFA scoped to exact Preview; push verify/editor-operations-20261127 only; obtain real Vercel Next build result.
+2 Owner enrolls TOTP through normal /admin/security UI (no secrets in chat). Verify new authenticated read/owner operation/customer denial without editing Muse5.
+3 New V3 real Preview synthetic save/readback/old-writer protection verification and image catalog recovery cases.
+4 Continue independent Web application/immutable evidence/Stripe test transport/PDF archive and UI implementation. No actual Stripe test API PASS until secure test credentials configured. Do not treat local mocks as integration.
+5 Operations/outbox/support/domain manual workflow/backups/legal/device QA remain release gates; continue independent tasks during waits.
+
+Production, fixed sales candidate and Cursor Bar CSS untouched. No main push, live payment/refund/email/domain purchase, physical image deletion or bulk migration.

@@ -10,9 +10,11 @@ export function install(){
  // Approved additive RPC is installed only on this exact Preview project. Explicit false rolls back.
  if(e.OPERATOR_DELTA_WRITES_ENABLED&&!['true','false'].includes(e.OPERATOR_DELTA_WRITES_ENABLED))throw Error('VERIFY_DELTA_FLAG');
  e.OPERATOR_DELTA_WRITES_ENABLED??='true';
- // Canonical ledger A was locally verified and applied to this Preview; B/product and external providers remain off.
+ // A, B and product-aware V3 were locally verified and applied only to this Preview; external providers remain disabled.
  if(e.SALES_LEDGER_V2_ENABLED&&!['true','false'].includes(e.SALES_LEDGER_V2_ENABLED))throw Error('VERIFY_LEDGER_FLAG');
  e.SALES_LEDGER_V2_ENABLED??='true';
+ for(const k of ['HP_PRODUCT_WRITES_ENABLED','NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED','OPERATOR_MFA_REQUIRED']){if(e[k]&&e[k]!=='true')throw Error('VERIFY_PRODUCT_MFA_CONFIGURATION');e[k]='true';}
+ if(e.OPERATOR_DELTA_WRITES_ENABLED!=='true')throw Error('VERIFY_PRODUCT_DELTA_REQUIRED');
  const original=globalThis.fetch;
  globalThis.fetch=(input,init={})=>{
   const url=new URL(input instanceof Request?input.url:String(input));

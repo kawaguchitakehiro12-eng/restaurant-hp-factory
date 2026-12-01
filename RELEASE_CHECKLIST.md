@@ -1,0 +1,23 @@
+# Release checklist
+
+Status PASS/FAIL/BLOCKED/NOT RUN; implementation and real integration are separate. Date2026-12-01, technical ownerCodex, browser/design/deviceMuse. Baseline source5f7ba85/Preview702c84e. Final full gates below are NOT implicitly passed by baseline unit625/PG20.
+
+|ID|Final-design gate05|Status|Evidence / remaining|
+|---|---|---|---|
+|R01|Demo7day/share/count/revoke,signup30day,retention/formalization race|NOT RUN|Demo earlierMusePASS; new signup/retention incomplete|
+|R02|Five templates each160/200,PC/iPhone/Android,no fabricated info|BLOCKED|Muse final scores/device evidence required|
+|R03|All product editing/persistence/deletion/preview/publication,5s heavy photos|NOT RUN|Delta save small fixtureMusePASS; product integrations pending|
+|R04|RealR2/3sizes/HEIC/quota/reuse/crop/recovery|BLOCKED|Local-only variants/catalog; real configuration pending|
+|R05|Real web signup/auth/consent/setup/contract/evidence/PDF/tempURL|NOT RUN|Partial DB/test adapter|
+|R06|Stripe actual testAPI20/25/5/SCA/unknown/refund/documents|BLOCKED|Test settings missing; no live action allowed|
+|R07|Six months/reminder/end00:00/final bill/retention/recontract|NOT RUN|Policy/PG tests partial, real workflow pending|
+|R08|Arrears/minimum/grace/stop/force/payments/emergency/collection|NOT RUN|DB/policy tests partial, operations incomplete|
+|R09|Domains5choices/tempURL/DNS/SSL/redirect/renewal|BLOCKED|Actual configuration/purchase separate approval|
+|R10|Operator11/customer7/KPI/role/costs/search/mobile|NOT RUN|Legacy/partial UI; unified ledger wiring pending|
+|R11|Notifications/tasks/FAQ/support/maintenance/non-AI monitoring|NOT RUN|Outbox partial, real mail/settings pending|
+|R12|RLS/API isolation/MFA/recovery/secrets/dependencies/audit|NOT RUN|A privileges/PGPASS; HTTP/MFA and remaining advisories open|
+|R13|Daily backup/retention/images/restore/tombstones/Stripe/80%|BLOCKED|Actual restore/secure provider setup required|
+|R14|Legal/tax/privacy/consent/docs/domain responsibility|BLOCKED|Owner professional review|
+|R15|External production/cost/owner/migration/rollback/final checks|BLOCKED|Not authorized; prepare only|
+
+No Production transition until all required gates have evidence and explicit user approval. Keep commits/environment/timestamps with each new result in PROGRESS.md.
