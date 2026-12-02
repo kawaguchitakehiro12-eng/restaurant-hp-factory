@@ -1,5 +1,7 @@
 # Independent protected Preview, not yet deployed
 
+2026-12-02 STOP: Vercel2FA is complete. An unsaved Secret form exposed the Preview key in a browser accessibility tool result; form discarded, no settings saved. Never reuse that key. credential-replacement-required.json blocks actual build before environment handling. Owner-coordinated key replacement and fingerprint updates, including effects on existing Preview deployments, must be approved first. No code/data/Production or frozen Muse changes are authorized by this note. Owner enters new Secret directly; do not use agent clipboard/form handling. Source-check-only remains available and is not a full build.
+
 Branch verify/service-operations-20261202. Runtime source a9ed82a45637d4e43b9f983720faf0ff62cd6d9e,818exact source hashes verified. Existing frozen Muse branch is not changed. This checkout has no .env files, private customer handoff, copied credentials or scheduler key. Verification-only differences: build/runtime network guards, Vercel wrapper and this metadata. No Production source replacement.
 
 Before ANY push: configure ONLY this exact branch's Preview scope in the existing Vercel project. Current Vercel2FA setup modal requires owner handling; do not Skip/change security to proceed. Preserve deployment login protection and all existing branches/Production variables.
