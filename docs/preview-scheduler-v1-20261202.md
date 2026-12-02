@@ -1,5 +1,7 @@
 # Bounded ledger scheduler (Preview only, default OFF)
 
+Follow-up replay handling: previously claimed unknown/running states are exposed explicitly and return503/409; only completed replay returns200. Seven focused tests cover body signing, durable behavior and direct route status outcomes. This does not replace actual hosted HTTP validation.
+
 Reuses canonical HP job planner/runner: contract end, distinct cancellation reminder queue and completed-month invoice records only. No payment, refund, mail transport, DNS, purchase, deletion, public-stop decision or forced-cancellation approval is callable. Publication end guard remains based on contractual JST midnight, independent of scheduler delays.
 
 Additive migration: one server-only RLS run table, immutable terminal guard, one owner-only due-site metadata RPC (keyset, max5HP/page), one owner-only run claim/result RPC. No old function or SQL007 replacement; no existing row backfill or fixture changes. Due discovery uses contracts/reminder dedupe/monthly invoice existence; absent native contracts means no demo HP is processed. Existing void invoices are still considered issued history, never re-created. Page completion advances stored cursor; end of sweep resets it. Each HP max3operations per page and current snapshots/CAS are rechecked. Review/follow-up counts do not authorize any new operation.

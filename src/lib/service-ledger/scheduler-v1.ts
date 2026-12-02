@@ -14,7 +14,7 @@ export async function runScheduledLedgerPageV1(db:Db,actorId:string,runId:string
  if(claim.error)throw Error(claim.error.code==='PT409'?'SCHEDULER_UNRESOLVED_RUN':'SCHEDULER_CLAIM_UNKNOWN');
  const c=claim.data as Record<string,unknown>|null;
  if(c?.runId!==runId||typeof c.replayed!=='boolean'||!['running','completed','unknown'].includes(String(c.state))||(c.after!==null&&typeof c.after!=='string'))throw Error('SCHEDULER_CLAIM_UNKNOWN');
- if(c.replayed)return{runId,outcome:'already_claimed' as const};
+ if(c.replayed)return{runId,outcome:'already_claimed' as const,state:c.state as 'running'|'completed'|'unknown'};
  if(c.state!=='running')throw Error('SCHEDULER_CLAIM_UNKNOWN');
  let nextAfter:string|null=null,outcome:'complete'|'unknown'='complete';const summary={sites:0,followUp:0,review:0};
  try{

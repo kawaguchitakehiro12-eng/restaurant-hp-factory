@@ -11,6 +11,6 @@ export async function POST(request:Request){
   if(!verifySchedulerSignatureV1(body,request.headers.get('x-sakupage-time'),request.headers.get('x-sakupage-signature'),process.env.SERVICE_LEDGER_SCHEDULER_KEY))return reply({error:'認証できません。'},401);
   const input=JSON.parse(body);if(!input||Array.isArray(input)||Object.keys(input).some(k=>k!=='runId')||!supportUuid(input.runId))return reply({error:'入力形式が不正です。'},400);
   const actor=process.env.SERVICE_LEDGER_SCHEDULER_OWNER_ID;if(!supportUuid(actor))return reply({error:'設定を確認してください。'},503);
-  const data=await runScheduledLedgerPageV1(createAdminDbClient(),actor,input.runId);return reply({data,testOnly:true},data.outcome==='unknown'?503:200);
+  const data=await runScheduledLedgerPageV1(createAdminDbClient(),actor,input.runId);return reply({data,testOnly:true},data.outcome==='unknown'||('state'in data&&data.state==='unknown')?503:'state'in data&&data.state==='running'?409:200);
  }catch{return reply({error:'処理記録を確認してください。',outcome:'unknown'},503);}
 }

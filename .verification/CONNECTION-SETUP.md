@@ -1,6 +1,6 @@
 # Independent protected Preview, not yet deployed
 
-Branch verify/service-operations-20261202. Runtime source d52d781539e4ca0c434e1e5202960f2ea217576e,817exact source hashes verified. Existing frozen Muse branch is not changed. This checkout has no .env files, private customer handoff, copied credentials or scheduler key. Verification-only differences: build/runtime network guards, Vercel wrapper and this metadata. No Production source replacement.
+Branch verify/service-operations-20261202. Runtime source a9ed82a45637d4e43b9f983720faf0ff62cd6d9e,818exact source hashes verified. Existing frozen Muse branch is not changed. This checkout has no .env files, private customer handoff, copied credentials or scheduler key. Verification-only differences: build/runtime network guards, Vercel wrapper and this metadata. No Production source replacement.
 
 Before ANY push: configure ONLY this exact branch's Preview scope in the existing Vercel project. Current Vercel2FA setup modal requires owner handling; do not Skip/change security to proceed. Preserve deployment login protection and all existing branches/Production variables.
 
