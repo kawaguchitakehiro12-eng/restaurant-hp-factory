@@ -1,5 +1,5 @@
 {
   "framework": "nextjs",
-  "installCommand": "npm ci --ignore-scripts",
-  "buildCommand": "node .verification/build.cjs"
+  "installCommand": "node --version",
+  "buildCommand": "node .verification/stripe-registration-stop.cjs"
 }
