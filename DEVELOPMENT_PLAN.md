@@ -1,5 +1,9 @@
 # Development plan
 
+2026-12-02 continuation: scheduler/due discovery/durable claim and domain request/approval/end wrapper implemented (75PG/769unit); backup retention/encryption/tombstone planning implemented, no actual backup. Continue recovery/monitoring, domain provider state verification/adoption, public contract orchestration and actual external test setup as dependencies allow. New independent Preview preparation must precede push; existing frozen Muse build stays unchanged.
+
+2026-12-02 checkpoint: cancellation receipt binding and period retention source/API/dashboard are implemented with757unit/71PG tests. New-source deployed build/HTTP pending a separately verified protected Preview or completed frozen Muse handoff. Continue independent protected scheduling/global due discovery and domain ledger/manual approval; do not wait for Stripe account or repeat passed save QA. Exact evidence and limitations are in PROGRESS.md latest checkpoint.
+
 Goal: complete a pre-Production release candidate; Production migration/deploy remains separately approved. Baseline source5f7ba85, Preview702c84e. Follow requirements in PRODUCT_SPEC.md.
 
 1 Verify authenticated ledger HTTP (read and synthetic-only mutation), apply B after compatibility/security/PG tests. Completion: real protected HTTP and Preview DB persistence evidence, no Muse data changes.
@@ -16,3 +20,5 @@ Independent work continues across waiting tasks. No optional-feature expansion. 
 2026-12-02: Native support text API/UI is implemented;56localPG and695unit baseline pass. Next independent implementation is durable canonical mail outbox dispatch/reconciliation and operational jobs, followed by original PDF object archival. Real Stripe/R2/SMTP/domain settings remain separate external waits; support browser mutation QA is still outstanding. Complete release gate evidence before Production approval.
 
 2026-12-02 exact-contract billing: additive Preview RPC issued-period V4 and typed internal coordinator implemented;60localPG PASS. Full scheduler/month backfill/actual payment remains incomplete; existing invoice issue API is unchanged, new coordinator has no public endpoint. Same-month different-contract overlap or exceptional cancellation must not auto-double-bill or silently resurrect a void invoice.
+
+2026-12-02 parallel continuation: Bar85e6473 integrated; Cursor5CSS workspace ready, Musea9b2d8e frozen. Native TEST mail reservations/results and bounded owner HP job API/core implemented locally;65PG/717unit tests pass. Current next independent work is private original PDF reservation/verification/download integrity. Provider connections/scheduler/global usage/actual archive remain separate gates; do not update Muse's frozen source branch.

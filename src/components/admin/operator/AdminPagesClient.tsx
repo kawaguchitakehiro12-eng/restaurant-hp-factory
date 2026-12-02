@@ -13,6 +13,7 @@ import { SITE_DISPLAY_STATUS_LABELS } from "@/lib/admin/site-display-status";
 import { computeSiteStatusCounts } from "@/lib/admin/site-status-counts";
 import { formatCurrency } from "@/lib/admin/labels";
 import { isApiAuthError } from "@/lib/data/api-errors";
+import { CohortRetentionCard } from "./CohortRetentionCard";
 
 function useDemoRowActions() {
   const { markAsLost, deleteDemoSite } = useOperatorAdmin();
@@ -42,7 +43,7 @@ function useDemoRowActions() {
   };
 }
 
-export function AdminDashboardClient() {
+export function AdminDashboardClient({ledgerMetricsEnabled=false}:{ledgerMetricsEnabled?:boolean}) {
   const { demoSites, openPublishModal, openShareModal, shareDataVersion } = useOperatorAdmin();
   const { onMarkLost, onDelete } = useDemoRowActions();
   const stats = computeDemoDashboardStats(demoSites);
@@ -91,6 +92,7 @@ export function AdminDashboardClient() {
         </div>
       </div>
 
+      {ledgerMetricsEnabled && <CohortRetentionCard />}
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-medium">デモ・契約管理</h2>
         <Link href="/admin/stores" className="admin-btn admin-btn--secondary text-xs">

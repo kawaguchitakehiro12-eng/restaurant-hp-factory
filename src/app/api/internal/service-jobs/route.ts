@@ -1,0 +1,16 @@
+import {NextResponse} from 'next/server';
+import {ledgerPreviewEnabled} from '@/lib/service-ledger/config';
+import {verifySchedulerSignatureV1,runScheduledLedgerPageV1} from '@/lib/service-ledger/scheduler-v1';
+import {createAdminDbClient} from '@/lib/supabase/admin';
+import {supportUuid} from '@/lib/service-ledger/support-v1';
+const reply=(data:unknown,status=200)=>NextResponse.json(data,{status,headers:{'Cache-Control':'private, no-store'}});
+export async function POST(request:Request){
+ if(!ledgerPreviewEnabled()||process.env.SERVICE_LEDGER_SCHEDULER_ENABLED!=='true')return reply({error:'未有効です。'},503);
+ try{if(request.headers.get('content-type')!=='application/json'||Number(request.headers.get('content-length')??0)>300)return reply({error:'入力形式が不正です。'},400);
+  const reader=request.body?.getReader();if(!reader)return reply({error:'入力形式が不正です。'},400);let bytes=0,body='';const decoder=new TextDecoder('utf-8',{fatal:true});try{while(true){const r=await reader.read();if(r.done)break;bytes+=r.value.length;if(bytes>300){await reader.cancel();return reply({error:'入力形式が不正です。'},400);}body+=decoder.decode(r.value,{stream:true});}body+=decoder.decode();}finally{reader.releaseLock();}
+  if(!verifySchedulerSignatureV1(body,request.headers.get('x-sakupage-time'),request.headers.get('x-sakupage-signature'),process.env.SERVICE_LEDGER_SCHEDULER_KEY))return reply({error:'認証できません。'},401);
+  const input=JSON.parse(body);if(!input||Array.isArray(input)||Object.keys(input).some(k=>k!=='runId')||!supportUuid(input.runId))return reply({error:'入力形式が不正です。'},400);
+  const actor=process.env.SERVICE_LEDGER_SCHEDULER_OWNER_ID;if(!supportUuid(actor))return reply({error:'設定を確認してください。'},503);
+  const data=await runScheduledLedgerPageV1(createAdminDbClient(),actor,input.runId);return reply({data,testOnly:true},data.outcome==='unknown'?503:200);
+ }catch{return reply({error:'処理記録を確認してください。',outcome:'unknown'},503);}
+}

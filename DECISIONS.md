@@ -1,5 +1,7 @@
 # Decisions
 
+2026-12-02 owner confirmed period retention: period-start active HPs that continued through period end / period-start active HPs. Exclude new acquisitions. Supersedes denominator-wait notes. Canonical read source/API/dashboard implemented and locally tested; actual deployed HTTP/UI pending. Exceptional contract annulment statistics remain undefined and affected periods fail closed. Details: docs/preview-retention-source-v1-20261202.md.
+
 2026-12-01 owner adopts docs/SAKUPAGE_final_design.md and approves autonomous source/API/UI/testing/Preview/Stripe-test work; conditional non-destructive Preview schema approval. Production/main/live payments/domain purchase/new costs/destructive data/business changes require approval.
 
 D01 B: one catalog/twoRPC/product-preservation trigger approved for Preview after compatibility,PG17,RLS,capacity/CAS and rollback checks. No bulk image migration/physical delete/paid R2 setting.

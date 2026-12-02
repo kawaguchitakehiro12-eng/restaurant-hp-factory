@@ -1,0 +1,9 @@
+# Operator support inbox V2 — Preview only
+
+Adds one read-only invoker RPC; no existing row/table/index/old RPC change. Owner sees all inquiry metadata, staff only current assigned HPs and current-account tickets, customer/public roles denied. Former staff and replacement-account histories are excluded; historical thread access remains owner-only under existing rules. Created-time/UUID keyset20+1 pagination and state filter do not return bodies/account/actor IDs. Separate API metadata projection also removes unknown fields and checks role consistency.
+
+New /admin/support inbox uses existing admin styling/navigation and can open the exact ticket under /admin/support/<siteId>?ticketId=<uuid>. Existing customer support behavior remains unchanged when no initial ticket is provided. Per-HP thread API independently authorizes every lookup; link IDs cannot bypass scope. New /api/admin/service-support GET avoids colliding with existing dynamic HP ledger URLs. Global server helper checks current protected service_staff role and existing MFA, never user_metadata. Preview flag defaults closed; Production navigation remains unchanged.
+
+LocalPG68PASS includes owner pagination/state filtering, customer denial, former-assignee denial and former-account-history exclusion. Source/API/helper tests cover identity pinning, stale role drift, malformed filters/cursors, API failure vs empty data and private-field projection. No hosted ticket edits, mass input or browser QA. No new email transport or attachments. No deployment to frozen Musea9b2d8e; actual HTTP/UI validation requires a separately configured Preview or completed QA handoff.
+
+Rollback: revert new inbox/API/navigation/helper callers while keeping immutable tickets/messages and read function. Do not drop/rewrite data or weaken permissions. No actual provider setting or expense. All five CSS files reserved for Cursor remain untouched.

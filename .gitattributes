@@ -1,1 +1,2 @@
-* -text
+# Preserve the reviewed backup crypto bytes across Windows/Linux checkouts.
+scripts/service-backup/crypto.cjs -text

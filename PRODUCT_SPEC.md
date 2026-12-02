@@ -1,5 +1,7 @@
 # Product specification
 
+Owner clarification2026-12-02: contract retention is the proportion of HPs active at period start that continued through period end. New acquisitions do not enter that period-start cohort. See DECISIONS.md; implementation status is separate.
+
 Canonical full requirements: [final design](docs/SAKUPAGE_final_design.md), sections01–06, copied byte-for-byte from owner-provided file on2026-12-01. Latest explicit user decisions in DECISIONS.md override historical drafts. The final-design checklist is a release gate, not an implementation status report.
 
 Scope: restaurant self-service HP SaaS, oneHP/contract/invoice, multipleHPs/account; monthly2980JPY net/3278gross, first month full, no initial fee; minimum six calendar months. Stripe Payments only, R2 static pre-generated WebP, Registrar.com, Resend. No always-on AI, no unapproved expenses. No customer template switch or arbitrary HTML/CSS.

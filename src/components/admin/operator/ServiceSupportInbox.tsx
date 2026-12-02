@@ -1,0 +1,12 @@
+'use client';
+import Link from 'next/link';
+import {useEffect,useState} from 'react';
+import {supportCategories,supportStates} from '@/lib/service-ledger/support-v1';
+type Item={id:string;siteId:string;storeName:string;subject:string;category:keyof typeof supportCategories;state:keyof typeof supportStates;createdAt:string;updatedAt:string};
+type Page={items:Item[];next:{before:string;id:string}|null};
+export function ServiceSupportInbox(){
+ const [state,setState]=useState(''),[page,setPage]=useState<Page|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ useEffect(()=>{let active=true;const abort=new AbortController();void fetch('/api/admin/service-support?'+new URLSearchParams({state}),{cache:'no-store',credentials:'same-origin',signal:abort.signal}).then(async r=>{const b=await r.json();if(!r.ok||!Array.isArray(b.data?.items))throw Error();if(active){setPage(b.data);setError('');}}).catch(()=>{if(active){setPage(null);setError('問い合わせ一覧を取得できません。記録は変更していません。');}});return()=>{active=false;abort.abort();};},[state]);
+ async function more(){if(!page?.next||busy)return;setBusy(true);try{const r=await fetch('/api/admin/service-support?'+new URLSearchParams({state,...page.next}),{cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(15000)}),b=await r.json();if(!r.ok||!Array.isArray(b.data?.items))throw Error();setPage({...b.data,items:[...page.items,...b.data.items]});}catch{setError('続きの取得に失敗しました。');}finally{setBusy(false);}}
+ return <section className="admin-card"><h1>お問い合わせ</h1><p>現在の担当範囲の問い合わせを表示します。運営オーナーは全件を確認できます。実メール通知は未接続です。</p><label>対応状況<select value={state} disabled={busy} onChange={e=>{setPage(null);setError('');setState(e.target.value);}}><option value="">すべて</option>{Object.entries(supportStates).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>{error&&<p role="alert">{error}</p>}{!page&&!error&&<p role="status">読み込み中…</p>}{page?.items.length===0&&<p>該当するお問い合わせはありません。</p>}<ul>{page?.items.map(t=><li key={t.id}><Link href={'/admin/support/'+encodeURIComponent(t.siteId)+'?ticketId='+t.id}>{t.subject}</Link><p>{t.storeName} ／ {supportCategories[t.category]} ／ {supportStates[t.state]}</p><p>受付：<time>{new Date(t.createdAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</time>　更新：<time>{new Date(t.updatedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</time></p></li>)}</ul>{page?.next&&<button disabled={busy} onClick={()=>void more()}>以前のお問い合わせ</button>}</section>;
+}

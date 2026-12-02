@@ -1,15 +1,15 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),crypto=require('node:crypto');
 const root=path.resolve(__dirname,'..'),manifest=require('./candidate-files.json');
-const branch='verify/editor-operations-20261127',origin='https://mesexqltlpybptifwsox.supabase.co';
+const branch='verify/service-operations-20261202',origin='https://mesexqltlpybptifwsox.supabase.co';
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 function verify(){
- if(manifest.files.length!==760||manifest.sourceCommit!=='774263967742445c03942a2cdd255fb2ff2308e6')throw Error('VERIFY_SOURCE_ID');
+ if(manifest.files.length!==817||manifest.sourceCommit!=='d52d781539e4ca0c434e1e5202960f2ea217576e')throw Error('VERIFY_SOURCE_ID');
  for(const f of manifest.files){const p=f.path==='vercel.json'?'.verification/original-vercel.json':f.path;if(hash(fs.readFileSync(path.join(root,p)))!==f.sha256)throw Error('VERIFY_SOURCE_CHANGED');}
  if(fs.readdirSync(root).some(n=>/^\.env(?:\.|$)/i.test(n)&&n!=='.env.example'))throw Error('VERIFY_ENV_FILE');
 }
 try{
- verify();if(process.argv.includes('--source-check-only')){console.log('PASS: 760_EDITOR_SOURCE_HASHES');return;}
+ verify();if(process.argv.includes('--source-check-only')){console.log('PASS: 817_EDITOR_SOURCE_HASHES');return;}
  const p=process.env;
  if(p.VERCEL_ENV!=='preview'||p.VERCEL_GIT_COMMIT_REF!==branch||p.NEXT_PUBLIC_SUPABASE_URL!==origin)throw Error('VERIFY_PREVIEW_TARGET');
  if(hash(p.NEXT_PUBLIC_SUPABASE_ANON_KEY||'')!=='bfa58f4581da3f8b6039636faf207a880508c03db4fdce29646f346f4d89c454'||hash(p.SUPABASE_SERVICE_ROLE_KEY||'')!=='9f312a9e0ce281ba74d4e38448e54241f49f9b9ec1589d94694e72bac7852fde')throw Error('VERIFY_KEY_PROVENANCE');

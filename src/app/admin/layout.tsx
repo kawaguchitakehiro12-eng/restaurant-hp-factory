@@ -5,6 +5,7 @@ import { BRAND } from "@/lib/admin/brand";
 import { ADMIN_FAVICON_ICONS } from "@/lib/admin/tokens";
 import { getOperatorAuth } from "@/lib/auth/operator";
 import {operatorMfaRequired,operatorMfaSatisfied} from '@/lib/auth/operator-mfa';
+import {ledgerPreviewEnabled} from '@/lib/service-ledger/config';
 import "./admin.css";
 
 const adminNav = [
@@ -35,7 +36,7 @@ export default async function AdminLayout({
     <AdminOperatorLayout
       title={BRAND.name}
       subtitle={BRAND.operatorPanelTitle}
-      navItems={adminNav}
+      navItems={ledgerPreviewEnabled()?[...adminNav,{href:'/admin/support',label:'お問い合わせ',icon:'topics' as const}]:adminNav}
       operatorEmail={auth.user.email ?? null}
     >
       {children}

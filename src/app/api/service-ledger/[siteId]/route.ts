@@ -24,7 +24,7 @@ export async function POST(request:Request,{params}:Context){
   if(Object.keys(body).some(k=>!['action','data','requestId','revision'].includes(k))||typeof body.action!=='string'||!actions.has(body.action)||typeof body.requestId!=='string'||!/^[0-9a-f-]{36}$/i.test(body.requestId)||!Number.isSafeInteger(body.revision)||Number(body.revision)<1||!body.data||typeof body.data!=='object'||Array.isArray(body.data))return reply({error:'入力形式を確認してください。'},400);
   if(ownerActions.has(body.action)?role!=='owner':role!=='customer')return reply({error:'この操作は許可されていません。'},403);
   if(ownerActions.has(body.action)){try{const fresh=await requireFreshLedgerOwner();if(fresh.user.id!==user.id)throw Error();}catch{return reply({error:'重要操作には認証アプリによる再認証が必要です。',code:'REAUTH_REQUIRED',reauthUrl:'/admin/security'},403);}}
-  const {data,error}=await db.rpc(role==='customer'?'sales_customer_command_v3':'sales_ledger_command_v2',{p_actor:user.id,p_site:siteId,p_action:body.action,p_data:body.data,p_request:body.requestId,p_revision:body.revision});
+  const {data,error}=await db.rpc(role==='customer'?(body.action==='cancel'?'sales_customer_cancel_v4':'sales_customer_command_v3'):'sales_ledger_command_v2',{p_actor:user.id,p_site:siteId,p_action:body.action,p_data:body.data,p_request:body.requestId,p_revision:body.revision});
   if(error){if(error.code==='42501')return reply({error:'操作権限を確認してください。'},403);if(error.code==='22023')return reply({error:'入力内容を確認してください。'},400);if(['PT409','23505'].includes(error.code))return reply({error:'状態が変更されたか、既に処理済みです。再取得してください。'},409);throw error;}
   return reply({data});
  }catch(e){return failure(e);}
