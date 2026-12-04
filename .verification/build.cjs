@@ -22,7 +22,8 @@ try{
  const app='https://'+p.VERCEL_BRANCH_URL;
  if(new URL(app).host!==p.VERCEL_BRANCH_URL)throw Error('VERIFY_APP_HOST');
  const env={};for(const k of ['PATH','HOME','TMPDIR','TEMP','TMP','CI','VERCEL','VERCEL_ENV','VERCEL_GIT_COMMIT_REF','VERCEL_GIT_COMMIT_SHA'])if(p[k])env[k]=p[k];
- Object.assign(env,expected,{NODE_ENV:'production',NEXT_TELEMETRY_DISABLED:'1',NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY:'true',NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED:'true',HP_PRODUCT_WRITES_ENABLED:'true',SALES_LEDGER_V2_ENABLED:'true',OPERATOR_DELTA_WRITES_ENABLED:'true',OPERATOR_MFA_REQUIRED:'true',NEXT_PUBLIC_APP_URL:app,NEXT_PUBLIC_SUPABASE_URL:origin,NEXT_PUBLIC_SUPABASE_ANON_KEY:p.NEXT_PUBLIC_SUPABASE_ANON_KEY,NODE_OPTIONS:'--require "'+path.join(__dirname,'network-guard.cjs').replaceAll('\\','/')+'"'});
+ Object.assign(env,expected,{NODE_ENV:'production',NEXT_TELEMETRY_DISABLED:'1',NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY:'true',NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED:'true',HP_PRODUCT_WRITES_ENABLED:'true',SALES_LEDGER_V2_ENABLED:'false',OPERATOR_DELTA_WRITES_ENABLED:'true',OPERATOR_MFA_REQUIRED:'true',NEXT_PUBLIC_APP_URL:app,NEXT_PUBLIC_SUPABASE_URL:origin,NEXT_PUBLIC_SUPABASE_ANON_KEY:p.NEXT_PUBLIC_SUPABASE_ANON_KEY,NODE_OPTIONS:'--require "'+path.join(__dirname,'network-guard.cjs').replaceAll('\\','/')+'"'});
+ // Authenticated ledger pages must not access Supabase while Next probes them during prerender.
  // Runtime-only Secret is never passed to the Next build process.
  const result=cp.spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build'],{cwd:root,env,stdio:'inherit',windowsHide:true});
  if(result.status!==0)throw Error('VERIFY_NEXT_BUILD_FAILED');
