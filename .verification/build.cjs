@@ -13,7 +13,7 @@ try{
  if(fs.existsSync(path.join(__dirname,'credential-replacement-required.json')))throw Error('VERIFY_CREDENTIAL_REPLACEMENT_REQUIRED');
  const p=process.env;
  if(p.VERCEL_ENV!=='preview'||p.VERCEL_GIT_COMMIT_REF!==branch||p.NEXT_PUBLIC_SUPABASE_URL!==origin)throw Error('VERIFY_PREVIEW_TARGET');
- if(hash(p.NEXT_PUBLIC_SUPABASE_ANON_KEY||'')!=='bfa58f4581da3f8b6039636faf207a880508c03db4fdce29646f346f4d89c454'||hash(p.SUPABASE_SERVICE_ROLE_KEY||'')!=='9f312a9e0ce281ba74d4e38448e54241f49f9b9ec1589d94694e72bac7852fde')throw Error('VERIFY_KEY_PROVENANCE');
+ if(hash(p.NEXT_PUBLIC_SUPABASE_ANON_KEY||'')!=='bfa58f4581da3f8b6039636faf207a880508c03db4fdce29646f346f4d89c454'||hash(p.SUPABASE_SERVICE_ROLE_KEY||'')!=='87899722e562d502dc534941472f83a944097812a16a194ce8d5e41d40879573')throw Error('VERIFY_KEY_PROVENANCE');
  if(p.NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED&&p.NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED!=='true')throw Error('VERIFY_PRODUCT_FLAG');
  const expected={OPERATOR_ATOMIC_WRITES_ENABLED:'true',DEMO_DELIVERY_MODE:'disabled',MANUAL_BILLING_ENABLED:'false',SALES_OPERATIONS_ENABLED:'false',MEDIA_STORAGE_MODE:'disabled',SAKUPAGE_COMMERCE_MODE:'disabled'};
  for(const [k,v]of Object.entries(expected))if(p[k]!==v)throw Error('VERIFY_FEATURE_FLAGS');
