@@ -1,5 +1,1 @@
-{
-  "framework": "nextjs",
-  "installCommand": "node --version",
-  "buildCommand": "node .verification/stripe-registration-stop.cjs"
-}
+{"framework":"nextjs","installCommand":"node --version","buildCommand":"node .verification/mail-registration-stop.cjs","git":{"deploymentEnabled":{"verify/mail-delivery-20261204":false}}}
