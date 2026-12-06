@@ -9,7 +9,7 @@ import { DemoShareModal } from "@/components/admin/operator/DemoShareModal";
 import { OperatorAdminProvider, useOperatorAdmin } from "@/components/admin/operator/OperatorAdminProvider";
 import { AdminShell, type NavItem } from "@/components/admin/AdminShell";
 import { AdminUiProvider } from "@/components/admin/AdminUiProvider";
-import { OperatorAccountMenu, signOutOperator } from "@/components/auth/OperatorAccountMenu";
+import { OperatorAccountMenu } from "@/components/auth/OperatorAccountMenu";
 import type { ReactNode } from "react";
 
 type AdminOperatorLayoutProps = {
@@ -46,13 +46,7 @@ function AuthErrorBanner() {
             別タブで再ログイン
           </a>
         ) : (
-          <button
-            type="button"
-            className="admin-btn admin-btn--primary"
-            onClick={() => void signOutOperator()}
-          >
-            ログアウト
-          </button>
+          <OperatorAccountMenu email={null} />
         )}
       </div>
     </div>

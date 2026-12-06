@@ -299,7 +299,7 @@
     },
     {
       "path": "src/app/admin/admin.css",
-      "sha256": "2b03f7b7ed490f6c12f5c9887cea29a13ae7164ba3dfcf52f66a830fdc5aaca7"
+      "sha256": "f18dfc1f171317aa2353357d3c31d90ed07f2b7ea03d09549184b7c9cc421e30"
     },
     {
       "path": "src/app/admin/applications/[siteId]/page.tsx",
@@ -543,7 +543,7 @@
     },
     {
       "path": "src/app/api/demo-sites/[id]/route.ts",
-      "sha256": "48911899424f2dece78ebbf4c6f1040d1c6d23e1b87e303727fd278821ecd3ed"
+      "sha256": "ca303b8a925879e476842d73d55fa63e84006bef5c9cfc1f3aa63e0be5f92560"
     },
     {
       "path": "src/app/api/demo-sites/by-slug/[slug]/content/route.ts",
@@ -1063,7 +1063,7 @@
     },
     {
       "path": "src/components/admin/operator/AdminOperatorLayout.tsx",
-      "sha256": "04bc76708d752653e0ae7d9504786eeb8627586f7f00f78b7f36b805997316e6"
+      "sha256": "de16946c4307a7ac84350fec591bafc837c5e39d200ce800fa6728f8fd6c8955"
     },
     {
       "path": "src/components/admin/operator/AdminPagesClient.tsx",
@@ -1171,7 +1171,7 @@
     },
     {
       "path": "src/components/auth/OperatorAccountMenu.tsx",
-      "sha256": "7e3880c57e2cecb253d1ce84014296b138fcb8152e4fbe6cf00240bae1be8f97"
+      "sha256": "2a1355cf0a6227deba12202c1b4f9952d21140863229108ec6f07cca0bc99b17"
     },
     {
       "path": "src/components/auth/OperatorLoginForm.tsx",
@@ -2031,7 +2031,7 @@
     },
     {
       "path": "src/lib/api/operator-input.ts",
-      "sha256": "21b26d6778b796ab68692ca32a8343019d3624b25d7a8e87f252ce098ccf8a54"
+      "sha256": "b28db8a8ced84b08e1438482a2230b8823ca7932f0e95e7fc5db76031d682dc6"
     },
     {
       "path": "src/lib/api/save-failure.ts",
@@ -2071,7 +2071,7 @@
     },
     {
       "path": "src/lib/auth/request-origin.ts",
-      "sha256": "6b567f00787e8e98f67b01ddfd750781eac0a4cd819ac0d1de99e842b787686e"
+      "sha256": "f5a4a44fe3ed477c0fba8fa0875ee964be2d466363089c7f96afa472d2eaf8b2"
     },
     {
       "path": "src/lib/auth/service-error.ts",
@@ -2095,7 +2095,7 @@
     },
     {
       "path": "src/lib/browser/unsaved-changes.ts",
-      "sha256": "5578d3f12500b505cd3d09ff480bfb43cf2a3649574ae73c42ad45ebc4e6e883"
+      "sha256": "440df78961be0a22c9c5c9811177bb82e7697d901f7abdffdac2221955fa76cb"
     },
     {
       "path": "src/lib/commerce/engine.ts",
@@ -2163,7 +2163,7 @@
     },
     {
       "path": "src/lib/data/site-data-client.ts",
-      "sha256": "7a26623217bc22c8d88d791004d988a9038183cbe5f63e952f3d9d09cee99540"
+      "sha256": "e3571bab1fcea794c853b9698131ca3886ce8d578094d4d35651a913d7ea246d"
     },
     {
       "path": "src/lib/data/site-save-transport.ts",

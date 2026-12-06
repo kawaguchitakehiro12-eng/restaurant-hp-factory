@@ -14,6 +14,11 @@ import {
 export { isSupabaseConfigured };
 
 async function parseJson<T>(response: Response): Promise<T> {
+  if(response.status===403){
+    const details=await response.clone().json().catch(()=>null);
+    if(details?.code==="ORIGIN_MISMATCH")throw new Error("編集画面の接続先を確認できません。同じPreviewの編集画面を開き直してください。");
+    if(details?.code==="MFA_REQUIRED")throw new Error("入力は保持されています。別タブで管理画面のセキュリティを開き、二要素認証を済ませてください。");
+  }
   throwIfAuthError(response);
   if (!response.ok) {
     const body = (await response.json().catch(() => ({}))) as { error?: string };

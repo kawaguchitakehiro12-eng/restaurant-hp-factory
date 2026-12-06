@@ -3,8 +3,8 @@ import { CustomerInputError, parseCustomerContent, safeUrl } from "@/lib/custome
 import type { DemoSite } from "@/types/demo";
 import type { DemoSiteContent } from "@/types/demo-content";
 import type { CustomerAccount } from "@/types/admin";
-export class OperatorInputError extends Error { constructor(message:string,public status=400){super(message);} }
-export function checkOperatorMutation(request:Request){if(!isSameOriginRequest(request))throw new OperatorInputError("リクエスト元を確認できません。",403);}
+export class OperatorInputError extends Error { constructor(message:string,public status=400, public code?:string){super(message);} }
+export function checkOperatorMutation(request:Request){if(!isSameOriginRequest(request))throw new OperatorInputError("リクエスト元を確認できません。",403,"ORIGIN_MISMATCH");}
 export async function readOperatorJson(request:Request,max=4_000_000):Promise<Record<string,unknown>>{
   checkOperatorMutation(request);
   if(!/^application\/json(?:;|$)/i.test(request.headers.get("content-type")??""))throw new OperatorInputError("JSON形式で送信してください。",415);

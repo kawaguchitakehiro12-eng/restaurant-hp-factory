@@ -10,6 +10,7 @@ export async function signOutOperator(): Promise<boolean> {
   try {
     const {error} = await createBrowserSupabaseClient().auth.signOut();
     if (error) throw error;
+    window.dispatchEvent(new Event("sakupage:leave-confirmed"));
     window.location.assign("/login");
     return true;
   } catch { window.alert("ログアウトできませんでした。通信を確認して、もう一度お試しください。"); return false; }

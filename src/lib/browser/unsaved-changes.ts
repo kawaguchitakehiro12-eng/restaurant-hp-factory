@@ -18,10 +18,12 @@ export function installUnsavedChangesGuard(isDirty: () => boolean): () => void {
     if (!confirm()) { event.preventDefault(); event.stopPropagation(); }
   };
   const action = (event: Event) => { if (!confirm()) event.preventDefault(); };
+  const allowNavigation = () => window.removeEventListener("beforeunload", unload);
+  window.addEventListener("sakupage:leave-confirmed", allowNavigation, {once:true});
   window.addEventListener("beforeunload", unload);
   document.addEventListener("click", click, true);
   window.addEventListener(BEFORE_LEAVE_EVENT, action);
-  return () => { window.removeEventListener("beforeunload", unload); document.removeEventListener("click", click, true); window.removeEventListener(BEFORE_LEAVE_EVENT, action); };
+  return () => { window.removeEventListener("sakupage:leave-confirmed", allowNavigation); window.removeEventListener("beforeunload", unload); document.removeEventListener("click", click, true); window.removeEventListener(BEFORE_LEAVE_EVENT, action); };
 }
 export function confirmBeforeLeaving(): boolean {
   return window.dispatchEvent(new Event(BEFORE_LEAVE_EVENT, {cancelable:true}));

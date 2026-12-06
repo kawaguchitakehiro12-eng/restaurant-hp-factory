@@ -38,6 +38,10 @@ export async function GET(_request: Request, context: RouteContext) {
 
 export async function PATCH(request: Request, context: RouteContext) {
   const timing=new SavePerformance();
+  try{checkOperatorMutation(request);}catch(error){
+    if(error instanceof OperatorInputError)return timing.response({error:error.message,code:error.code},error.status);
+    throw error;
+  }
   const { id } = await context.params;
   const useProductSave=hpContentV3Enabled(id);
   const identity=useProductSave?await timing.time("auth",getOperatorApiIdentity):null;

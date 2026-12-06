@@ -3232,7 +3232,9 @@
 
 /* Keep the storefront header inside the operator preview, below the shell header. */
 .operator-store-preview :is(.luxury-header, .bar-header, .cafe-header, .bal-header, .izk-header) {
-  position: relative;
-  inset: auto;
-  z-index: auto;
+  position: static !important;
+  inset: auto !important;
+  z-index: auto !important;
 }
+.operator-store-preview { isolation: isolate; }
+.admin-main:has(.operator-store-preview) > .admin-header { background: var(--admin-surface); }
