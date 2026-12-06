@@ -44,7 +44,7 @@ async function main(){
   SAKUPAGE_COMMERCE_MODE:'disabled',OPERATOR_MFA_REQUIRED:'true',
   NODE_OPTIONS:'--require '+JSON.stringify(path.join(root,'.verification/network-guard.cjs'))});
  if(appProfile)Object.assign(env,appProfile);
- const result=spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build'],
+ const result=spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build',...(appProfile?['--webpack']:[])],
   {cwd:root,env,stdio:'inherit',windowsHide:true});
  if(result.status!==0)throw Error('VERIFY_PROVIDER_BUILD_FAILED');
  for(const key of ['SUPABASE_SERVICE_ROLE_KEY','STRIPE_TEST_SECRET_KEY','STRIPE_INBOX_READ_SECRET','RESEND_API_KEY']){
