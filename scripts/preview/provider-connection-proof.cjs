@@ -5,7 +5,10 @@ const stripe='verify/stripe-payments-sandbox-20261202';
 const mail='verify/mail-delivery-20261204';
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const supabaseOrigin='https://mesexqltlpybptifwsox.supabase.co';
-const publicHash='bfa58f4581da3f8b6039636faf207a880508c03db4fdce29646f346f4d89c454';
+const publicHashes=new Set([
+ 'bfa58f4581da3f8b6039636faf207a880508c03db4fdce29646f346f4d89c454',
+ '2ff38fbcc19e350a85c25f49b6bb5f88fd58457c66ec631924bd9cfe10eafdc5',
+]);
 const secretHash='87899722e562d502dc534941472f83a944097812a16a194ce8d5e41d40879573';
 
 async function verifyProviderConnection(env,fetcher=fetch,clock=Date.now){
@@ -15,7 +18,7 @@ async function verifyProviderConnection(env,fetcher=fetch,clock=Date.now){
   throw Error('PREVIEW_DATABASE_SETTINGS_MISSING');
  }
  if(env.NEXT_PUBLIC_SUPABASE_URL!==supabaseOrigin)throw Error('PREVIEW_DATABASE_URL_MISMATCH');
- if(hash(env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!==publicHash)throw Error('PREVIEW_DATABASE_PUBLIC_KEY_MISMATCH');
+ if(!publicHashes.has(hash(env.NEXT_PUBLIC_SUPABASE_ANON_KEY)))throw Error('PREVIEW_DATABASE_PUBLIC_KEY_MISMATCH');
  if(hash(env.SUPABASE_SERVICE_ROLE_KEY)!==secretHash)throw Error('PREVIEW_DATABASE_SERVER_KEY_MISMATCH');
  if(branch===mail){
   if(env.DEMO_DELIVERY_MODE!=='disabled'||env.RESEND_PREVIEW_SEND_ENABLED!=='false'||
