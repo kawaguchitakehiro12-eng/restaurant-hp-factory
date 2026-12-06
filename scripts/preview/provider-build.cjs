@@ -10,15 +10,15 @@ async function main(){
  const root=path.resolve(__dirname,'../..');
  const manifest=JSON.parse(readFileSync(path.join(root,'.verification/provider-source.json'),'utf8'));
  const p=process.env;
- if(manifest.branch!==p.VERCEL_GIT_COMMIT_REF||!Array.isArray(manifest.files)||manifest.files.length<100||
-    readdirSync(root).some(name=>/^\.env(?:\.|$)/i.test(name)&&name!=='.env.example')){
-  throw Error('VERIFY_PROVIDER_SOURCE');
- }
+ if(manifest.branch!==p.VERCEL_GIT_COMMIT_REF)throw Error('VERIFY_PROVIDER_BRANCH_PROVENANCE');
+ if(!Array.isArray(manifest.files)||manifest.files.length<100)throw Error('VERIFY_PROVIDER_MANIFEST');
+ if(readdirSync(root).some(name=>/^\.env(?:\.|$)/i.test(name)&&name!=='.env.example'))throw Error('VERIFY_PROVIDER_ENV_FILE');
  for(const file of manifest.files){
   if(typeof file.path!=='string'||! /^[a-zA-Z0-9_./@()\[\] -]+$/.test(file.path)||
-   file.path.split('/').some(part=>!part||part==='..'||part==='.')||
-   createHash('sha256').update(readFileSync(path.join(root,file.path))).digest('hex')!==file.sha256){
-   throw Error('VERIFY_PROVIDER_SOURCE');
+   file.path.split('/').some(part=>!part||part==='..'||part==='.'))throw Error('VERIFY_PROVIDER_FILE_PATH');
+  if(createHash('sha256').update(readFileSync(path.join(root,file.path))).digest('hex')!==file.sha256){
+   console.error('VERIFY_PROVIDER_HASH_PATH '+file.path);
+   throw Error('VERIFY_PROVIDER_HASH');
   }
  }
  const host=p.VERCEL_BRANCH_URL??'';
