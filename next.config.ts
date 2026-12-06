@@ -14,6 +14,8 @@ const devAllowedOrigins = getDevAllowedOrigins();
 
 const nextConfig: NextConfig = {
   distDir: process.env.SAKUPAGE_ISOLATED_BUILD === "true" ? ".next-sales" : ".next",
+  // PDFKit dependencies need native Node file URLs to read Unicode data.
+  serverExternalPackages: ["pdfkit"],
   // Keep both the app's Sharp and Next's nested native runtime in server functions.
   outputFileTracingIncludes: {
     "/*": [
