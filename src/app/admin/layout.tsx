@@ -33,7 +33,9 @@ export default async function AdminLayout({
   if(auth.status==="unavailable")return <main role="alert"><h1>認証サービスに接続できません</h1><p>時間をおいてページを再読み込みしてください。</p></main>;
   if (auth.status === "unauthenticated") redirect("/login");
   if (auth.status === "forbidden") redirect("/login?error=forbidden");
-  if(operatorMfaRequired()&&!await operatorMfaSatisfied(auth.user))redirect('/admin/security');
+  const mfaRequired=operatorMfaRequired();
+  if(mfaRequired&&!await operatorMfaSatisfied(auth.user))redirect('/admin/security');
+  const securityNav:NavItem[] = mfaRequired?[{href:'/admin/security',label:'セキュリティ',icon:'sites'}]:[];
   const directory=operatorDirectoryPreviewEnabled();
   const staff=directory?await createAdminDbClient().from('service_staff').select('role').eq('user_id',auth.user.id).eq('active',true).maybeSingle():null;
   const role=staff?.data?.role;
@@ -59,7 +61,7 @@ export default async function AdminLayout({
     <AdminOperatorLayout
       title={BRAND.name}
       subtitle={BRAND.operatorPanelTitle}
-      navItems={directory?canonicalNav:[...adminNav,
+      navItems={directory?[...canonicalNav,...securityNav]:[...adminNav,...securityNav,
         ...(arrearsOperationsPreviewEnabled()?[{href:'/admin/arrears',label:'未収管理',icon:'billing' as const}]:[]),
         ...(ledgerPreviewEnabled()?[{href:'/admin/support',label:'お問い合わせ',icon:'topics' as const}]:[])]}
       operatorEmail={auth.user.email ?? null}

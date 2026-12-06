@@ -1,7 +1,10 @@
 import 'server-only';
 import {createServerSupabaseClient} from '@/lib/supabase/server';
 import type {User} from '@supabase/supabase-js';
-export function operatorMfaRequired(){return process.env.OPERATOR_MFA_REQUIRED==='true'||process.env.VERCEL_ENV==='production';}
+export function operatorMfaRequired(env:NodeJS.ProcessEnv=process.env){
+ return env.OPERATOR_MFA_REQUIRED==='true'||env.VERCEL_ENV==='production'||
+  (env.VERCEL_ENV==='preview'&&env.VERCEL_GIT_COMMIT_REF==='verify/stripe-payments-sandbox-20261202');
+}
 /** Called after getUser; signature verification and current verified factor are both required. */
 export async function operatorMfaSatisfied(user:User){
  if(!user.factors?.some(f=>f.factor_type==='totp'&&f.status==='verified'))return false;

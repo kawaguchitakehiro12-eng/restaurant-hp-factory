@@ -5,7 +5,7 @@ import {createBrowserSupabaseClient} from '@/lib/supabase/client';
 import {resumableTotpFactors,type OperatorTotpFactor} from '@/lib/auth/operator-mfa-factor';
 import {operatorMfaError} from '@/lib/auth/operator-mfa-error';
 import {previewTotpRestartEnabled,restartPreviewPendingTotp} from '@/lib/auth/operator-mfa-preview-restart';
-export function OperatorMfa({build='local'}:{build?:string}={}){
+export function OperatorMfa({build='local',stayOnPage=false}:{build?:string;stayOnPage?:boolean}={}){
  const router=useRouter();
  const [factors,setFactors]=useState<OperatorTotpFactor[]>([]),[factor,setFactor]=useState('');
  const [qr,setQr]=useState(''),[code,setCode]=useState(''),[message,setMessage]=useState('登録状態を確認中です。');
@@ -38,7 +38,9 @@ export function OperatorMfa({build='local'}:{build?:string}={}){
    if(!current.data?.all.some(f=>f.id===factor&&f.factor_type==='totp'))throw {code:'mfa_factor_not_found'};
    const {error}=await client.auth.mfa.challengeAndVerify({factorId:factor,code});
    if(error)throw error;
-   setQr('');setCode('');setMessage('認証しました。運営管理画面へ移動します。');router.replace('/admin');router.refresh();
+   setQr('');setCode('');
+   if(stayOnPage){setMessage('二要素再認証が完了しました。');router.refresh();}
+   else{setMessage('認証しました。運営管理画面へ移動します。');router.replace('/admin');router.refresh();}
   }catch(error){setMessage(operatorMfaError(error));setCode('');}
   finally{setBusy(false);}
  }
