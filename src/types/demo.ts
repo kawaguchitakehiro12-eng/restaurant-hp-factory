@@ -104,6 +104,7 @@ export type DemoSite = {
   contentRevision?: string | null;
   /** Summary rows are never writable; load the full record before editing. */
   contentLoaded?: false;
+  publishQuality?: {score:number;missingLabels:string[]};
   isNewlyCreated?: boolean;
   customerId?: string;
   contractStartDate?: string;

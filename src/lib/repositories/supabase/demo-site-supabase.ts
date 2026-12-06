@@ -15,6 +15,7 @@ import type { DemoSite } from "@/types/demo";
 import type { DemoSiteContent } from "@/types/demo-content";
 import { ensureDemoContent } from "@/types/demo-content";
 import { todayIso } from "@/lib/admin/form-utils";
+import {evaluatePublishQuality} from "@/lib/admin/publish-quality-check";
 import {contractHasEnded} from '@/lib/operations/visibility';
 
 function unconfirmedSave():never{throw new Error('保存後の内容を確認できません。再読み込みで保存結果を確認してください。自動再試行はしていません。');}
@@ -52,11 +53,14 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
 
   return {
     async listPage(offset,summary=false) {
-      const {data,error,count}=await db().from('demo_sites').select(summary?'*, store_content(updated_at)':SITE_SELECT,{count:'exact'}).order('created_at',{ascending:false}).order('id').range(offset,offset+(summary?99:0));
+      const {data,error,count}=await db().from('demo_sites').select(SITE_SELECT,{count:'exact'}).order('created_at',{ascending:false}).order('id').range(offset,offset+(summary?99:0));
       if(error)throw error;
       if(count===null)throw new Error('店舗一覧の件数を確認できません。');
       const sites=await Promise.all((data as DemoSiteWithContentRow[]).map(rowToSite));
-      return {sites:summary?sites.map(site=>({...site,content:undefined,contentLoaded:false as const})):sites,total:count};
+      return {sites:summary?sites.map(site=>{
+        const {score,missingLabels}=evaluatePublishQuality(site);
+        return {...site,content:undefined,contentLoaded:false as const,publishQuality:{score,missingLabels}};
+      }):sites,total:count};
     },
     async list() {
       const { data, error } = await db()

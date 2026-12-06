@@ -22,7 +22,8 @@ import {
   salesStatusLabels,
 } from "@/lib/admin/demo-labels";
 import { getTemplateLabel } from "@/lib/admin/contract-templates";
-import { buildAdminUrl, buildDemoUrl, buildOperatorPreviewUrl } from "@/lib/admin/demo-create";
+import { buildAdminUrl } from "@/lib/admin/demo-create";
+import { getStoreSitePath } from "@/lib/admin/helpers";
 import {
   fetchDemoShareSummaries,
   isSupabaseConfigured,
@@ -83,9 +84,10 @@ export function DemoSiteTable({
   const visible=useMemo(()=>filtered.slice((currentPage-1)*25,currentPage*25),[filtered,currentPage]);
 
   const qualityBySiteId = useMemo(() => {
-    const map = new Map<string, ReturnType<typeof evaluatePublishQuality>>();
+    const map = new Map<string, NonNullable<DemoSite["publishQuality"]>>();
     for (const site of visible) {
-      map.set(site.id, evaluatePublishQuality(site));
+      const report = qualityForList(site);
+      if (report) map.set(site.id, report);
     }
     return map;
   }, [visible]);
@@ -128,7 +130,7 @@ export function DemoSiteTable({
           </thead>
           <tbody>
             {visible.map((site) => {
-              const siteUrl = site.siteContractStatus === "contracted" && site.publishStatus === "published" ? buildDemoUrl(site.storeSlug) : buildOperatorPreviewUrl(site.storeSlug);
+              const siteUrl = site.siteContractStatus === "contracted" && site.publishStatus === "published" ? getStoreSitePath(site.storeSlug) : "/admin/demo/" + encodeURIComponent(site.storeSlug) + "/preview";
               const dashboardUrl = buildAdminUrl(site.storeSlug);
               const displayStatus = getSiteDisplayStatus(site);
               const canPublish = isDemoPhase(site) && site.salesStatus !== "lost";
@@ -315,8 +317,13 @@ export function DemoSiteTable({
   );
 }
 
+function qualityForList(site: DemoSite) {
+  return site.contentLoaded === false ? site.publishQuality : evaluatePublishQuality(site);
+}
+
 function PublishQualityConfirmBody({ site }: { site: DemoSite }) {
-  const report = evaluatePublishQuality(site);
+  const report = qualityForList(site);
+  if (!report) return null;
   return (
     <div className="admin-quality-confirm-body">
       <p className="admin-modal-message">

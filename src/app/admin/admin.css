@@ -3189,7 +3189,12 @@
 }
 
 /* Compact operation groups keep actions reachable without scrolling across columns. */
-.admin-table--demo .admin-table-actions { display: grid; grid-template-columns: repeat(2, minmax(5rem, 1fr)); min-width: 12rem; }
+.admin-table--demo { table-layout: fixed; }
+.admin-table--demo :is(th, td) { padding-inline: .5rem; white-space: normal; overflow-wrap: anywhere; }
+.admin-table--demo th:first-child { width: 16%; }
+.admin-table--demo th:last-child { width: 23%; }
+.admin-table--demo .admin-table-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+.admin-table--demo .admin-table-actions .admin-btn { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .admin-demo-store-name { display: block; max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 767px) {
   .admin-table--demo, .admin-table--demo tbody { display: block; }

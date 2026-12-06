@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import {headers} from "next/headers";
-import {notFound} from "next/navigation";
+import {notFound,redirect} from "next/navigation";
 import { StaticStorePage } from "@/components/public/StaticStorePage";
 import { getStoreBySlug } from "@/data/stores";
 import { isPublished } from "@/lib/stores/helpers";
@@ -17,6 +17,10 @@ import {
 } from "@/lib/stores/store-seo";
 
 const SLUG = "shogetsu";
+function isProviderPreview(){
+ return process.env.VERCEL_ENV==="preview" &&
+  ["verify/stripe-payments-sandbox-20261202","verify/mail-delivery-20261204"].includes(process.env.VERCEL_GIT_COMMIT_REF??"");
+}
 async function customDomainSite(){
  if(!domainConnectionPreviewEnabled())return null;
  const host=(await headers()).get('host');
@@ -33,6 +37,7 @@ async function customDomainSite(){
 export async function generateMetadata(): Promise<Metadata> {
   const custom=await customDomainSite();
   if(custom)return {title:custom.storeName,robots:{index:false,follow:false}};
+  if(isProviderPreview())return {title:"SAKUPAGE 運営",robots:{index:false,follow:false}};
   const store = getStoreBySlug(SLUG);
   if (!store || !isPublished(store)) return DEFAULT_PUBLIC_METADATA;
 
@@ -46,5 +51,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const custom=await customDomainSite();
   if(custom)return <PublicStoreView isDemo={false} resolution={{status:"found",...resolveDemoStore(custom)}} canonicalPath="/" />;
+  if(isProviderPreview())redirect("/admin");
   return <StaticStorePage slug={SLUG} />;
 }
