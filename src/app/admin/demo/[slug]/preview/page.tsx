@@ -13,5 +13,5 @@ export default async function Preview({params}:{params:Promise<{slug:string}>}) 
   const {slug}=await params;const site=await getDemoSiteRepository().findBySlug(slug);
   if(!site||!isSharedSiteVisible(site))notFound();
   const resolution={status:"found" as const,...resolveDemoStore(site)};
-  return <><MediaPreviewRefresh/><PublicStoreView resolution={await authorizedMediaDisplay(resolution,site.id,'edit')} canonicalPath={`/admin/demo/${encodeURIComponent(slug)}/preview`} topBanner={<p>運営者専用プレビューです。先方には共有画面で発行したURLを送付してください。</p>} /></>;
+  return <><MediaPreviewRefresh/><div className="operator-store-preview"><PublicStoreView resolution={await authorizedMediaDisplay(resolution,site.id,'edit')} canonicalPath={`/admin/demo/${encodeURIComponent(slug)}/preview`} topBanner={<p>運営者専用プレビューです。先方には共有画面で発行したURLを送付してください。</p>} /></div></>;
 }

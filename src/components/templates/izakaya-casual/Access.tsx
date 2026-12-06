@@ -75,7 +75,7 @@ export function Access({ store }: AccessProps) {
               <iframe
                 src={store.mapEmbedUrl}
                 title={`${store.name}の地図`}
-                loading="eager"
+                loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
                 allowFullScreen
               />

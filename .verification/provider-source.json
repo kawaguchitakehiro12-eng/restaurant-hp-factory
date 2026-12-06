@@ -295,11 +295,11 @@
     },
     {
       "path": "src/app/[slug]/page.tsx",
-      "sha256": "3f848221bf5ddf80a8fd23d6e3de72cd514dfcb777224a50cfb37412c12f2d45"
+      "sha256": "76ee8814ab6a0088165fbc5ccb43b96d14b1ef06286341376831ba0cab9dd0cd"
     },
     {
       "path": "src/app/admin/admin.css",
-      "sha256": "86e5a3d787073efa8dd6baecc4a656b1ecdd9db2b05aa857de54824e476cc8fc"
+      "sha256": "2b03f7b7ed490f6c12f5c9887cea29a13ae7164ba3dfcf52f66a830fdc5aaca7"
     },
     {
       "path": "src/app/admin/applications/[siteId]/page.tsx",
@@ -319,11 +319,11 @@
     },
     {
       "path": "src/app/admin/demo/[slug]/edit/page.tsx",
-      "sha256": "9ee49d9b9c40f61b1b4c41f77335dc783a2ee6bc491cb65f98eefc5e5d68fcc9"
+      "sha256": "1b4f0a31c937ac389a0190e39fcf3bfba0853b82bcda455ebc0db71c8332f981"
     },
     {
       "path": "src/app/admin/demo/[slug]/preview/page.tsx",
-      "sha256": "a31d06e4a9e953aed7fb8679533fa1c423742c9ec2caed3a78ef67afa2c40b1a"
+      "sha256": "bfb628f7a49ccf10d8ab25010b0bb6e81ddb10259726daf17d192c80169a3661"
     },
     {
       "path": "src/app/admin/financial-report/page.tsx",
@@ -543,7 +543,7 @@
     },
     {
       "path": "src/app/api/demo-sites/[id]/route.ts",
-      "sha256": "01a87352bd69d68bea548d3298934c80ef8501140627309168469812a52d7ade"
+      "sha256": "48911899424f2dece78ebbf4c6f1040d1c6d23e1b87e303727fd278821ecd3ed"
     },
     {
       "path": "src/app/api/demo-sites/by-slug/[slug]/content/route.ts",
@@ -1111,7 +1111,7 @@
     },
     {
       "path": "src/components/admin/operator/DemoEditPageClient.tsx",
-      "sha256": "65b5f1fbe6181131720e3e1d5fb61488da359458fa2a7c6cf2baa6c2e83eaf50"
+      "sha256": "1e21909bf0ebe172dcf89f8d458cca73dbc9e1bfe8f570594aee17f01a5e44e4"
     },
     {
       "path": "src/components/admin/operator/DemoImportReviewPanel.tsx",
@@ -1351,7 +1351,7 @@
     },
     {
       "path": "src/components/public/HpProductPresentation.tsx",
-      "sha256": "6f86ed681df0e445780f2a815618ec17d144be8b1c9219276de53e2a920ee5d4"
+      "sha256": "af55102069cb3f3b32776a5c5e9438308d0f72dd869dfd67d626c15e48efe3ab"
     },
     {
       "path": "src/components/public/OptionalContactLink.tsx",
@@ -1483,7 +1483,7 @@
     },
     {
       "path": "src/components/templates/bar/Access.tsx",
-      "sha256": "39bcf062fff3a0dd18847452d2a0cf566a2af8fe6150f945dc9c98cfc5aa0385"
+      "sha256": "1639b45f17293a59f7a8eaf3824384349e64b9513d4ebd136ed64ced5608d487"
     },
     {
       "path": "src/components/templates/bar/BarPage.tsx",
@@ -1623,7 +1623,7 @@
     },
     {
       "path": "src/components/templates/izakaya-casual/Access.tsx",
-      "sha256": "e85450abbb040f2c1eefd4721f3e321cc6adb8fc07bfa5150aeb1ae399467407"
+      "sha256": "20f51420f6e88c7c13e536c1d330934f5f22f10210a232b573d9dc7da6307681"
     },
     {
       "path": "src/components/templates/izakaya-casual/BanquetCourses.tsx",
@@ -2403,7 +2403,7 @@
     },
     {
       "path": "src/lib/repositories/supabase/demo-site-supabase.ts",
-      "sha256": "d620192c02fbfdb61a1868067c4469f11db68826ca9a579ef01f8f57e6469825"
+      "sha256": "d9e2edb69cc0339f23b557eb8c3ba3374414425d37e3c13023b6e3c50b3d6844"
     },
     {
       "path": "src/lib/repositories/supabase/mappers.ts",
@@ -2475,7 +2475,7 @@
     },
     {
       "path": "src/lib/service-ledger/config.ts",
-      "sha256": "d936d443ef6b444380fe2db8173c8a6d7e1a13159f5752b4e5649b285d8986ae"
+      "sha256": "db36f77b732cf90d688c8728c83f6ab620c60ba3901a99ba8c33d0762477fa8a"
     },
     {
       "path": "src/lib/service-ledger/content-retention-v1.ts",
@@ -2735,7 +2735,7 @@
     },
     {
       "path": "src/lib/stores/hp-product.ts",
-      "sha256": "0414897940fee5b2259561702bb906eaed44435f3eb6dc70e5ccd32b47c394fe"
+      "sha256": "83d6392ac8fd2d9f2621655237eaf05a593b835c0c6efcd194c96c5503b9a04a"
     },
     {
       "path": "src/lib/stores/index.ts",

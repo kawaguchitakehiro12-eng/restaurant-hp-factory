@@ -38,13 +38,14 @@ export async function GET(_request: Request, context: RouteContext) {
 
 export async function PATCH(request: Request, context: RouteContext) {
   const timing=new SavePerformance();
-  const identity=hpContentV3Enabled()?await timing.time("auth",getOperatorApiIdentity):null;
+  const { id } = await context.params;
+  const useProductSave=hpContentV3Enabled(id);
+  const identity=useProductSave?await timing.time("auth",getOperatorApiIdentity):null;
   const denied = identity?identity.denied:await timing.time("auth",requireOperatorApi);
   if (denied) return denied;
   const blocked = requireSupabaseAdmin();
   if (blocked) return blocked;
 
-  const { id } = await context.params;
   try {
     const raw=await timing.time('body',()=>readOperatorJson(request));timing.input(raw);
     const compact=isCompactSiteSave(raw);
@@ -54,7 +55,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     let expanded:unknown=raw;
     if(compact){const metadata=raw.site as Record<string,unknown>|undefined;if(metadata?.contentRevision!==current.contentRevision)return timing.response({error:'別の画面で更新されています。再読み込みしてください。'},409);try{expanded=expandSiteSave(raw,current);serializeSaveBody(expanded);}catch{throw new OperatorInputError('保存形式・容量・写真参照を確認してください。');}}
     if(compact)site=await timing.time('validate_expanded',async()=>validateOperatorSite(expanded));
-    if(productWriteBlocked(site.content,current.content))throw new OperatorInputError("新しいHP仕様の保存はDB互換性承認後に有効化します。");
+    if(!useProductSave&&productWriteBlocked(site.content,current.content))throw new OperatorInputError("新しいHP仕様の保存はDB互換性承認後に有効化します。");
     if (site.id !== id) {
       return NextResponse.json({ error: "ID mismatch" }, { status: 400 });
     }

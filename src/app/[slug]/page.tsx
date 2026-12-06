@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { getDemoSiteRepository } from "@/lib/repositories";
@@ -8,7 +9,7 @@ import { PublicStoreView } from "@/components/public/PublicStoreView";
 import { verifiedDomainRoute } from "@/lib/stores/domain-connection-preview";
 export const dynamic="force-dynamic";
 type Props={params:Promise<{slug:string}>};
-async function visibleSite(slug:string){const site=await getDemoSiteRepository().findBySlug(slug);if(!site||!await canServePublishedStore(site))notFound();return site;}
+const visibleSite=cache(async (slug:string)=>{const site=await getDemoSiteRepository().findBySlug(slug);if(!site||!await canServePublishedStore(site))notFound();return site;});
 export async function generateMetadata({params}:Props):Promise<Metadata>{const site=await visibleSite((await params).slug);return {title:site.storeName,description:site.content?.basicInfo.concept,robots:{index:true,follow:true}};}
 export default async function Page({params}:Props){
  const {slug}=await params,site=await visibleSite(slug);

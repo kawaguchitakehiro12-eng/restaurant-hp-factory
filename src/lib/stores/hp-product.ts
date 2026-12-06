@@ -8,6 +8,10 @@ export function productPrice(price:MenuPrice|undefined,legacy=''):string {
  const n=(v:number|undefined)=>v===undefined?'':formatMenuPrice(String(v));
  return n(price.amount)+(price.kind==='from'?'〜':price.kind==='range'?'〜'+n(price.maximum):'');
 }
+export function hasTaxedMenuPrice(price:MenuPrice|undefined,legacy:string):boolean {
+ if (price) return price.kind==="normal" || price.kind==="from" || price.kind==="range";
+ return /\d/.test(productPrice(undefined,legacy));
+}
 export function parseHpProduct(value:unknown,content:Pick<DemoSiteContent,'menus'|'topics'>,url:(v:unknown,image?:boolean)=>string):HpProduct {
  const fail=():never=>{throw Error('掲載設定・おすすめ・価格・写真の入力を確認してください。');};
  const obj=(v:unknown):Record<string,unknown>=>!v||typeof v!=='object'||Array.isArray(v)?fail():v as Record<string,unknown>;

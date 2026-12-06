@@ -31,7 +31,13 @@ export function providerIdentityPreviewEnabled(env:NodeJS.ProcessEnv=process.env
 export function schedulerRecoveryEnabled(env:NodeJS.ProcessEnv=process.env){
  return ledgerPreviewEnabled(env)&&env.SALES_LEDGER_SCHEDULER_RECOVERY_ENABLED==='true';
 }
-export function hpContentV3Enabled(){
+export function isolatedHpEditorEnabled(siteId:string){
+ return siteId==="synthetic-muse-qa-20261206" && process.env.VERCEL_ENV==="preview" &&
+  process.env.VERCEL_GIT_COMMIT_REF==="verify/mail-delivery-20261204" &&
+  process.env.NEXT_PUBLIC_SUPABASE_URL==="https://mesexqltlpybptifwsox.supabase.co";
+}
+export function hpContentV3Enabled(siteId?:string){
+ if(siteId&&isolatedHpEditorEnabled(siteId))return true;
  const requested=process.env.HP_PRODUCT_WRITES_ENABLED==='true'||process.env.NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED==='true';
  if(!requested)return false;
  if(!ledgerPreviewEnabled()||process.env.HP_PRODUCT_WRITES_ENABLED!=='true'||process.env.NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED!=='true'||process.env.OPERATOR_DELTA_WRITES_ENABLED!=='true')throw Error('HP_CONTENT_CONFIGURATION_INCONSISTENT');

@@ -3229,3 +3229,10 @@
 
 .commercial-ledger .admin-table { min-width: 760px; }
 .commercial-ledger td:last-child { min-width: 190px; }
+
+/* Keep the storefront header inside the operator preview, below the shell header. */
+.operator-store-preview :is(.luxury-header, .bar-header, .cafe-header, .bal-header, .izk-header) {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+}

@@ -111,10 +111,12 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
     async update(site,options) {
       if(site.contentLoaded===false)throw new Error("一覧情報だけでは保存できません。編集内容を読み込んでください。");
       if(process.env.NODE_ENV==="production"&&process.env.OPERATOR_ATOMIC_WRITES_ENABLED!=="true")throw new Error("Production operator saves require the approved atomic-save RPC.");
-      if(operatorDeltaEnabled()&&options?.previous){
+      const useProductSave=hpContentV3Enabled(site.id);
+      if(useProductSave&&!options?.previous)throw Error("A verified content revision is required.");
+      if((operatorDeltaEnabled()||useProductSave)&&options?.previous){
         const args=operatorDeltaArguments(site,options.previous),start=performance.now();
         const requestBytes=new TextEncoder().encode(JSON.stringify(args)).byteLength;
-        const invoke=async()=>{try{if(hpContentV3Enabled()){if(!options.verifiedActorId)throw Error('Verified operator identity required');return await db().rpc('save_hp_content_delta_v3',{...args,p_actor:options.verifiedActorId});}return await db().rpc('save_operator_demo_delta_v2',args);}finally{options.onTiming?.('rpc',performance.now()-start);}};
+        const invoke=async()=>{try{if(useProductSave){if(!options.verifiedActorId)throw Error('Verified operator identity required');return await db().rpc('save_hp_content_delta_v3',{...args,p_actor:options.verifiedActorId});}return await db().rpc('save_operator_demo_delta_v2',args);}finally{options.onTiming?.('rpc',performance.now()-start);}};
         const {data,error}=await invoke();
         options.onTransfer?.(requestBytes,new TextEncoder().encode(JSON.stringify(data??null)).byteLength);
         if(error)throw error;
