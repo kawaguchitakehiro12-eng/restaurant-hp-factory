@@ -10,10 +10,13 @@ const secretHash='87899722e562d502dc534941472f83a944097812a16a194ce8d5e41d408795
 
 async function verifyProviderConnection(env,fetcher=fetch,clock=Date.now){
  const branch=env.VERCEL_GIT_COMMIT_REF;
- if(env.VERCEL_ENV!=='preview'||![stripe,mail].includes(branch)||
-    env.NEXT_PUBLIC_SUPABASE_URL!==supabaseOrigin||
-    hash(env.NEXT_PUBLIC_SUPABASE_ANON_KEY??'')!==publicHash||
-    hash(env.SUPABASE_SERVICE_ROLE_KEY??'')!==secretHash)throw Error('PREVIEW_DATABASE_PROVENANCE');
+ if(env.VERCEL_ENV!=='preview'||![stripe,mail].includes(branch))throw Error('PREVIEW_DATABASE_PROVENANCE');
+ if(!env.NEXT_PUBLIC_SUPABASE_URL||!env.NEXT_PUBLIC_SUPABASE_ANON_KEY||!env.SUPABASE_SERVICE_ROLE_KEY){
+  throw Error('PREVIEW_DATABASE_SETTINGS_MISSING');
+ }
+ if(env.NEXT_PUBLIC_SUPABASE_URL!==supabaseOrigin)throw Error('PREVIEW_DATABASE_URL_MISMATCH');
+ if(hash(env.NEXT_PUBLIC_SUPABASE_ANON_KEY)!==publicHash)throw Error('PREVIEW_DATABASE_PUBLIC_KEY_MISMATCH');
+ if(hash(env.SUPABASE_SERVICE_ROLE_KEY)!==secretHash)throw Error('PREVIEW_DATABASE_SERVER_KEY_MISMATCH');
  if(branch===mail){
   if(env.DEMO_DELIVERY_MODE!=='disabled'||env.RESEND_PREVIEW_SEND_ENABLED!=='false'||
    env.RESEND_PREVIEW_SITE_ID!=='synthetic-mail-qa-20261205'||env.DEMO_DELIVERY_DAILY_LIMIT!=='1'||
