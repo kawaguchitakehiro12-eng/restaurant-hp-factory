@@ -3,10 +3,11 @@ import {useEffect,useRef,useState} from 'react';
 import {canonicalPortalSnapshot} from '@/lib/service-ledger/portal-snapshot';
 import {LedgerDocuments} from '@/components/customer/LedgerDocuments';
 import {LedgerCard} from '@/components/customer/LedgerCard';
+import {SandboxArrearsPayment} from '@/components/customer/SandboxArrearsPayment';
 import {installUnsavedChangesGuard} from '@/lib/browser/unsaved-changes';
 type View=ReturnType<typeof canonicalPortalSnapshot>;
 const yen=(n:number)=>'¥'+n.toLocaleString('ja-JP');
-export function CustomerLedger({siteId,title,section}:{siteId:string;title:string;section:'contract'|'payments'}){
+export function CustomerLedger({siteId,title,section,sandboxArrears=false}:{siteId:string;title:string;section:'contract'|'payments';sandboxArrears?:boolean}){
  const [view,setView]=useState<View|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[unknown,setUnknown]=useState(false),[confirm,setConfirm]=useState<'cancel'|'withdraw'|null>(null),[reason,setReason]=useState('');
  const lock=useRef(false),pending=useRef<{action:string;data:{reason?:string;contractId:string};requestId:string;revision:number}|null>(null),endpoint='/api/service-ledger/'+encodeURIComponent(siteId);
  useEffect(()=>installUnsavedChangesGuard(()=>Boolean(reason.trim()||pending.current)),[reason]);
@@ -35,8 +36,20 @@ export function CustomerLedger({siteId,title,section}:{siteId:string;title:strin
  {view.ended&&<p>契約は終了しています。請求履歴・証憑・お問い合わせは引き続き利用できます。</p>}</section></>}
  {section==='payments'&&<><dl className="customer-payment-overview"><div><dt>契約時月額（税込）</dt><dd>{view.contract?yen(view.contract.price.grossYen):'契約未成立'}</dd></div><div><dt>支払い状況</dt><dd>{view.arrearsCount?`正式未収 ${view.arrearsCount}件`:view.outstanding?'未決済あり':'未払いなし'}</dd></div><div><dt>次回通常決済日</dt><dd>{view.nextDue??'作成済み請求に予定なし'}</dd></div><div><dt>未決済残額（税込）</dt><dd>{yen(view.outstanding)}<small>うち正式未収：{yen(view.arrears)}</small></dd></div></dl>
  <LedgerCard siteId={siteId} canChange={!view.ended||view.outstanding>0}/>
- <section className="admin-card"><h2>請求・支払い履歴</h2><p>利用月の翌月20日が通常決済日です。20日・25日の失敗は再請求待ちで、最終5日の失敗確定後に正式未収へ計上します。結果不明・処理中は確定失敗としません。</p><div className="customer-table-scroll"><table><thead><tr><th>利用月</th><th>税込請求額</th><th>通常決済日</th><th>入金累計</th><th>返金</th><th>請求減額</th><th>残額</th><th>状態</th></tr></thead><tbody>{[...view.invoices].reverse().map(i=><tr key={i.id}><td>{i.period.slice(0,7)}</td><td>{yen(i.price.grossYen)}</td><td>{i.dueOn}</td><td>{yen(i.paidYen)}</td><td>{yen(i.refundedYen)}</td><td>{yen(i.creditedYen)}</td><td>{yen(i.balanceYen)}</td><td>{i.label}</td></tr>)}</tbody></table></div>{!view.invoices.length&&<p>請求履歴はありません。</p>}{view.arrearsCount>0&&<p>正式未収の自己支払いはStripe接続後に利用可能です。現時点では課金処理は実行しません。</p>}</section></>}
- <LedgerDocuments siteId={siteId}/></>}
+ {view.role==='customer'&&view.notices.length>0&&<section className="admin-card"><h2>未収に関するお知らせ</h2>
+  {view.notices.map(notice=><article key={notice.id}><h3>{notice.kind==='suspend'?'公開停止の事前通知':'強制解約の事前通知'}</h3>
+   <time dateTime={notice.publishedAt}>{new Date(notice.publishedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</time>
+   <p>{notice.reason}</p></article>)}
+ </section>}
+ {sandboxArrears&&view.role==='customer'&&view.invoices.filter(invoice=>invoice.formalArrears&&invoice.state==='issued').map(invoice=>
+  <SandboxArrearsPayment key={invoice.id} siteId={siteId} invoice={invoice} refresh={refresh}/>)}
+ {view.invoices.length>0&&<dl className="customer-payment-overview" aria-label="このHPの入金集計">
+ <div><dt>入金累計</dt><dd>{yen(view.receivedYen)}</dd></div>
+ <div><dt>返金累計</dt><dd>{yen(view.returnedYen)}</dd></div>
+ <div><dt>返金差引後の入金</dt><dd>{yen(view.netReceivedYen)}</dd></div>
+ </dl>}
+ <section className="admin-card"><h2>請求・支払い履歴</h2><p>利用月の翌月20日が通常決済日です。20日・25日の失敗は再請求待ちで、最終5日の失敗確定後に正式未収へ計上します。結果不明・処理中は確定失敗としません。</p><div className="customer-table-scroll"><table><thead><tr><th>利用月</th><th>税込請求額</th><th>通常決済日</th><th>入金累計</th><th>返金</th><th>請求減額</th><th>残額</th><th>状態</th></tr></thead><tbody>{[...view.invoices].reverse().map(i=><tr key={i.id}><td>{i.period.slice(0,7)}</td><td>{yen(i.price.grossYen)}</td><td>{i.dueOn}</td><td>{yen(i.paidYen)}</td><td>{yen(i.refundedYen)}</td><td>{yen(i.creditedYen)}</td><td>{yen(i.balanceYen)}</td><td>{i.label}</td></tr>)}</tbody></table></div>{!view.invoices.length&&<p>請求履歴はありません。</p>}{view.arrearsCount>0&&!sandboxArrears&&<p>正式未収の自己支払いはStripe接続後に利用可能です。現時点では課金処理は実行しません。</p>}</section></>}
+ <div id="ledger-documents"><LedgerDocuments siteId={siteId}/></div></>}
  {unknown&&<button className="admin-btn" disabled={busy} onClick={()=>void reconcile()}>操作結果を再確認</button>}
  </section>;
 }

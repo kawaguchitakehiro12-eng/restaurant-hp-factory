@@ -15,6 +15,14 @@ function record(value:DocumentFileV1,identity:ArchiveIdentityV1){
 }
 function pdf(bytes:Uint8Array){if(!(bytes instanceof Uint8Array)||bytes.length<10||bytes.length>10000000||Buffer.from(bytes.subarray(0,5)).toString('ascii')!=='%PDF-'||!Buffer.from(bytes.subarray(-100)).toString('ascii').includes('%%EOF'))throw Error('DOCUMENT_ARCHIVE_PDF');return bytes;}
 function matches(bytes:Uint8Array,value:DocumentFileV1){pdf(bytes);if(bytes.length!==value.byte_size||hash(bytes)!==value.pdf_sha)throw Error('DOCUMENT_ARCHIVE_INTEGRITY');return bytes;}
+export async function loadVerifiedOriginalPdfV1(identity:ArchiveIdentityV1,repository:DocumentArchiveRepositoryV1,store:PrivateDocumentStoreV1){
+ if(store.kind!=='private-documents')throw Error('DOCUMENT_PRIVATE_STORE_REQUIRED');
+ const saved=await repository.read();
+ if(!saved||record(saved,identity).state!=='verified')throw Error('DOCUMENT_ORIGINAL_PENDING');
+ const bytes=await store.get(saved.object_key);
+ if(!bytes)throw Error('DOCUMENT_ORIGINAL_MISSING');
+ return new Uint8Array(matches(bytes,saved));
+}
 /** Original bytes are authoritative. Missing/corrupt verified objects are never silently regenerated. */
 export async function archiveOriginalPdfV1(identity:ArchiveIdentityV1,repository:DocumentArchiveRepositoryV1,store:PrivateDocumentStoreV1,produce:()=>Promise<Uint8Array>){
  if(store.kind!=='private-documents')throw Error('DOCUMENT_PRIVATE_STORE_REQUIRED');

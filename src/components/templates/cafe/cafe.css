@@ -1663,3 +1663,233 @@
 .cafe-template .cafe-gallery-mosaic--compact .cafe-gallery-cell { aspect-ratio:4/3; min-height:0; height:auto; }
 .cafe-template .cafe-ledger-name { flex:1 1 auto; min-width:0; text-wrap:pretty; line-break:strict; letter-spacing:0.025em; }
 .cafe-template .cafe-ledger-dots { flex:0 0 0.75rem; min-width:0; }
+
+/* ================================================================
+   Quality pass (CSS-only)
+   - 日本語は文節単位で折り返し、1文字だけの孤立改行を抑制
+   - 淡色背景上の木目色/灰色文字のコントラスト改善
+   - 9〜10pxの極小英字ラベルを11px以上へ
+   - 長い品名・価格・店名でも崩れない（価格は必要時のみ次行へ）
+   - 装飾ウォーターマークが見出しの可読性を損なわないよう淡く
+   ================================================================ */
+.cafe-template {
+  --cafe-wood: #7a6247;
+  --cafe-light: #67625b;
+  --cafe-section-py: clamp(3.75rem, 10vw, 8.5rem);
+  word-break: normal;
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+/* Header: long store names use two lines instead of "…" */
+.cafe-template .cafe-header-logo {
+  display: -webkit-box;
+  max-width: min(62vw, 22rem);
+  font-size: clamp(1rem, 4.2vw, 1.25rem);
+  line-height: 1.3;
+  white-space: normal;
+  text-overflow: clip;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Headings & hero */
+.cafe-template .cafe-heading-title,
+.cafe-template .cafe-news-heading,
+.cafe-template .cafe-map-title,
+.cafe-template .cafe-gallery-intro-title,
+.cafe-template .cafe-footer-message,
+.cafe-template .cafe-concept-title {
+  text-wrap: balance;
+}
+
+.cafe-template .cafe-hero-name {
+  font-size: clamp(2.25rem, 9.5vw, 4.75rem);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+@media (min-width: 640px) {
+  .cafe-template .cafe-hero-name {
+    font-size: clamp(2.75rem, 7vw, 4.75rem);
+  }
+}
+
+.cafe-template .cafe-hero-tagline,
+.cafe-template .cafe-heading-sub,
+.cafe-template .cafe-concept-lead,
+.cafe-template .cafe-concept-text,
+.cafe-template .cafe-concept-point,
+.cafe-template .cafe-popular-desc,
+.cafe-template .cafe-ledger-desc,
+.cafe-template .cafe-gallery-intro-desc,
+.cafe-template .cafe-news-title,
+.cafe-template .cafe-news-excerpt,
+.cafe-template .cafe-news-lead,
+.cafe-template .cafe-info-value,
+.cafe-template .cafe-map-address,
+.cafe-template .cafe-map-access {
+  text-wrap: pretty;
+}
+
+.cafe-template .cafe-heading-en-large {
+  color: rgba(138, 115, 88, 0.15);
+}
+
+/* Minimum readable size for small English labels (11px+) */
+.cafe-template .cafe-link-sublabel,
+.cafe-template .cafe-hero-scroll span,
+.cafe-template .cafe-concept-photo-caption,
+.cafe-template .cafe-popular-badge,
+.cafe-template .cafe-ledger-en,
+.cafe-template .cafe-drink-aside-vert,
+.cafe-template .cafe-gallery-intro-kicker,
+.cafe-template .cafe-news-category,
+.cafe-template .cafe-news-aside-label,
+.cafe-template .cafe-news-aside-vert,
+.cafe-template .cafe-info-label-en,
+.cafe-template .cafe-map-meta-label,
+.cafe-template .cafe-footer-name-en,
+.cafe-template .cafe-footer-copy,
+.cafe-template .cafe-mobile-cta-kicker {
+  font-size: 0.6875rem;
+}
+
+.cafe-template .cafe-footer-copy {
+  color: #6f6a63;
+}
+
+.cafe-template .cafe-drink-aside-vert,
+.cafe-template .cafe-news-aside-vert {
+  color: rgba(44, 42, 39, 0.6);
+}
+
+.cafe-template .cafe-mobile-cta-kicker {
+  color: rgba(122, 98, 71, 0.9);
+}
+
+.cafe-template .cafe-mobile-cta-link {
+  font-size: 0.75rem;
+  color: rgba(44, 42, 39, 0.82);
+}
+
+.cafe-template .cafe-mobile-cta-link--primary {
+  color: var(--cafe-wood);
+}
+
+/* Menu rows (popular / ledger): name + price never squeeze each other */
+.cafe-template .cafe-ledger-name,
+.cafe-template .cafe-popular-name {
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.cafe-template .cafe-ledger-name {
+  flex: 0 1 auto;
+  letter-spacing: 0.05em;
+}
+
+.cafe-template .cafe-ledger-dots {
+  flex: 1 1 1rem;
+  min-width: 1rem;
+}
+
+/* The price keeps its own width; when name + price do not fit, the price
+   drops to its own right-aligned line instead of breaking mid-number. */
+.cafe-template .cafe-ledger-line,
+.cafe-template .cafe-popular-leader {
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+}
+
+.cafe-template .cafe-ledger-name,
+.cafe-template .cafe-popular-name {
+  max-width: 100%;
+}
+
+.cafe-template .cafe-ledger-price,
+.cafe-template .cafe-popular-price {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin-left: auto;
+  text-align: right;
+  overflow-wrap: break-word;
+}
+
+/* Registered-content (.managed-store) turns the ledger into a two-column grid with
+   nowrap rows; the triple-class prefix keeps the same safe wrapping there. */
+.cafe-template.cafe-template.cafe-template .cafe-ledger-line {
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+}
+
+.cafe-template.cafe-template.cafe-template .cafe-ledger-name {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.cafe-template.cafe-template.cafe-template .cafe-ledger-price {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin-left: auto;
+  white-space: normal;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .cafe-template.cafe-template.cafe-template .cafe-ledger {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Hero hours: "OPEN" keeps its own width when the hours text is long */
+.cafe-template .cafe-hero-hours {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.cafe-template .cafe-hero-hours span {
+  min-width: 0;
+  overflow-wrap: normal;
+}
+
+/* Hero name: size follows the split panel so a 7-character name stays on one line */
+@media (min-width: 1024px) {
+  .cafe-template .cafe-hero-name {
+    font-size: clamp(2.75rem, 4.2vw, 4.25rem);
+  }
+}
+
+@media (min-width: 1600px) {
+  .cafe-template .cafe-hero-copy {
+    max-width: 34rem;
+  }
+}
+
+/* News dates: the date column grows to fit "2026-12-01" style entries */
+.cafe-template .cafe-news-date-pri {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.cafe-template .cafe-news-dateblock {
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .cafe-template .cafe-news-item {
+    grid-template-columns: fit-content(11rem) minmax(0, 1fr);
+  }
+
+  .cafe-template .cafe-news-dateblock {
+    min-width: 6rem;
+  }
+
+  .cafe-template .cafe-news-date-pri {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+  }
+}
+
+.cafe-template .demo-sample-label {
+  font-size: 0.6875rem;
+}

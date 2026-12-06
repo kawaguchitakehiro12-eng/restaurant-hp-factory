@@ -8,6 +8,7 @@ export type CustomerSite = {
   name: string;
   publishStatus: string;
   contractStatus?: string;
+  editHeld?: boolean;
   monthlyFee: number | null;
   contractStartDate: string | null;
   minimumTermEndDate: string | null;

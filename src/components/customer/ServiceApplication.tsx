@@ -34,7 +34,7 @@ function ApplicationForm({token}:{token:string}){
    const next=body.data as Snapshot,received=parseApplicationProfile(next.draft,next.email);
    if(JSON.stringify(received)!==JSON.stringify(submitted)||next.revision<=snapshot.revision)throw Error('APPLICATION_SAVE_UNKNOWN');
    setSnapshot(next);setProfile(received);setDirty(false);pending.current=null;
-   setMessage(complete?'申込情報を保存・確認しました。規約とカード登録の接続準備中のため、申込完了・契約成立にはなっていません。':'サーバーに下書きを保存しました。契約は成立していません。');
+   setMessage(complete?'申込情報を保存しました。続いて契約条件を確認してください。':'サーバーに下書きを保存しました。契約は成立していません。');
   }catch{setBlocked(true);setMessage('保存結果が不明です。入力は保持しています。「保存結果を再確認」で照合し、自動再送はしないでください。');}
   finally{flight.current=false;setBusy(false);}
  }
@@ -45,16 +45,16 @@ function ApplicationForm({token}:{token:string}){
   }catch{setMessage('保存結果をまだ確認できません。入力を控え、自動再送せず時間をおいて確認してください。');}finally{flight.current=false;setBusy(false);}
  }
  return <main className="admin-root" style={{padding:24}}><section className="admin-card" style={{maxWidth:760,margin:'0 auto',padding:24}}>
-  <h1>SAKUPAGE 専用申込</h1><p>Preview検証用・申込情報の下書き保存段階です。実契約・実課金は行いません。</p><p role="status" aria-live="polite">{token?message:'有効な専用申込URLから開いてください。'}</p>
+  <h1>SAKUPAGE 専用申込</h1><p>Preview検証用です。この画面で実契約・実課金は発生しません。</p><p role="status" aria-live="polite">{token?message:'有効な専用申込URLから開いてください。'}</p>
   {loginRequired&&token&&<Link className="admin-btn admin-btn--primary" href={'/customer/login#application='+token}>認証済みの顧客アカウントでログイン</Link>}
   {snapshot&&profile&&<><h2>{snapshot.storeName}</h2><p>このURLの有効期限：{new Date(snapshot.expiresAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}（日本時間）</p>
   <form onSubmit={event=>{event.preventDefault();void save(false);}} style={{display:'grid',gap:16}}>
    <label>契約者区分<select className="admin-form-select" value={profile.kind} disabled={busy||blocked} onChange={e=>{setProfile({...profile,kind:e.target.value});setDirty(true);}}><option value="">選択してください</option><option value="sole">個人事業主</option><option value="corporation">法人</option></select></label>
    {APPLICATION_FIELDS.filter(k=>k!=='kind'&&(profile.kind==='corporation'||!['legalName','corporateNumber'].includes(k))).map(k=><label key={k} style={{display:'grid',gap:6}}>{labels[k]}<input className="admin-form-input" type={k==='email'?'email':'text'} maxLength={['address','storeAddress'].includes(k)?1000:254} value={profile[k]} disabled={busy||blocked||k==='email'} onChange={e=>{setProfile({...profile,[k]:e.target.value});setDirty(true);}}/></label>)}
    <div style={{display:'flex',gap:12,flexWrap:'wrap'}}><button className="admin-btn admin-btn--primary" type="submit" disabled={busy||blocked}>下書きを保存</button><button className="admin-btn" type="button" disabled={busy||blocked} onClick={()=>void save(true)}>申込情報を確認</button></div>
-  </form><p>1店舗あたり月額2,980円（税別）／3,278円（税込）。初期費用なし・初月日割りなし・最低利用期間6か月、最低総額19,668円（税込）。契約時はカード確認のみで即時決済しません。</p>
-  <p>規約同意・カード登録・有効性確認がすべて完了するまで契約は成立しません。現在はその接続を準備中です。</p>
-  {!dirty&&!blocked&&!busy&&<ApplicationTermsReview key={snapshot.revision} token={token} revision={snapshot.revision}/>}
+  </form><p>初期費用なし・初月日割りなし・最低利用期間6か月。料金は保存済みの申込情報に対する契約条件で確認できます。契約時はカード確認のみで即時決済しません。</p>
+  <p>契約成立には規約同意・カード登録・有効性確認が必要です。</p>
+  {!dirty&&!blocked&&!busy&&<ApplicationTermsReview key={snapshot.revision} token={token} revision={snapshot.revision} corporate={profile.kind==='corporation'}/>}
   {blocked&&<button className="admin-btn" type="button" disabled={busy} onClick={()=>void reconcile()}>保存結果を再確認</button>}</>}
  </section></main>;
 }

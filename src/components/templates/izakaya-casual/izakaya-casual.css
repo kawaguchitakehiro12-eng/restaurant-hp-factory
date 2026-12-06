@@ -1580,3 +1580,150 @@
 /* User-entered English tokens must wrap within narrow grid/flex tracks. */
 .izakaya-casual-template { overflow-wrap:anywhere; }
 .izakaya-casual-template .izk-header-logo { display:block; min-width:0; max-width:min(50vw,22rem); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+
+/* ================================================================
+   Quality pass (CSS-only)
+   - 日本語の文節折り返し／孤立改行の抑制
+   - 極小ラベル・低コントラスト文字の改善
+   - 長い店名・品名・価格でも崩れない（価格は必要時のみ次行へ）
+   - .managed-store（登録内容表示）の上書きより強い詳細度で同じ挙動を保証
+   ================================================================ */
+.izakaya-casual-template {
+  word-break: normal;
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+/* Header: long store names use two lines instead of "…" */
+.izakaya-casual-template .izk-header-logo {
+  display: -webkit-box;
+  max-width: min(62vw, 22rem);
+  font-size: clamp(1rem, 4.2vw, 1.15rem);
+  line-height: 1.3;
+  white-space: normal;
+  text-overflow: clip;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Headings & copy */
+.izakaya-casual-template .izk-hero-name,
+.izakaya-casual-template .izk-heading-title,
+.izakaya-casual-template .izk-footer-name,
+.izakaya-casual-template .izk-menu-line-name,
+.izakaya-casual-template .izk-hero-catch {
+  text-wrap: balance;
+}
+
+.izakaya-casual-template .izk-heading-sub,
+.izakaya-casual-template .izk-menu-line-description,
+.izakaya-casual-template .izk-hero .registered-subcopy,
+.izakaya-casual-template .registered-topic-body,
+.izakaya-casual-template .izk-footer-copy,
+.izakaya-casual-template .izk-access-facts dd,
+.izakaya-casual-template dd {
+  text-wrap: pretty;
+}
+
+/* Hero sub copy: a compact chip instead of a full-width black bar */
+.izakaya-casual-template.izakaya-casual-template.izakaya-casual-template .izk-hero .registered-subcopy {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.7;
+}
+
+/* Spotlight tiles: name wraps inside the tile, price follows on its own line when tight */
+.izakaya-casual-template .izk-menu-spot figcaption {
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.5rem;
+  padding: 1.25rem 0.75rem 0.65rem;
+  background: linear-gradient(180deg, transparent, rgba(20, 18, 16, 0.9) 55%);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.izakaya-casual-template .izk-menu-spot figcaption span {
+  flex: 1 1 5rem;
+  min-width: 0;
+  max-height: 4.2em;
+  overflow: hidden;
+  word-break: normal;
+  line-break: auto;
+  text-wrap: balance;
+}
+
+.izakaya-casual-template .izk-menu-spot figcaption em {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin-left: auto;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 639px) {
+  .izakaya-casual-template .izk-menu-spot figcaption {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 0.8125rem;
+    padding-inline: 0.6rem;
+  }
+
+  .izakaya-casual-template .izk-menu-spot figcaption span {
+    flex: 0 1 auto;
+    max-width: 100%;
+    max-height: 2.8em;
+  }
+
+  .izakaya-casual-template .izk-menu-spot figcaption em {
+    margin-left: 0;
+  }
+}
+
+/* Small labels */
+.izakaya-casual-template .demo-sample-label {
+  font-size: 0.6875rem;
+}
+
+.izakaya-casual-template .izk-footer-name-en {
+  opacity: 0.75;
+}
+
+.izakaya-casual-template .izk-footer-copy {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+/* Menu rows: name + price share a line when they fit; otherwise the price
+   drops to its own right-aligned line instead of squeezing the name.
+   Triple-class prefix outranks the .managed-store grid override. */
+.izakaya-casual-template.izakaya-casual-template.izakaya-casual-template .izk-menu-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 1rem;
+}
+
+.izakaya-casual-template.izakaya-casual-template.izakaya-casual-template .izk-menu-line-name {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.izakaya-casual-template.izakaya-casual-template.izakaya-casual-template .izk-menu-line-price {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin-left: auto;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: right;
+}
+
+.izakaya-casual-template.izakaya-casual-template.izakaya-casual-template .izk-menu-line-description {
+  flex: 1 1 100%;
+  order: 3;
+}
+
+@media (min-width: 768px) and (max-width: 899px) {
+  .izakaya-casual-template.izakaya-casual-template.izakaya-casual-template .izk-menu-lines {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,31 @@
+import Link from 'next/link';
+import {notFound} from 'next/navigation';
+import {operatorDirectoryPreviewEnabled,providerIdentityPreviewEnabled} from '@/lib/service-ledger/config';
+import {getOperatorAuth} from '@/lib/auth/operator';
+import {createAdminDbClient} from '@/lib/supabase/admin';
+import {readMaintenanceWindow} from '@/lib/service-ledger/maintenance-v1';
+import {ImageRecoveryStatus} from '@/components/admin/ImageRecoveryStatus';
+
+const maintenanceLabels={disabled:'無効',invalid:'設定エラー・新規操作を停止',scheduled:'開始予定',active:'実施中',ended:'終了済み'};
+const jst=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'medium',timeStyle:'short'});
+
+export default async function Page(){
+ if(!operatorDirectoryPreviewEnabled())notFound();
+ const auth=await getOperatorAuth();
+ if(auth.status!=='ok')notFound();
+ const {data,error}=await createAdminDbClient().from('service_staff').select('role').eq('user_id',auth.user.id).eq('active',true).maybeSingle();
+ if(error||data?.role!=='owner')notFound();
+ const maintenance=readMaintenanceWindow();
+ return <section className="admin-card"><h1>運営設定</h1><ul>
+  {providerIdentityPreviewEnabled()&&<li><Link href="/admin/settings/provider">サービス提供事業者</Link></li>}
+  <li><Link href="/admin/security">二要素認証と再認証</Link></li>
+  <li><Link href="/admin/operations/scheduler">定期処理の実行履歴と結果確認</Link></li>
+  <li><Link href="/admin/sites">公開状態と検証サイト</Link></li>
+ </ul><section>
+  <h2>検証用の決済メンテナンス</h2>
+  <p>新規カード登録・顧客支払い {maintenanceLabels[maintenance.state]}</p>
+  {'start' in maintenance&&maintenance.start&&maintenance.end&&<p>
+   <time dateTime={maintenance.start}>{jst.format(new Date(maintenance.start))}</time> ～ <time dateTime={maintenance.end}>{jst.format(new Date(maintenance.end))}</time>（日本時間）
+  </p>}
+ </section>{process.env.SALES_IMAGE_RECOVERY_STATUS_ENABLED==='true'&&<ImageRecoveryStatus/>}</section>;
+}

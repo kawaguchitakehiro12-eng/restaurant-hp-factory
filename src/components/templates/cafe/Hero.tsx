@@ -42,7 +42,7 @@ export function Hero({ data }: HeroProps) {
 
       <div className="cafe-hero-media-wrap">
         <div className="cafe-hero-media">
-          <FlexibleImageFill src={activeHero} alt={`${store.name}の店内`} priority className={`cafe-image-fill cafe-image-fill--hero ${fitClass} ${positionClass}${heroFit === "contain" ? " bg-[var(--cafe-milk)]" : ""}`} sizes="(max-width: 1024px) 100vw, 58vw"/>
+          <FlexibleImageFill direct src={activeHero} alt={`${store.name}の店内`} priority className={`cafe-image-fill cafe-image-fill--hero ${fitClass} ${positionClass}${heroFit === "contain" ? " bg-[var(--cafe-milk)]" : ""}`} sizes="(max-width: 1024px) 100vw, 58vw"/>
           {heroImageIsSample ? (<SampleLabel className="demo-sample-label--image demo-sample-label--hero"/>) : null}
           <div className="cafe-hero-media-grade" aria-hidden/>
           <div className="cafe-hero-media-grain" aria-hidden/>

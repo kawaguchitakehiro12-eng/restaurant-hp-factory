@@ -1,4 +1,5 @@
-import {hpContentV3Enabled} from '@/lib/service-ledger/config';
+import {customerPublicationPreviewEnabled,hpContentV3Enabled} from '@/lib/service-ledger/config';
+import {productPublicationIssues} from '@/lib/stores/hp-product';
 import {compactCustomerBody} from '@/lib/data/site-save-transport';
 import {expandCustomerBody,compactCustomerReceipt} from '@/lib/data/site-save-transport';
 import {productWriteBlocked} from '@/lib/stores/hp-product-gate';
@@ -14,6 +15,7 @@ import { createAdminDbClient } from "@/lib/supabase/admin";
 import { isSameOriginRequest } from "@/lib/auth/request-origin";
 
 const headers={"Cache-Control":"private, no-store"};
+const editHeld=()=>NextResponse.json({error:"現在、ホームページの編集は運営側で一時停止しています。"},{status:423,headers});
 function failure(error:unknown) {
   if(error instanceof CustomerAccessError) return NextResponse.json({error:error.status===401?"ログインし直してください。":error.status===404?"店舗が見つかりません。":"現在接続できません。"},{status:error.status,headers});
   if(error instanceof CustomerInputError) return NextResponse.json({error:error.message},{status:400,headers});
@@ -30,6 +32,7 @@ export async function PATCH(request:Request,{params}:Context) {
   if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return NextResponse.json({error:"JSON形式で送信してください。"},{status:415,headers});
   const user=await requireCustomerUser(),slug=(await params).slug;
   const current=await getCustomerSite(user.id,slug);
+  if(current.editHeld)return editHeld();
   if(!customerAccess(current).edit)return NextResponse.json({error:"契約終了後はホームページを編集できません。"},{status:403,headers});
   const max=4_000_000;
   if(Number(request.headers.get("content-length")??0)>max) return NextResponse.json({error:"画像を減らすか小さくしてください。"},{status:413,headers});
@@ -42,6 +45,10 @@ export async function PATCH(request:Request,{params}:Context) {
   if(compact&&(body as Record<string,unknown>).revision!==current.revision)return NextResponse.json({error:"別の画面で更新されています。再読み込みしてください。"},{status:409,headers});
   let expanded;try{expanded=expandCustomerBody(body as Record<string,unknown>,current)}catch{throw new CustomerInputError("保存形式・写真参照を確認してください。");}
   const save=parseCustomerSave(expanded);
+  if(customerPublicationPreviewEnabled(current.id)&&current.publishStatus==='published'){
+   const issues=productPublicationIssues(current.name,save.content);
+   if(issues.length)return NextResponse.json({error:'公開中の内容は保持しました。入力してください。 '+issues.join('、')},{status:422,headers});
+  }
   if(productWriteBlocked(save.content,current.content))throw new CustomerInputError("新しいHP仕様の保存はDB互換性承認後に有効化します。");
   if(mediaDevelopmentEnabled())save.content=await prepareDevelopmentContent(save.content,user.id,current.id) as CustomerContent;
   await assertCustomerMedia(save.content,current.id);
@@ -51,6 +58,8 @@ export async function PATCH(request:Request,{params}:Context) {
   const db=createAdminDbClient();
   const {error}=hpContentV3Enabled()?await db.rpc('save_hp_content_delta_v3',{p_actor:user.id,p_id:current.id,p_expected_updated_at:save.revision,p_site_patch:{},p_content_patch:(compactCustomerBody(save.content,current) as {contentPatch?:unknown}).contentPatch??{}}):await db.rpc("save_customer_site_content",{p_user_id:user.id,p_slug:slug,p_content:save.content,p_expected_updated_at:save.revision});
   if(error){
+    if(error.code==='PT423')return editHeld();
+    if(error.code==='PT422')return NextResponse.json({error:"公開中の内容は保持しました。必須項目を確認してください。"},{status:422,headers});
     if(["PT409","40001"].includes(error.code))return NextResponse.json({error:"別の画面で更新されています。再読み込みしてから編集してください。"},{status:409,headers});
     if(error.code==="42501")throw new CustomerAccessError(404);
     throw new CustomerAccessError(503);

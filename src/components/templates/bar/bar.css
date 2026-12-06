@@ -1638,3 +1638,135 @@
 /* User-entered English tokens must wrap within narrow grid/flex tracks. */
 .bar-template { overflow-wrap:anywhere; }
 .bar-template .bar-header-logo { display:block; min-width:0; max-width:min(50vw,22rem); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+
+/* ================================================================
+   Quality pass (CSS-only)
+   - 日本語は文節単位で折り返し、孤立改行を抑制
+   - 9〜10pxの極小ラベルを11px以上へ／暗背景上の淡色文字を読みやすく
+   - 長い品名・価格・店名でも崩れない（価格は必要時のみ次行へ）
+   - .managed-store（登録内容表示）の上書きより強い詳細度で同じ挙動を保証
+   ================================================================ */
+.bar-template {
+  --bar-dim: #968d81;
+  word-break: normal;
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+/* Header: long store names use two lines instead of "…" */
+.bar-template .bar-header-logo {
+  display: -webkit-box;
+  max-width: min(62vw, 22rem);
+  font-size: clamp(1rem, 4.2vw, 1.2rem);
+  line-height: 1.3;
+  white-space: normal;
+  text-overflow: clip;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Headings & copy */
+.bar-template .bar-heading-title,
+.bar-template .bar-news-heading,
+.bar-template .bar-access-title,
+.bar-template .bar-space-title,
+.bar-template .bar-concept-title,
+.bar-template .bar-cocktail-name-en {
+  text-wrap: balance;
+}
+
+.bar-template .bar-hero-tagline,
+.bar-template .bar-heading-sub,
+.bar-template .bar-concept-lead,
+.bar-template .bar-concept-text,
+.bar-template .bar-concept-point,
+.bar-template .bar-space-desc,
+.bar-template .bar-news-title,
+.bar-template .bar-news-item .registered-topic-body,
+.bar-template .bar-access-address,
+.bar-template .bar-access-station {
+  text-wrap: pretty;
+}
+
+/* Hero hours: "OPEN" keeps its own width when the hours text is long */
+.bar-template .bar-hero-hours {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.bar-template .bar-hero-hours span {
+  min-width: 0;
+  overflow-wrap: normal;
+}
+
+/* Minimum readable size for small English labels (11px+) */
+.bar-template .bar-concept-photo-cap,
+.bar-template .bar-footer-name-en,
+.bar-template .bar-footer-copy,
+.bar-template .bar-hero-scroll span,
+.bar-template .bar-mobile-cta-kicker,
+.bar-template .bar-news-category,
+.bar-template .bar-space-stat-label,
+.bar-template .bar-access-meta-row dt,
+.bar-template .demo-sample-label {
+  font-size: 0.6875rem;
+}
+
+.bar-template .bar-food-aside-line {
+  font-size: 0.75rem;
+}
+
+.bar-template .bar-footer-copy {
+  color: var(--bar-dim);
+}
+
+.bar-template .bar-mobile-cta-link {
+  font-size: 0.75rem;
+  color: rgba(235, 230, 220, 0.84);
+}
+
+.bar-template .bar-mobile-cta-kicker {
+  color: rgba(212, 179, 106, 0.88);
+}
+
+.bar-template .bar-mobile-cta-link--primary {
+  color: var(--bar-gold);
+}
+
+.bar-template .bar-drinks-aside-bg {
+  font-size: clamp(3rem, 5vw, 5.5rem);
+  white-space: nowrap;
+}
+
+/* Menu rows: when name + price do not fit, the price drops to its own
+   right-aligned line. Triple-class prefix outranks .managed-store overrides
+   (flex:1 name + nowrap price), which squeezed long names into slivers. */
+.bar-template.bar-template.bar-template .bar-cocktail-leader,
+.bar-template.bar-template.bar-template .bar-food-leader {
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+}
+
+.bar-template.bar-template.bar-template .bar-cocktail-name {
+  flex: 0 1 auto;
+  max-width: 100%;
+  text-wrap: balance;
+}
+
+.bar-template.bar-template.bar-template .bar-cocktail-price,
+.bar-template.bar-template.bar-template .bar-food-price {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin-left: auto;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: right;
+}
+
+@media (min-width: 768px) and (max-width: 899px) {
+  .bar-template.bar-template.bar-template .bar-cocktail-book {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

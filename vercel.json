@@ -1,1 +1,10 @@
-{"framework":"nextjs","installCommand":"node --version","buildCommand":"node .verification/mail-registration-stop.cjs","git":{"deploymentEnabled":{"verify/mail-delivery-20261204":false}}}
+{
+  "buildCommand": "node scripts/preview/provider-build.cjs",
+  "git": {
+    "deploymentEnabled": {
+      "verify/mail-delivery-20261204": false
+    }
+  },
+  "framework": "nextjs",
+  "installCommand": "npm ci"
+}

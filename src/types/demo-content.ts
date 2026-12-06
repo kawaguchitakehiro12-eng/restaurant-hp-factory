@@ -18,6 +18,7 @@ export type DemoBasicInfo = {
   subCopyLines: string[];
   concept: string;
   address: string;
+  postalCode?: string;
   phone: string;
   businessHours: string;
   weekdayHours: string;
@@ -119,6 +120,7 @@ export function createEmptyDemoContent(): DemoSiteContent {
       closedDays: "",
       access: "",
       mapEmbedUrl: "",
+      postalCode: "",
       instagramUrl: "",
       reservationUrl: "",
     },

@@ -1,4 +1,5 @@
 import {ledgerContractAvailability} from '@/lib/service-ledger/availability';
+import {emergencyEditPreviewEnabled} from '@/lib/service-ledger/config';
 import {isAuthUnavailable} from "@/lib/auth/service-error";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { createAdminDbClient } from "@/lib/supabase/admin";
@@ -40,5 +41,10 @@ export async function getCustomerSite(userId:string,slug:string):Promise<Custome
   if(!data)throw new CustomerAccessError(404);
   const site=toCustomerSite(data as unknown as Row);
   try{const availability=await ledgerContractAvailability(site.id);if(availability?.ended)return {...site,contractStatus:"ended",publishStatus:"suspended"};if(availability?.pending)return {...site,contractStatus:"demo",publishStatus:"draft"};}catch{throw new CustomerAccessError(503);}
+  if(emergencyEditPreviewEnabled(site.id)){
+    const {data:held,error:holdError}=await createAdminDbClient().rpc('sales_customer_edit_held_v1',{p_actor:userId,p_site:site.id});
+    if(holdError||typeof held!=='boolean')throw new CustomerAccessError(503);
+    return {...site,editHeld:held};
+  }
   return site;
 }

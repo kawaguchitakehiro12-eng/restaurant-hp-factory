@@ -3,7 +3,7 @@ import {resolveMinimumTermMonths} from "@/lib/admin/minimum-term";
 import {readOperatorJson,OperatorInputError} from "@/lib/api/operator-input";
 import {NextResponse} from "next/server";
 import {isSameOriginRequest} from "@/lib/auth/request-origin";
-import {getOperatorAuth} from "@/lib/auth/operator";
+import {getOperatorAuth,legacyOperatorDenial} from "@/lib/auth/operator";
 import {createAdminDbClient,createAdminAuthClient} from "@/lib/supabase/admin";
 import {getDemoSiteRepository,getCustomerRepository} from "@/lib/repositories";
 import {isValidEmail,isValidSlug,normalizeSlug,addCalendarMonths} from "@/lib/admin/form-utils";
@@ -21,6 +21,7 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
  try {
   if(!isSameOriginRequest(request))return reply("リクエスト元を確認できません。",403);
   const auth=await getOperatorAuth();if(auth.status!=="ok")return reply("運営者ログインが必要です。",auth.status==="unavailable"?503:auth.status==="unauthenticated"?401:403);
+  const denied=await legacyOperatorDenial(auth.user.id);if(denied)return denied;
   if(process.env.NODE_ENV==="production"&&process.env.OPERATOR_ATOMIC_WRITES_ENABLED!=="true")return reply("承認済みDB設定の確認が必要です。",503);
   if(process.env.SAKUPAGE_INTERNAL_LEGACY_TEST!=="true"||process.env.NODE_ENV==="production")return reply("カード確認を含む新しい申込フローを使用してください。/admin/operations で準備状況を確認できます。",409);
   if(!request.headers.get("content-type")?.startsWith("application/json"))return reply("JSON形式で送信してください。",415);

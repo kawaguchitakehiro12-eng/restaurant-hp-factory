@@ -7,6 +7,7 @@ type IzakayaFillImageProps = {
   sizes?: string;
   priority?: boolean;
   background?: boolean;
+  direct?: boolean;
 };
 
 /**
@@ -20,6 +21,7 @@ export function IzakayaFillImage({
   sizes = "100vw",
   priority = false,
   background = false,
+  direct = false,
 }: IzakayaFillImageProps) {
   return (
     <div className="izk-fill-abs" style={{ position: "absolute", inset: 0 }}>
@@ -30,6 +32,7 @@ export function IzakayaFillImage({
         sizes={sizes}
         priority={priority}
         background={background}
+        direct={direct}
       />
     </div>
   );

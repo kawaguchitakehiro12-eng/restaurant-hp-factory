@@ -30,8 +30,19 @@ export function parseHpProduct(value:unknown,content:Pick<DemoSiteContent,'menus
 export function removeCategory(product:HpProduct,id:string):HpProduct{return {...product,categories:product.categories.filter(c=>c.id!==id),menuDetails:Object.fromEntries(Object.entries(product.menuDetails).map(([key,d])=>[key,d.categoryId===id?{...d,categoryId:undefined}:d]))};}
 export function pruneProduct(product:HpProduct,content:Pick<DemoSiteContent,'menus'|'topics'>):HpProduct {const menus=new Set(content.menus.map(m=>m.id)),topics=new Set(content.topics.map(t=>t.id));return {...product,recommendedIds:product.recommendedIds.filter(id=>menus.has(id)),menuDetails:Object.fromEntries(Object.entries(product.menuDetails).filter(([id])=>menus.has(id))),newsDetails:Object.fromEntries(Object.entries(product.newsDetails).filter(([id])=>topics.has(id)))};}
 export function sortedNews(content:Pick<DemoSiteContent,'topics'|'product'>){return content.topics.filter(t=>t.visible&&t.title.trim()).toSorted((a,b)=>Number(Boolean(content.product?.newsDetails[b.id]?.pinned))-Number(Boolean(content.product?.newsDetails[a.id]?.pinned))||b.date.replaceAll('.','-').localeCompare(a.date.replaceAll('.','-'))||a.id.localeCompare(b.id));}
-/** Proposal only: this checker does not alter any existing publication endpoint. */
-export function productPublicationIssues(name:string,content:DemoSiteContent):string[]{const b=content.basicInfo,p=content.product;return [!name.trim()&&'店名',!b.phone.trim()&&'電話番号',!(b.businessHours||b.weekdayHours).trim()&&'営業時間',!b.closedDays.trim()&&'定休日',!b.address.trim()&&'住所',!b.mapEmbedUrl.trim()&&'地図',!(p?.recommendedIds.length&&p.recommendedIds.some(id=>content.menus.some(m=>m.id===id&&m.visible&&m.name.trim())))&&'おすすめメニュー'].filter(Boolean) as string[];}
+export function productPublicationIssues(name:string,content:DemoSiteContent):string[]{
+ const b=content.basicInfo,p=content.product;
+ const images=p?p.heroPhotos.filter(photo=>photo.url.trim()).length:Number(Boolean(content.photos.hero.trim()));
+ return [
+  !name.trim()&&'店舗名',
+  (images<1||images>5)&&'FV画像（1〜5枚）',
+  !b.phone.trim()&&'電話番号',
+  !b.address.trim()&&'住所',
+  ![b.businessHours,b.weekdayHours,b.weekendHours].some(hours=>hours.trim())&&'営業時間',
+  !b.closedDays.trim()&&'定休日',
+  !p?.recommendedIds.some(id=>content.menus.some(menu=>menu.id===id&&menu.visible&&menu.name.trim()))&&'表示対象のおすすめメニュー',
+ ].filter((item):item is string=>Boolean(item));
+}
 /** Public projection: OFF data remains only in storage/editors, not serialized to visitors. */
 export function publicProductContent(content:DemoSiteContent):DemoSiteContent{
  const c=structuredClone(content);delete c.importedPhotos;const p=c.product;if(!p)return c;
