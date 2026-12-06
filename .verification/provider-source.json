@@ -2888,10 +2888,6 @@
     {
       "path": "tsconfig.json",
       "sha256": "72e9cad36160cde46ffe344b6edef4ad7237e1bfb22703d009b1766738d1226c"
-    },
-    {
-      "path": "vercel.json",
-      "sha256": "da098f5531636bed5dae43f28bf5c2b6a23f213daaaa407d67dfacd1f022de14"
     }
   ]
 }
