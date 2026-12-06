@@ -6,6 +6,8 @@ const path=require('node:path');
 const {verifyProviderConnection}=require('./provider-connection-proof.cjs');
 const {scanArtifacts}=require('./scan-artifacts.cjs');
 
+const {stripeApplicationProfile,verifyStripeApplicationAccount}=require('./stripe-application-profile.cjs');
+
 async function main(){
  const root=path.resolve(__dirname,'../..');
  const manifest=JSON.parse(readFileSync(path.join(root,'.verification/provider-source.json'),'utf8'));
@@ -25,10 +27,12 @@ async function main(){
  if(!/^[a-z0-9-]+-git-[a-z0-9-]+\.vercel\.app$/.test(host))throw Error('VERIFY_PROVIDER_HOST');
  const disabled=['STRIPE_SANDBOX_ENABLED','STRIPE_SANDBOX_DISPATCH_ENABLED',
   'STRIPE_SANDBOX_AUTOPAY_ENABLED','STRIPE_SANDBOX_APPLICATION_ENABLED','RESEND_PREVIEW_SEND_ENABLED','SALES_LEDGER_V2_ENABLED'];
- if(disabled.some(key=>p[key]&&p[key]!=='false')||
+ const appProfile=stripeApplicationProfile(p);
+ if(!appProfile&&(disabled.some(key=>p[key]&&p[key]!=='false')||
   (p.DEMO_DELIVERY_MODE&&p.DEMO_DELIVERY_MODE!=='disabled')||
-  (p.SAKUPAGE_COMMERCE_MODE&&p.SAKUPAGE_COMMERCE_MODE!=='disabled'))throw Error('VERIFY_PROVIDER_DISABLED_FLAGS');
+  (p.SAKUPAGE_COMMERCE_MODE&&p.SAKUPAGE_COMMERCE_MODE!=='disabled')))throw Error('VERIFY_PROVIDER_DISABLED_FLAGS');
  await verifyProviderConnection(p);
+ if(appProfile)await verifyStripeApplicationAccount(p);
  console.log('PASS: dedicated Preview connection proof');
  const env={};
  for(const key of ['PATH','HOME','TMPDIR','TEMP','TMP','CI','VERCEL','VERCEL_ENV','VERCEL_GIT_COMMIT_REF','VERCEL_GIT_COMMIT_SHA']){
@@ -39,6 +43,7 @@ async function main(){
   NEXT_PUBLIC_APP_URL:'https://'+host,SALES_LEDGER_V2_ENABLED:'false',DEMO_DELIVERY_MODE:'disabled',
   SAKUPAGE_COMMERCE_MODE:'disabled',OPERATOR_MFA_REQUIRED:'true',
   NODE_OPTIONS:'--require '+JSON.stringify(path.join(root,'.verification/network-guard.cjs'))});
+ if(appProfile)Object.assign(env,appProfile);
  const result=spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build'],
   {cwd:root,env,stdio:'inherit',windowsHide:true});
  if(result.status!==0)throw Error('VERIFY_PROVIDER_BUILD_FAILED');
