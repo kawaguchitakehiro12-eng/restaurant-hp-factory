@@ -1,0 +1,12 @@
+{
+  "name": "sakupage-media-write-qa",
+  "main": "qa-fixture-control.ts",
+  "compatibility_date": "2026-11-20",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {"MEDIA_QA_FIXTURE_CONTROL_ENABLED": "false"},
+  "r2_buckets": [
+    {"binding": "IMAGES", "bucket_name": "sakupage-qa-images-20261204"},
+    {"binding": "POLICIES", "bucket_name": "sakupage-qa-policies-20261204"}
+  ]
+}

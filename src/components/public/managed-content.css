@@ -153,3 +153,8 @@
 .managed-store.managed-store #space.izk-section { padding-bottom:1.25rem; }
 .managed-store.managed-store .izk-space-scene-label--caption { padding:.4rem 0 .1rem; }
 .managed-store.managed-store .izk-space-scene-label--caption .izk-space-scene-title { font-size:1.05rem; line-height:1.4; }
+
+/* The cafe hero panel already supplies horizontal padding at tablet widths. */
+@media (min-width:768px) and (max-width:1023px) {
+ .managed-store.managed-store .cafe-hero .cafe-hero-copy { min-width:0; padding-inline:0; }
+}

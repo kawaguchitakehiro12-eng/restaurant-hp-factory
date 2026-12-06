@@ -1,0 +1,15 @@
+// Dedicated Stripe Sandbox QA Worker. Public ingress stays disabled until configured.
+{
+  "name": "sakupage-stripe-inbox-qa",
+  "main": "inbox.ts",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {"STRIPE_INBOX_ENABLED": "false"},
+  "d1_databases": [{
+    "binding": "STRIPE_INBOX",
+    "database_name": "sakupage-stripe-inbox-qa",
+    "database_id": "f488efa1-c438-42ec-9b1a-cbd77ea2643f"
+  }]
+}

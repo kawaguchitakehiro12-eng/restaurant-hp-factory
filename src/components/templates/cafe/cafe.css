@@ -1893,3 +1893,26 @@
 .cafe-template .demo-sample-label {
   font-size: 0.6875rem;
 }
+
+/* Tagline line breaking (follow-up).
+   Short Japanese copy must not leave a dangling "と、" / "スイーツ。" on its own line.
+   - balance : evenly sized lines in every engine that supports it (Chrome 114+, Safari 17.5+, Firefox 121+)
+   - auto-phrase (inherited from .cafe-template) : break at phrase boundaries where supported (Chromium)
+   - kinsoku : strict line-break keeps 、。ー and small kana off the line start
+   Engines with neither keep the previous wrapping (no layout change, nothing hidden). */
+.cafe-template .cafe-hero-en,
+.cafe-template .cafe-hero-tagline,
+.cafe-template .cafe-concept-lead {
+  text-wrap: balance;
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+
+/* Phone widths: slightly tighter tracking lets an 18-character phrase such as
+   「自家焙煎のスペシャルティコーヒーと、」 stay on one line instead of dropping
+   「自家焙煎の」 onto a short line of its own. */
+@media (max-width: 479px) {
+  .cafe-template .cafe-hero-tagline {
+    letter-spacing: 0.05em;
+  }
+}

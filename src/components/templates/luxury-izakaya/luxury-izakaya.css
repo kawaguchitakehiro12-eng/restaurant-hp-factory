@@ -2243,3 +2243,45 @@
     line-clamp: 2;
   }
 }
+
+/* ================================================================
+   Follow-up: photo-less dishes on phones (<=767px)
+   Text-only dishes were separated by the full photo-rhythm gap (52px) plus
+   padding with no divider, so a 24-item photo-less menu read as loose,
+   stretched blocks. Consecutive text-only dishes now form a tighter list
+   with an inset gold hairline; photo dishes keep their own breathing room.
+   Mixed menus: spacing only tightens BETWEEN two text-only dishes.
+   ================================================================ */
+@media (max-width: 767px) {
+  .luxury-template .luxury-dish-showcase,
+  .luxury-template #recommendations .luxury-dish-showcase {
+    --luxury-dish-gap: 2.25rem;
+    gap: var(--luxury-dish-gap);
+  }
+
+  /* hero dish is centred only from 768px; on phones its copy is left-aligned like the others */
+  .luxury-template .luxury-dish-feature--hero .luxury-dish-desc {
+    margin-inline: 0;
+    max-width: none;
+  }
+
+  .luxury-template.luxury-template.luxury-template .luxury-dish-feature--text-only {
+    padding-block: 1.25rem;
+    /* same left edge as the copy of photo dishes (1.25rem) so mixed menus align */
+    padding-inline: 1.25rem;
+  }
+
+  .luxury-template.luxury-template.luxury-template .luxury-dish-feature--text-only .luxury-dish-desc {
+    max-width: none;
+    line-height: 1.85;
+  }
+
+  /* showcase > wrapper > article : pull two neighbouring text-only wrappers together */
+  .luxury-template .luxury-dish-showcase > :has(> .luxury-dish-feature--text-only) + :has(> .luxury-dish-feature--text-only) {
+    margin-top: calc(var(--luxury-dish-gap) * -1);
+  }
+
+  .luxury-template .luxury-dish-showcase > :has(> .luxury-dish-feature--text-only) + :has(> .luxury-dish-feature--text-only) > .luxury-dish-feature--text-only {
+    background: linear-gradient(to right, rgba(133, 105, 31, 0.3), rgba(133, 105, 31, 0.3)) 1.25rem 0 / calc(100% - 2.5rem) 1px no-repeat;
+  }
+}

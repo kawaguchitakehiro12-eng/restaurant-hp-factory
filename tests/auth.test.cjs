@@ -47,3 +47,23 @@ test('recovery callback distinguishes expired links from provider outage without
 test('recovery page explains expired links and ignores arbitrary query text',async()=>{const {default:Page}=load('src/app/customer/recover/page.tsx',{'@/components/customer/CustomerPassword':{CustomerPassword:()=>null}});assert.match((await Page({searchParams:Promise.resolve({error:'expired'})})).props.initialError,/期限切れ/);assert.match((await Page({searchParams:Promise.resolve({error:'unavailable'})})).props.initialError,/認証サービス/);assert.equal((await Page({searchParams:Promise.resolve({error:'<script>PRIVATE</script>'})})).props.initialError,'');});
 
 test('callback uses configured public origin at TLS proxy and ignores forwarded hosts',async()=>{const old=process.env.NEXT_PUBLIC_APP_URL;process.env.NEXT_PUBLIC_APP_URL='https://public.example.invalid';try{const{GET}=load('src/app/customer/auth/callback/route.ts');const r=await GET(new Request('http://localhost:3000/customer/auth/callback',{headers:{host:'public.example.invalid','x-forwarded-host':'attacker.invalid'}}));assert.equal(r.headers.get('location'),'https://public.example.invalid/customer/recover?error=expired');}finally{if(old===undefined)delete process.env.NEXT_PUBLIC_APP_URL;else process.env.NEXT_PUBLIC_APP_URL=old;}});
+
+test('Vercel TLS termination preserves exact deployment and branch origin checks',()=>{
+ const names=['VERCEL_URL','VERCEL_BRANCH_URL','NEXT_PUBLIC_APP_URL'];
+ const previous=names.map(name=>process.env[name]);
+ const deployment='protected-deploy.vercel.app',branch='protected-branch.vercel.app';
+ Object.assign(process.env,{VERCEL_URL:deployment,VERCEL_BRANCH_URL:branch,NEXT_PUBLIC_APP_URL:'https://other-preview.vercel.app'});
+ try{
+  const {isSameOriginRequest}=load('src/lib/auth/request-origin.ts');
+  const check=(host,origin)=>isSameOriginRequest(new Request('http://localhost/api/import',{headers:{host,origin,'x-forwarded-host':deployment}}));
+  assert.equal(check(deployment,'https://'+deployment),true);
+  assert.equal(check(branch,'https://'+branch),true);
+  assert.equal(check(deployment,'http://'+deployment),false);
+  assert.equal(check(deployment,'https://'+branch),false);
+  assert.equal(check('unknown.vercel.app','https://unknown.vercel.app'),false);
+ }finally{
+  for(const [index,name] of names.entries()){
+   if(previous[index]===undefined)delete process.env[name];else process.env[name]=previous[index];
+  }
+ }
+});

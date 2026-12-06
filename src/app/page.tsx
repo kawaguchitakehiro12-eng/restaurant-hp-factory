@@ -5,7 +5,7 @@ import { StaticStorePage } from "@/components/public/StaticStorePage";
 import { getStoreBySlug } from "@/data/stores";
 import { isPublished } from "@/lib/stores/helpers";
 import {domainConnectionPreviewEnabled,previewComDomain,verifiedDomainRoute} from "@/lib/stores/domain-connection-preview";
-import {canServePublishedStore} from "@/lib/stores/public-contract-gate";
+import {readPublicSite} from "@/lib/stores/public-contract-gate";
 import {getDemoSiteRepository} from "@/lib/repositories";
 import {PublicStoreView} from "@/components/public/PublicStoreView";
 import {resolveDemoStore} from "@/lib/stores/demo-content-resolver";
@@ -19,7 +19,7 @@ import {
 const SLUG = "shogetsu";
 function isProviderPreview(){
  return process.env.VERCEL_ENV==="preview" &&
-  ["verify/stripe-payments-sandbox-20261202","verify/mail-delivery-20261204"].includes(process.env.VERCEL_GIT_COMMIT_REF??"");
+  ["verify/stripe-payments-sandbox-20261202","verify/mail-delivery-20261204","verify/integrated-service-20261206"].includes(process.env.VERCEL_GIT_COMMIT_REF??"");
 }
 async function customDomainSite(){
  if(!domainConnectionPreviewEnabled())return null;
@@ -30,8 +30,10 @@ async function customDomainSite(){
  const binding=await verifiedDomainRoute({domain:host}).catch(()=>null);
  if(!binding)notFound();
  const site=await getDemoSiteRepository().findBySlug(binding.slug);
- if(!site||site.id!==binding.siteId||!await canServePublishedStore(site))notFound();
- return site;
+ if(!site||site.id!==binding.siteId)notFound();
+ const published=await readPublicSite(site);
+ if(!published)notFound();
+ return published;
 }
 
 export async function generateMetadata(): Promise<Metadata> {

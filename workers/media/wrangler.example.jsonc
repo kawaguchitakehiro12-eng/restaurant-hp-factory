@@ -1,13 +1,17 @@
-// Template only. No deployment, account or real bucket configured.
+// QA configuration. Deploy only after approval. No public host or write access enabled.
 {
-  "name": "sakupage-media-development-only",
-  "main": "index.ts",
+  "name": "sakupage-media-qa-20261204",
+  "main": "qa-readonly.ts",
   "compatibility_date": "2026-11-20",
   "workers_dev": false,
-  "vars": {"MEDIA_DEPLOYMENT_APPROVED": "disabled"},
+  "preview_urls": false,
+  "vars": {
+    "MEDIA_R2_READINESS_ENABLED": "false",
+    "MEDIA_R2_PREVIEW_SCOPE": "sakupage-preview-media-qa-20261204"
+  },
   "r2_buckets": [
-    {"binding": "IMAGES", "bucket_name": "REPLACE_WITH_ISOLATED_TEST_BUCKET"},
-    {"binding": "POLICIES", "bucket_name": "REPLACE_WITH_ISOLATED_POLICY_BUCKET"},
-    {"binding": "BACKUPS", "bucket_name": "REPLACE_WITH_ISOLATED_BACKUP_BUCKET"}
+    {"binding": "IMAGES", "bucket_name": "sakupage-qa-images-20261204"},
+    {"binding": "POLICIES", "bucket_name": "sakupage-qa-policies-20261204"},
+    {"binding": "BACKUPS", "bucket_name": "sakupage-qa-backups-20261204"}
   ]
 }

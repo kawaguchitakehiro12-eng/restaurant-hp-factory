@@ -3,7 +3,7 @@ import {useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 
-export function CustomerTemporaryPublication({siteId,revision,visible,reviewItems,editPath}:{siteId:string;revision:string|null;visible:boolean;reviewItems:string[];editPath:string}){
+export function CustomerTemporaryPublication({siteId,revision,visible,reviewItems,editPath,versioned=false}:{siteId:string;revision:string|null;visible:boolean;reviewItems:string[];editPath:string;versioned?:boolean}){
  const router=useRouter(),lock=useRef(false);
  const [busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [name,setName]=useState('');
@@ -37,6 +37,8 @@ export function CustomerTemporaryPublication({siteId,revision,visible,reviewItem
   <button type="button" className="admin-btn" disabled={busy||(!visible&&(!revision||reviewItems.length>0))} onClick={()=>void update(!visible)}>
    {visible?'非公開にする':'仮URLで公開する'}
   </button>
+  {versioned&&visible&&<button type="button" className="admin-btn" disabled={busy||!revision||reviewItems.length>0} onClick={()=>void update(true)}>保存済みの変更を公開する</button>}
+  {versioned&&visible&&<p>編集内容を保存しても、公開操作をするまで現在のHPが表示されます。</p>}
   {!visible&&!revision&&<p>公開する内容を先に保存してください。</p>}
   {reviewItems.length>0&&<div><p>公開に必要な項目を入力してください。</p><ul>{reviewItems.map(item=><li key={item}>{item}</li>)}</ul>
    {reviewItems.includes('店舗名')&&<form onSubmit={event=>{event.preventDefault();void saveName();}}>

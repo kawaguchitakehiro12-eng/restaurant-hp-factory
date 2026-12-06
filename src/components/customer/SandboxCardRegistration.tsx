@@ -3,12 +3,12 @@
 import Script from 'next/script';
 import {useEffect,useRef,useState} from 'react';
 
-type CardElement={mount(node:HTMLElement):void;destroy():void};
-type StripeClient={
+export type CardElement={mount(node:HTMLElement):void;destroy():void};
+export type StripeClient={
  elements():{create(type:'card',options:{hidePostalCode:boolean}):CardElement};
  confirmCardSetup(secret:string,data:{payment_method:{card:CardElement}}):Promise<{error?:unknown;setupIntent?:{status:string}}>;
 };
-type StripeWindow=Window&{Stripe?:(key:string)=>StripeClient|null};
+export type StripeWindow=Window&{Stripe?:(key:string)=>StripeClient|null};
 
 export function SandboxCardRegistration({token,consentId}:{token:string;consentId:string}){
  const [loaded,setLoaded]=useState(false);

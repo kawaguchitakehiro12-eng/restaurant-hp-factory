@@ -1,5 +1,22 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');const {load}=require('./load-ts.cjs');
 const core=load('src/lib/delivery/core.ts');
+test('Preview dispatch pins branch, DB, synthetic site, recipient and daily ceiling',()=>{
+ const recipient='owner@example.invalid',site='synthetic-mail-qa-20261205';
+ const env={VERCEL:'1',VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'verify/mail-delivery-20261204',
+  NEXT_PUBLIC_SUPABASE_URL:'https://mesexqltlpybptifwsox.supabase.co',
+  RESEND_PREVIEW_SEND_ENABLED:'true',RESEND_PREVIEW_RECIPIENT:recipient,
+  RESEND_PREVIEW_SITE_ID:site,DEMO_DELIVERY_DAILY_LIMIT:'1',
+  VERCEL_BRANCH_URL:'test-git-mail-preview.vercel.app',NEXT_PUBLIC_APP_URL:'https://test-git-mail-preview.vercel.app'};
+ core.assertPreviewMailScope('email',recipient,site,env);
+ for(const key of Object.keys(env).filter(key=>key!=='VERCEL')){
+  const denied={...env,[key]:undefined};
+  assert.throws(()=>core.assertPreviewMailScope('email',recipient,site,denied),error=>error.status===403,key);
+ }
+ assert.throws(()=>core.assertPreviewMailScope('email','other@example.invalid',site,env));
+ assert.throws(()=>core.assertPreviewMailScope('email',recipient,'other-site',env));
+ assert.throws(()=>core.assertPreviewMailScope('sms',recipient,site,env));
+ assert.throws(()=>core.assertPreviewMailScope('email',recipient,site,{...env,NEXT_PUBLIC_APP_URL:'https://production.vercel.app'}));
+});
 test('delivery defaults to non-sending test mode; malformed settings stop delivery',()=>{
  assert.equal(core.deliveryMode({}),'test');assert.equal(core.deliveryMode({DEMO_DELIVERY_MODE:'typo'}),'disabled');
  assert.equal(core.dailyDeliveryLimit({}),100);assert.throws(()=>core.dailyDeliveryLimit({DEMO_DELIVERY_DAILY_LIMIT:'0'}));

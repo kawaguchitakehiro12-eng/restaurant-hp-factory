@@ -5,6 +5,7 @@ const {spawnSync}=require('node:child_process');
 const path=require('node:path');
 const {verifyProviderConnection}=require('./provider-connection-proof.cjs');
 const {scanArtifacts}=require('./scan-artifacts.cjs');
+const {branch:integrated,verifyIntegratedProfile}=require('./integrated-profile.cjs');
 
 async function main(){
  const root=path.resolve(__dirname,'../..');
@@ -23,11 +24,12 @@ async function main(){
  }
  const host=p.VERCEL_BRANCH_URL??'';
  if(!/^[a-z0-9-]+-git-[a-z0-9-]+\.vercel\.app$/.test(host))throw Error('VERIFY_PROVIDER_HOST');
- const disabled=['STRIPE_SANDBOX_ENABLED','STRIPE_SANDBOX_INBOX_IMPORT_ENABLED','STRIPE_SANDBOX_DISPATCH_ENABLED',
+ const disabled=['STRIPE_SANDBOX_ENABLED','STRIPE_SANDBOX_DISPATCH_ENABLED',
   'STRIPE_SANDBOX_AUTOPAY_ENABLED','STRIPE_SANDBOX_APPLICATION_ENABLED','RESEND_PREVIEW_SEND_ENABLED','SALES_LEDGER_V2_ENABLED'];
- if(disabled.some(key=>p[key]&&p[key]!=='false')||
+ const profile=p.VERCEL_GIT_COMMIT_REF===integrated?verifyIntegratedProfile(p):null;
+ if(!profile&&(disabled.some(key=>p[key]&&p[key]!=='false')||
   (p.DEMO_DELIVERY_MODE&&p.DEMO_DELIVERY_MODE!=='disabled')||
-  (p.SAKUPAGE_COMMERCE_MODE&&p.SAKUPAGE_COMMERCE_MODE!=='disabled'))throw Error('VERIFY_PROVIDER_DISABLED_FLAGS');
+  (p.SAKUPAGE_COMMERCE_MODE&&p.SAKUPAGE_COMMERCE_MODE!=='disabled')))throw Error('VERIFY_PROVIDER_DISABLED_FLAGS');
  await verifyProviderConnection(p);
  console.log('PASS: dedicated Preview connection proof');
  const env={};
@@ -39,6 +41,7 @@ async function main(){
   NEXT_PUBLIC_APP_URL:'https://'+host,SALES_LEDGER_V2_ENABLED:'false',DEMO_DELIVERY_MODE:'disabled',
   SAKUPAGE_COMMERCE_MODE:'disabled',OPERATOR_MFA_REQUIRED:'true',
   NODE_OPTIONS:'--require '+JSON.stringify(path.join(root,'.verification/network-guard.cjs'))});
+ if(profile)Object.assign(env,profile);
  const result=spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build'],
   {cwd:root,env,stdio:'inherit',windowsHide:true});
  if(result.status!==0)throw Error('VERIFY_PROVIDER_BUILD_FAILED');

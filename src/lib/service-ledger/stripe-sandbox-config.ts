@@ -5,6 +5,16 @@ export const STRIPE_SANDBOX_PREVIEW_BRANCH='verify/stripe-payments-sandbox-20261
 export const isStripeTestServerKey=(key:string)=>/^(?:sk|rk)_test_[A-Za-z0-9]+$/.test(key);
 export const isStripeSandboxFixture=(siteId:unknown)=>typeof siteId==='string'&&/^synthetic-stripe-[a-z0-9-]{1,80}$/.test(siteId);
 
+// Receipt import does not need the payment, dispatch, or reconciliation switches.
+export function readStripeInboxImportConfig(env:NodeJS.ProcessEnv=process.env){
+ if(env.STRIPE_SANDBOX_INBOX_IMPORT_ENABLED!=='true'||
+  env.VERCEL_ENV!=='preview'||env.VERCEL_GIT_COMMIT_REF!==STRIPE_SANDBOX_PREVIEW_BRANCH||
+  env.NEXT_PUBLIC_SUPABASE_URL!=='https://mesexqltlpybptifwsox.supabase.co')return null;
+ const accountId=env.STRIPE_TEST_ACCOUNT_ID,secret=env.STRIPE_INBOX_READ_SECRET;
+ if(!accountId||!/^acct_[A-Za-z0-9]{1,95}$/.test(accountId)||!secret||secret.length<32)return null;
+ return {accountId,secret,origin:'https://sakupage-stripe-inbox-qa.sakupage-admin.workers.dev'};
+}
+
 /** Keep the sandbox integration off unless the dedicated Preview is explicitly enabled. */
 export function readStripeSandboxConfig(env:NodeJS.ProcessEnv=process.env){
  if(env.STRIPE_SANDBOX_ENABLED!=='true')return null;

@@ -1,4 +1,4 @@
-import {customerPublicationPreviewEnabled,hpContentV3Enabled} from '@/lib/service-ledger/config';
+import {customerPublicationPreviewEnabled,hpContentV3Enabled,publishedVersionPreviewEnabled} from '@/lib/service-ledger/config';
 import {productPublicationIssues} from '@/lib/stores/hp-product';
 import {compactCustomerBody} from '@/lib/data/site-save-transport';
 import {expandCustomerBody,compactCustomerReceipt} from '@/lib/data/site-save-transport';
@@ -45,18 +45,19 @@ export async function PATCH(request:Request,{params}:Context) {
   if(compact&&(body as Record<string,unknown>).revision!==current.revision)return NextResponse.json({error:"別の画面で更新されています。再読み込みしてください。"},{status:409,headers});
   let expanded;try{expanded=expandCustomerBody(body as Record<string,unknown>,current)}catch{throw new CustomerInputError("保存形式・写真参照を確認してください。");}
   const save=parseCustomerSave(expanded);
-  if(customerPublicationPreviewEnabled(current.id)&&current.publishStatus==='published'){
+  if(customerPublicationPreviewEnabled(current.id)&&!publishedVersionPreviewEnabled(current.id)&&current.publishStatus==='published'){
    const issues=productPublicationIssues(current.name,save.content);
    if(issues.length)return NextResponse.json({error:'公開中の内容は保持しました。入力してください。 '+issues.join('、')},{status:422,headers});
   }
-  if(productWriteBlocked(save.content,current.content))throw new CustomerInputError("新しいHP仕様の保存はDB互換性承認後に有効化します。");
+  const useVersions=publishedVersionPreviewEnabled(current.id);
+  if(!useVersions&&productWriteBlocked(save.content,current.content))throw new CustomerInputError("新しいHP仕様の保存はDB互換性承認後に有効化します。");
   if(mediaDevelopmentEnabled())save.content=await prepareDevelopmentContent(save.content,user.id,current.id) as CustomerContent;
   await assertCustomerMedia(save.content,current.id);
   if(mediaDevelopmentEnabled())await syncDevelopmentPolicy(user.id,current.id,slug,save.content);
   try{save.content.photos.logo=await sanitizeLogo(save.content.photos.logo)}catch{throw new CustomerInputError("ロゴ画像を検証できません。形式・容量を確認してください。");}
   writeStarted=true;
   const db=createAdminDbClient();
-  const {error}=hpContentV3Enabled()?await db.rpc('save_hp_content_delta_v3',{p_actor:user.id,p_id:current.id,p_expected_updated_at:save.revision,p_site_patch:{},p_content_patch:(compactCustomerBody(save.content,current) as {contentPatch?:unknown}).contentPatch??{}}):await db.rpc("save_customer_site_content",{p_user_id:user.id,p_slug:slug,p_content:save.content,p_expected_updated_at:save.revision});
+  const {error}=(useVersions||hpContentV3Enabled())?await db.rpc('save_hp_content_delta_v3',{p_actor:user.id,p_id:current.id,p_expected_updated_at:save.revision,p_site_patch:{},p_content_patch:(compactCustomerBody(save.content,current) as {contentPatch?:unknown}).contentPatch??{}}):await db.rpc("save_customer_site_content",{p_user_id:user.id,p_slug:slug,p_content:save.content,p_expected_updated_at:save.revision});
   if(error){
     if(error.code==='PT423')return editHeld();
     if(error.code==='PT422')return NextResponse.json({error:"公開中の内容は保持しました。必須項目を確認してください。"},{status:422,headers});

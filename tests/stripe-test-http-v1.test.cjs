@@ -6,3 +6,23 @@ test('Stripe wrong account/live proof cannot reach a POST, and live keys are ref
 test('Stripe denies Billing/Invoicing/raw-card fields/account header override and URL injection before IO',async()=>{const f=fake(),send=createStripeTestHttpV1(config,f.fetch),headers={Authorization:'Bearer '+config.key,'Idempotency-Key':request};for(const [path,fields,extra]of [['/v1/invoices',{},{}],['/v1/customers',{'metadata[account_id]':'synthetic','card[number]':'forbidden'},{}],['https://foreign.invalid',{},{}],['/v1/customers',{'metadata[account_id]':'synthetic'},{'Stripe-Account':'acct_foreign'}]])await assert.rejects(send('POST',path,fields,{...headers,...extra}));assert.equal(f.calls.length,0);});
 test('Stripe proof is cached per fixed key/account transport, not repeated or shared across credentials',async()=>{const f=fake(),send=createStripeTestHttpV1(config,f.fetch);await Promise.all([send('GET','/v1/customers/cus_first',{}, {Authorization:'Bearer '+config.key}),send('GET','/v1/customers/cus_second',{}, {Authorization:'Bearer '+config.key})]);assert.equal(f.calls.filter(c=>c.url.endsWith('/v1/account')).length,1);assert.equal(f.calls.filter(c=>c.url.endsWith('/v1/balance')).length,1);assert.equal(f.calls.length,4);});
 test('Stripe uncertain mutation has one HTTP attempt, sanitized error and no automatic retry',async()=>{const f=fake({fail:true}),sdk=new StripeTestPayments(config.key,createStripeTestHttpV1(config,f.fetch));await assert.rejects(sdk.createCustomer('synthetic-account',request),/UNKNOWN_RECONCILE/);assert.equal(f.calls.filter(c=>c.options.method==='POST').length,1);});
+test('a restricted sandbox key passes all adapter layers and a restricted live key is refused',async()=>{
+ const f=fake(),key='rk_test_synthetic';
+ const sdk=new StripeTestPayments(key,createStripeTestHttpV1({...config,key},f.fetch));
+ assert.equal((await sdk.createCustomer('synthetic-account',request)).customerId,'cus_synthetic');
+ assert.equal(f.calls.length,3);
+ assert.ok(f.calls.every(call=>call.options.headers.Authorization==='Bearer '+key));
+ assert.throws(()=>createStripeTestHttpV1({...config,key:'rk_live_synthetic'},f.fetch),/CONFIGURATION/);
+ assert.equal(f.calls.length,3);
+});
+
+test('Endive setup creation sends one card allow-list entry and rejects an alternate method before IO',async()=>{
+ const f=fake(),send=createStripeTestHttpV1(config,f.fetch);
+ const headers={Authorization:'Bearer '+config.key,'Idempotency-Key':request};
+ const fields={customer:'cus_synthetic',usage:'off_session','metadata[hp_id]':'synthetic'};
+ await assert.rejects(send('POST','/v1/setup_intents',{...fields,'allowed_payment_method_types[0]':'link'},headers));
+ await assert.rejects(send('POST','/v1/setup_intents',{...fields,'payment_method_types[0]':'card'},headers));
+ assert.equal(f.calls.length,0);
+ await send('POST','/v1/setup_intents',{...fields,'allowed_payment_method_types[0]':'card'},headers);
+ assert.deepEqual(new URLSearchParams(f.calls.at(-1).options.body).getAll('allowed_payment_method_types[0]'),['card']);
+});

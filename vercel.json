@@ -2,7 +2,7 @@
   "buildCommand": "node scripts/preview/provider-build.cjs",
   "git": {
     "deploymentEnabled": {
-      "verify/mail-delivery-20261204": false
+      "verify/integrated-service-20261206": false
     }
   },
   "framework": "nextjs",

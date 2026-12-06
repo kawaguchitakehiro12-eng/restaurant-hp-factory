@@ -7,7 +7,7 @@ import {SandboxArrearsPayment} from '@/components/customer/SandboxArrearsPayment
 import {installUnsavedChangesGuard} from '@/lib/browser/unsaved-changes';
 type View=ReturnType<typeof canonicalPortalSnapshot>;
 const yen=(n:number)=>'¥'+n.toLocaleString('ja-JP');
-export function CustomerLedger({siteId,title,section,sandboxArrears=false}:{siteId:string;title:string;section:'contract'|'payments';sandboxArrears?:boolean}){
+export function CustomerLedger({siteId,title,section,sandboxArrears=false,sandboxCardChange=false}:{siteId:string;title:string;section:'contract'|'payments';sandboxArrears?:boolean;sandboxCardChange?:boolean}){
  const [view,setView]=useState<View|null>(null),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[unknown,setUnknown]=useState(false),[confirm,setConfirm]=useState<'cancel'|'withdraw'|null>(null),[reason,setReason]=useState('');
  const lock=useRef(false),pending=useRef<{action:string;data:{reason?:string;contractId:string};requestId:string;revision:number}|null>(null),endpoint='/api/service-ledger/'+encodeURIComponent(siteId);
  useEffect(()=>installUnsavedChangesGuard(()=>Boolean(reason.trim()||pending.current)),[reason]);
@@ -35,7 +35,7 @@ export function CustomerLedger({siteId,title,section,sandboxArrears=false}:{site
  {confirm&&<div className="customer-notice"><p>{confirm==='cancel'?'今月末の解約を申請します。未収金があっても申請できます。':'解約申請を取り消し、現在の契約を継続します。'}</p>{confirm==='cancel'&&<label>解約理由（任意）<textarea value={reason} maxLength={2000} disabled={busy||unknown} onChange={e=>setReason(e.target.value)}/></label>}<button className="admin-btn admin-btn--primary" disabled={busy||unknown} onClick={()=>void act(confirm)}>確定する</button><button className="admin-btn" disabled={busy||unknown} onClick={()=>setConfirm(null)}>戻る</button></div>}
  {view.ended&&<p>契約は終了しています。請求履歴・証憑・お問い合わせは引き続き利用できます。</p>}</section></>}
  {section==='payments'&&<><dl className="customer-payment-overview"><div><dt>契約時月額（税込）</dt><dd>{view.contract?yen(view.contract.price.grossYen):'契約未成立'}</dd></div><div><dt>支払い状況</dt><dd>{view.arrearsCount?`正式未収 ${view.arrearsCount}件`:view.outstanding?'未決済あり':'未払いなし'}</dd></div><div><dt>次回通常決済日</dt><dd>{view.nextDue??'作成済み請求に予定なし'}</dd></div><div><dt>未決済残額（税込）</dt><dd>{yen(view.outstanding)}<small>うち正式未収：{yen(view.arrears)}</small></dd></div></dl>
- <LedgerCard siteId={siteId} canChange={!view.ended||view.outstanding>0}/>
+ <LedgerCard siteId={siteId} canChange={!view.ended||view.outstanding>0} sandboxChange={sandboxCardChange&&view.role==='customer'}/>
  {view.role==='customer'&&view.notices.length>0&&<section className="admin-card"><h2>未収に関するお知らせ</h2>
   {view.notices.map(notice=><article key={notice.id}><h3>{notice.kind==='suspend'?'公開停止の事前通知':'強制解約の事前通知'}</h3>
    <time dateTime={notice.publishedAt}>{new Date(notice.publishedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}</time>

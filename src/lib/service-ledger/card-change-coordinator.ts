@@ -2,36 +2,37 @@ import 'server-only';
 import {verifyCardChangeProof} from './card-change-proof';
 import type {StripeTestPayments} from './stripe-test';
 
-type Context={actorId:string;siteId:string;contractId:string;customerRef:string;changeId:string};
-type State=Context&{
+export type CardChangeContext={actorId:string;siteId:string;contractId:string;customerRef:string;changeId:string};
+export type CardChangeState=CardChangeContext&{
  status:'reserved'|'processing'|'unknown'|'created'|'bound';
  setupRef:string|null;
 };
 type CardProof=Awaited<ReturnType<typeof verifyCardChangeProof>>;
-type Repository={
- read(context:Context):Promise<State>;
- claim(context:Context):Promise<State|null>;
- saveSetup(context:Context,setupRef:string):Promise<State>;
- markUnknown(context:Context):Promise<void>;
- bind(context:Context,setupRef:string,proof:CardProof):Promise<State>;
+export type CardChangeRepository={
+ read(context:CardChangeContext):Promise<CardChangeState>;
+ claim(context:CardChangeContext):Promise<CardChangeState|null>;
+ saveSetup(context:CardChangeContext,setupRef:string):Promise<CardChangeState>;
+ markUnknown(context:CardChangeContext):Promise<void>;
+ bind(context:CardChangeContext,setupRef:string,proof:CardProof):Promise<CardChangeState>;
 };
 type Stripe=Pick<StripeTestPayments,'createCardSetup'|'retrieveCardSetup'|'cardDetails'>;
 
 /** The repository commits the dispatch claim before Stripe can create anything. */
 export class CardChangeCoordinator{
- constructor(private context:Context,private repository:Repository,private stripe:Stripe){}
+ constructor(private context:CardChangeContext,private repository:CardChangeRepository,private stripe:Stripe){}
 
- private check(state:State){
-  if(Object.entries(this.context).some(([key,value])=>state[key as keyof Context]!==value)||
+ private check(state:CardChangeState){
+  if(Object.entries(this.context).some(([key,value])=>state[key as keyof CardChangeContext]!==value)||
    (state.setupRef!==null&&!/^seti_[A-Za-z0-9]+$/.test(state.setupRef)))throw Error('CARD_CHANGE_SCOPE');
   return state;
  }
 
- async start(){
+ async start(allowCreate=true){
   let state=this.check(await this.repository.read(this.context));
   if(state.status==='bound')return {state:'verified' as const};
   let setup:Record<string,unknown>;
   if(state.status==='reserved'){
+   if(!allowCreate)throw Error('CARD_CHANGE_SETUP_NOT_READY');
    const claim=await this.repository.claim(this.context);
    if(!claim||this.check(claim).status!=='processing')throw Error('CARD_CHANGE_NOT_CLAIMED');
    try{
