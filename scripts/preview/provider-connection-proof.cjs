@@ -1,0 +1,63 @@
+'use strict';
+const {createHash,createHmac}=require('node:crypto');
+
+const stripe='verify/stripe-payments-sandbox-20261202';
+const mail='verify/mail-delivery-20261204';
+const hash=value=>createHash('sha256').update(value).digest('hex');
+const supabaseOrigin='https://mesexqltlpybptifwsox.supabase.co';
+const publicHash='bfa58f4581da3f8b6039636faf207a880508c03db4fdce29646f346f4d89c454';
+const secretHash='87899722e562d502dc534941472f83a944097812a16a194ce8d5e41d40879573';
+
+async function verifyProviderConnection(env,fetcher=fetch,clock=Date.now){
+ const branch=env.VERCEL_GIT_COMMIT_REF;
+ if(env.VERCEL_ENV!=='preview'||![stripe,mail].includes(branch)||
+    env.NEXT_PUBLIC_SUPABASE_URL!==supabaseOrigin||
+    hash(env.NEXT_PUBLIC_SUPABASE_ANON_KEY??'')!==publicHash||
+    hash(env.SUPABASE_SERVICE_ROLE_KEY??'')!==secretHash)throw Error('PREVIEW_DATABASE_PROVENANCE');
+ if(branch===mail){
+  if(env.DEMO_DELIVERY_MODE!=='disabled'||env.RESEND_PREVIEW_SEND_ENABLED!=='false'||
+   env.RESEND_PREVIEW_SITE_ID!=='synthetic-mail-qa-20261205'||env.DEMO_DELIVERY_DAILY_LIMIT!=='1'||
+   !env.RESEND_API_KEY||env.STRIPE_TEST_SECRET_KEY)throw Error('PREVIEW_MAIL_STOP_GUARD');
+  return;
+ }
+ if(env.RESEND_API_KEY||!env.STRIPE_INBOX_READ_SECRET||env.STRIPE_INBOX_READ_SECRET.length<32){
+  throw Error('PREVIEW_STRIPE_INBOX_CONFIGURATION');
+ }
+ await verifyInbox(env.STRIPE_INBOX_READ_SECRET,fetcher,clock);
+}
+
+async function verifyInbox(secret,fetcher,clock){
+ const path='/internal/stripe-inbox/after/0',time=String(clock());
+ const signature=createHmac('sha256',secret)
+  .update(['GET',path,time,hash('')].join('\n')).digest('hex');
+ const response=await fetcher('https://sakupage-stripe-inbox-qa.sakupage-admin.workers.dev'+path,{
+  method:'GET',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000),
+  headers:{'x-media-time':time,'x-media-signature':signature},
+ });
+ if(response.status!==200||!response.body)throw Error('PREVIEW_STRIPE_INBOX_PROOF');
+ const reader=response.body.getReader(),chunks=[];
+ let bytes=0;
+ try{
+  for(;;){
+   const {done,value}=await reader.read();
+   if(done)break;
+   bytes+=value.byteLength;
+   if(bytes>20000)throw Error('PREVIEW_STRIPE_INBOX_PROOF');
+   chunks.push(value);
+  }
+ }finally{await reader.cancel().catch(()=>{});}
+ const {events}=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+ if(!Array.isArray(events)||!events.some(row=>row?.eventId==='evt_1UjUOZPT1YDIDaB1SG9CJUMm'&&
+   row.type==='setup_intent.succeeded'&&row.objectId==='seti_1UjUOYPT1YDIDaB1zkbx1L9y')){
+  throw Error('PREVIEW_STRIPE_INBOX_PROOF');
+ }
+}
+
+if(require.main===module){
+ verifyProviderConnection(process.env).then(()=>console.log('PASS: dedicated Preview connection proof'))
+  .catch(error=>{
+   console.error(/^PREVIEW_[A-Z_]+$/.test(error?.message??'')?error.message:'PREVIEW_CONNECTION_FAILED');
+   process.exitCode=1;
+  });
+}
+module.exports={verifyProviderConnection,verifyInbox};

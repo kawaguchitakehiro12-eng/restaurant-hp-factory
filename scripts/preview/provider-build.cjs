@@ -1,0 +1,54 @@
+'use strict';
+const {readFileSync,readdirSync}=require('node:fs');
+const {createHash}=require('node:crypto');
+const {spawnSync}=require('node:child_process');
+const path=require('node:path');
+const {verifyProviderConnection}=require('./provider-connection-proof.cjs');
+const {scanArtifacts}=require('./scan-artifacts.cjs');
+
+async function main(){
+ const root=path.resolve(__dirname,'../..');
+ const manifest=JSON.parse(readFileSync(path.join(root,'.verification/provider-source.json'),'utf8'));
+ const p=process.env;
+ if(manifest.branch!==p.VERCEL_GIT_COMMIT_REF||!Array.isArray(manifest.files)||manifest.files.length<100||
+    readdirSync(root).some(name=>/^\.env(?:\.|$)/i.test(name)&&name!=='.env.example')){
+  throw Error('VERIFY_PROVIDER_SOURCE');
+ }
+ for(const file of manifest.files){
+  if(typeof file.path!=='string'||! /^[a-zA-Z0-9_./@()\[\] -]+$/.test(file.path)||
+   file.path.split('/').some(part=>!part||part==='..'||part==='.')||
+   createHash('sha256').update(readFileSync(path.join(root,file.path))).digest('hex')!==file.sha256){
+   throw Error('VERIFY_PROVIDER_SOURCE');
+  }
+ }
+ const host=p.VERCEL_BRANCH_URL??'';
+ if(!/^[a-z0-9-]+-git-[a-z0-9-]+\.vercel\.app$/.test(host))throw Error('VERIFY_PROVIDER_HOST');
+ const disabled=['STRIPE_SANDBOX_ENABLED','STRIPE_SANDBOX_INBOX_IMPORT_ENABLED','STRIPE_SANDBOX_DISPATCH_ENABLED',
+  'STRIPE_SANDBOX_AUTOPAY_ENABLED','STRIPE_SANDBOX_APPLICATION_ENABLED','RESEND_PREVIEW_SEND_ENABLED','SALES_LEDGER_V2_ENABLED'];
+ if(disabled.some(key=>p[key]&&p[key]!=='false')||
+  (p.DEMO_DELIVERY_MODE&&p.DEMO_DELIVERY_MODE!=='disabled')||
+  (p.SAKUPAGE_COMMERCE_MODE&&p.SAKUPAGE_COMMERCE_MODE!=='disabled'))throw Error('VERIFY_PROVIDER_DISABLED_FLAGS');
+ await verifyProviderConnection(p);
+ console.log('PASS: dedicated Preview connection proof');
+ const env={};
+ for(const key of ['PATH','HOME','TMPDIR','TEMP','TMP','CI','VERCEL','VERCEL_ENV','VERCEL_GIT_COMMIT_REF','VERCEL_GIT_COMMIT_SHA']){
+  if(p[key])env[key]=p[key];
+ }
+ Object.assign(env,{NODE_ENV:'production',NEXT_TELEMETRY_DISABLED:'1',NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY:'true',
+  NEXT_PUBLIC_SUPABASE_URL:p.NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY:p.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  NEXT_PUBLIC_APP_URL:'https://'+host,SALES_LEDGER_V2_ENABLED:'false',DEMO_DELIVERY_MODE:'disabled',
+  SAKUPAGE_COMMERCE_MODE:'disabled',OPERATOR_MFA_REQUIRED:'true',
+  NODE_OPTIONS:'--require '+JSON.stringify(path.join(root,'.verification/network-guard.cjs'))});
+ const result=spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build'],
+  {cwd:root,env,stdio:'inherit',windowsHide:true});
+ if(result.status!==0)throw Error('VERIFY_PROVIDER_BUILD_FAILED');
+ for(const key of ['SUPABASE_SERVICE_ROLE_KEY','STRIPE_TEST_SECRET_KEY','STRIPE_INBOX_READ_SECRET','RESEND_API_KEY']){
+  if(p[key])scanArtifacts(root,Buffer.from(p[key]));
+ }
+ console.log('PASS: protected candidate compiled and secret scan passed');
+}
+
+main().catch(error=>{
+ console.error(/^(VERIFY|PREVIEW)_[A-Z_]+$/.test(error?.message??'')?error.message:'VERIFY_PROVIDER_BUILD_STOPPED');
+ process.exitCode=1;
+});

@@ -1,7 +1,7 @@
 import {MockSmsGateway,MockMailGateway} from '@/lib/commerce/providers';
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { getOperatorAuth } from "@/lib/auth/operator";
+import { getOperatorAuth,legacyOperatorDenial } from "@/lib/auth/operator";
 import { isSameOriginRequest } from "@/lib/auth/request-origin";
 import { createAdminDbClient } from "@/lib/supabase/admin";
 import { getDemoShareRepository } from "@/lib/repositories/supabase/demo-share-supabase";
@@ -10,12 +10,15 @@ import { isDemoShareValid } from "@/lib/admin/demo-share-utils";
 import { isSharedSiteVisible } from "@/lib/stores/site-visibility";
 import { buildShareEmailBody, buildShareEmailSubject, buildShareSmsText } from "@/lib/admin/demo-share-messages";
 import { DeliveryError, readDeliveryBody, deliveryMode, normalizeRecipient, publicDeliveryBase, providerReady, dailyDeliveryLimit, dispatchMessage, smsBudget } from "@/lib/delivery/core";
+import { assertPreviewMailScope } from "@/lib/delivery/core";
 
 export const runtime = "nodejs";
 function json(body: unknown, status = 200) { return NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } }); }
 async function operator() {
   const auth = await getOperatorAuth();
   if (auth.status !== "ok") throw new DeliveryError("運営者ログインが必要です。", auth.status === "unavailable" ? 503 : auth.status === "forbidden" ? 403 : 401);
+  const denied=await legacyOperatorDenial(auth.user.id);
+  if(denied)throw new DeliveryError('送信を操作する運営権限を確認してください。',denied.status);
   return auth.user;
 }
 function failure(error: unknown) {
@@ -51,6 +54,7 @@ export async function POST(request: Request) {
     const site = await getDemoSiteRepository().findById(share.demoSiteId);
     if (!site || !isSharedSiteVisible(site)) throw new DeliveryError("このデモは共有できません。", 409);
     if (mode === "live") {
+      assertPreviewMailScope(channel, recipient, share.demoSiteId);
       publicDeliveryBase(process.env.NEXT_PUBLIC_APP_URL);
       if (!providerReady(channel)) throw new DeliveryError("送信サービスの接続設定が完了していません。", 503);
     }

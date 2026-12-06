@@ -5,7 +5,10 @@ import { BRAND } from "@/lib/admin/brand";
 import { ADMIN_FAVICON_ICONS } from "@/lib/admin/tokens";
 import { getOperatorAuth } from "@/lib/auth/operator";
 import {operatorMfaRequired,operatorMfaSatisfied} from '@/lib/auth/operator-mfa';
-import {ledgerPreviewEnabled} from '@/lib/service-ledger/config';
+import {arrearsOperationsPreviewEnabled,ledgerPreviewEnabled,operatorDirectoryPreviewEnabled} from '@/lib/service-ledger/config';
+import {createAdminDbClient} from '@/lib/supabase/admin';
+import {AdminShell,type NavItem} from '@/components/admin/AdminShell';
+import {OperatorAccountMenu} from '@/components/auth/OperatorAccountMenu';
 import "./admin.css";
 
 const adminNav = [
@@ -31,12 +34,34 @@ export default async function AdminLayout({
   if (auth.status === "unauthenticated") redirect("/login");
   if (auth.status === "forbidden") redirect("/login?error=forbidden");
   if(operatorMfaRequired()&&!await operatorMfaSatisfied(auth.user))redirect('/admin/security');
+  const directory=operatorDirectoryPreviewEnabled();
+  const staff=directory?await createAdminDbClient().from('service_staff').select('role').eq('user_id',auth.user.id).eq('active',true).maybeSingle():null;
+  const role=staff?.data?.role;
+  const canonicalNav:NavItem[]=[
+   {href:'/admin',label:'ダッシュボード',icon:'dashboard',exact:true},
+   ...(role==='owner'?[{href:'/admin/stores',label:'デモ',icon:'stores' as const}]:[]),
+   {href:'/admin/worklists/applications',label:'申込',icon:'stores'},
+   {href:'/admin/worklists/contracts',label:'顧客・契約',icon:'customers'},
+   ...(role==='owner'?[{href:'/admin/billing',label:'請求・決済',icon:'billing' as const}]:[]),
+   ...(arrearsOperationsPreviewEnabled()?[{href:'/admin/arrears',label:'未収',icon:'billing' as const}]:[]),
+   ...(role==='owner'?[{href:'/admin/worklists/domains',label:'ドメイン',icon:'sites' as const}]:[]),
+   {href:'/admin/support',label:'サポート',icon:'topics'},
+   ...(role==='owner'?[{href:'/admin/worklists/mail',label:'メール履歴',icon:'topics' as const},
+    {href:'/admin/settings',label:'設定',icon:'sites' as const},{href:'/admin/financial-report',label:'売上・原価',icon:'billing' as const}]:[]),
+  ];
+  if(directory&&role!=='owner'){
+   if(role!=='staff')return <main role="alert">台帳の運営権限を確認できません。</main>;
+   return <AdminShell variant="operator" title={BRAND.name} subtitle={BRAND.operatorPanelTitle} navItems={canonicalNav}
+    headerRight={<OperatorAccountMenu email={auth.user.email??null}/>} >{children}</AdminShell>;
+  }
 
   return (
     <AdminOperatorLayout
       title={BRAND.name}
       subtitle={BRAND.operatorPanelTitle}
-      navItems={ledgerPreviewEnabled()?[...adminNav,{href:'/admin/support',label:'お問い合わせ',icon:'topics' as const}]:adminNav}
+      navItems={directory?canonicalNav:[...adminNav,
+        ...(arrearsOperationsPreviewEnabled()?[{href:'/admin/arrears',label:'未収管理',icon:'billing' as const}]:[]),
+        ...(ledgerPreviewEnabled()?[{href:'/admin/support',label:'お問い合わせ',icon:'topics' as const}]:[])]}
       operatorEmail={auth.user.email ?? null}
     >
       {children}

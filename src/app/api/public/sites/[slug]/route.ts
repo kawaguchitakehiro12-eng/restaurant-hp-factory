@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { requireSupabaseAdmin } from "@/lib/api/supabase-route";
 import { getDemoSiteRepository } from "@/lib/repositories";
-import {
-  isDemoSitePubliclyVisible,
-  resolvePublicStoreBySlug,
-} from "@/lib/stores/demo-to-store";
+import { resolvePublicStoreBySlug } from "@/lib/stores/demo-to-store";
+import { canServePublishedStore } from "@/lib/stores/public-contract-gate";
 
 export const dynamic = "force-dynamic";
 
@@ -26,10 +24,11 @@ export async function GET(_request: Request, context: RouteContext) {
       });
     }
 
-    const resolution = resolvePublicStoreBySlug(slug, [site]);
+    const visible = await canServePublishedStore(site);
+    const resolution = visible ? resolvePublicStoreBySlug(slug, [site]) : {status:"unpublished" as const};
     return publicJson({
       resolution,
-      visible: isDemoSitePubliclyVisible(site),
+      visible,
     });
   } catch {
     console.error("[GET /api/public/sites/[slug]]");

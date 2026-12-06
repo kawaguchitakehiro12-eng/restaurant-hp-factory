@@ -2,6 +2,35 @@
 export function ledgerPreviewEnabled(env:NodeJS.ProcessEnv=process.env){
  return env.SALES_LEDGER_V2_ENABLED==='true'&&env.VERCEL_ENV==='preview'&&env.NEXT_PUBLIC_SUPABASE_URL==='https://mesexqltlpybptifwsox.supabase.co';
 }
+export function applicationPreconsentEnabled(env:NodeJS.ProcessEnv=process.env){
+ return ledgerPreviewEnabled(env)&&env.SALES_APPLICATION_PRECONSENT_ENABLED==='true';
+}
+export function domainResubmissionEnabled(site:string,env:NodeJS.ProcessEnv=process.env){
+ return ledgerPreviewEnabled(env)&&env.SALES_DOMAIN_RESUBMISSION_ENABLED==='true'&&/^synthetic-[a-zA-Z0-9_-]{1,90}$/.test(site);
+}
+export function customerPublicationPreviewEnabled(site:string,env:NodeJS.ProcessEnv=process.env){
+ return ledgerPreviewEnabled(env)&&env.SALES_PUBLIC_CONTRACT_GATE_ENABLED==='true'&&
+  env.SALES_CUSTOMER_PUBLICATION_ENABLED==='true'&&/^synthetic-[a-zA-Z0-9_-]{1,90}$/.test(site);
+}
+export function arrearsOperationsPreviewEnabled(site?:string,env:NodeJS.ProcessEnv=process.env){
+ return ledgerPreviewEnabled(env)&&env.SALES_ARREARS_OPERATIONS_ENABLED==='true'&&
+  (site===undefined||/^synthetic-[a-zA-Z0-9_-]{1,90}$/.test(site));
+}
+export function operatorDirectoryPreviewEnabled(env:NodeJS.ProcessEnv=process.env){
+ return ledgerPreviewEnabled(env)&&env.SALES_ADMIN_DIRECTORY_ENABLED==='true';
+}
+export function emergencyEditPreviewEnabled(site:string,env:NodeJS.ProcessEnv=process.env){
+ return arrearsOperationsPreviewEnabled(site,env)&&env.SALES_EMERGENCY_EDIT_HOLD_ENABLED==='true';
+}
+export function guestSupportPreviewEnabled(env:NodeJS.ProcessEnv=process.env){
+ return ledgerPreviewEnabled(env)&&env.SALES_GUEST_SUPPORT_ENABLED==='true'&&env.VERCEL_GIT_COMMIT_REF==='verify/service-operations-20261202';
+}
+export function providerIdentityPreviewEnabled(env:NodeJS.ProcessEnv=process.env){
+ return ledgerPreviewEnabled(env)&&env.SALES_PROVIDER_IDENTITY_ENABLED==='true'&&env.VERCEL_GIT_COMMIT_REF==='verify/service-operations-20261202';
+}
+export function schedulerRecoveryEnabled(env:NodeJS.ProcessEnv=process.env){
+ return ledgerPreviewEnabled(env)&&env.SALES_LEDGER_SCHEDULER_RECOVERY_ENABLED==='true';
+}
 export function hpContentV3Enabled(){
  const requested=process.env.HP_PRODUCT_WRITES_ENABLED==='true'||process.env.NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED==='true';
  if(!requested)return false;

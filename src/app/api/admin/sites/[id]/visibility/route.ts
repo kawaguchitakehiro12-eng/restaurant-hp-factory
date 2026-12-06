@@ -5,6 +5,7 @@ import { getDemoSiteRepository } from "@/lib/repositories";
 import { createAdminDbClient } from "@/lib/supabase/admin";
 import { parseCustomerContent } from "@/lib/customer/validation";
 import { ensureDemoContent } from "@/types/demo-content";
+import { arrearsOperationsPreviewEnabled } from "@/lib/service-ledger/config";
 const headers={"Cache-Control":"private, no-store"};
 export async function POST(request:Request,{params}:{params:Promise<{id:string}>}){
  const denied=await requireOperatorApi();if(denied)return denied;
@@ -13,6 +14,11 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
   if(Object.keys(body).some(k=>!["action","expectedPublishStatus"].includes(k))||!["suspend","resume"].includes(String(body.action))||!["draft","published","suspended"].includes(String(body.expectedPublishStatus)))throw new OperatorInputError("操作内容を確認してください。");
   const {id}=await params,repo=getDemoSiteRepository(),site=await repo.findById(id);
   if(!site)return NextResponse.json({error:"店舗が見つかりません。"},{status:404,headers});
+  if(site.siteContractStatus==='contracted'&&arrearsOperationsPreviewEnabled(id)){
+   const {data,error}=await createAdminDbClient().from('sales_contracts').select('id').eq('site_id',id).limit(1).maybeSingle();
+   if(error)throw Error('CANONICAL_VISIBILITY_UNAVAILABLE');
+   if(data)return NextResponse.json({error:'契約済みHPの公開停止・再開は契約台帳から操作してください。'},{status:409,headers});
+  }
   if(site.publishStatus!==body.expectedPublishStatus||!["demo","contracted"].includes(site.siteContractStatus))return NextResponse.json({error:"店舗状態が変わりました。一覧を再読み込みしてください。"},{status:409,headers});
   const status=body.action==="suspend"?"suspended":site.siteContractStatus==="demo"?"draft":"published";
   if(status==="published"){

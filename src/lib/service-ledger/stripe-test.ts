@@ -1,9 +1,11 @@
 import 'server-only';
-import {createHmac,timingSafeEqual} from 'node:crypto';
+export {verifyStripeTestWebhook} from './stripe-test-webhook';
+import {isStripeTestServerKey} from './stripe-sandbox-config';
+const cardOnly={'allowed_payment_method_types[0]':'card'};
 /** No default fetch or environment reads. Only an explicitly supplied test transport can run. */
 export type StripeTestTransport=(method:'GET'|'POST',path:string,fields:Record<string,string>,headers:Record<string,string>)=>Promise<Record<string,unknown>>;
 export class StripeTestPayments{
- constructor(private key:string,private send:StripeTestTransport){if(!/^sk_test_[A-Za-z0-9]+$/.test(key))throw Error('STRIPE_TEST_KEY_REQUIRED');}
+ constructor(private key:string,private send:StripeTestTransport){if(!isStripeTestServerKey(key))throw Error('STRIPE_TEST_KEY_REQUIRED');}
  private async call(method:'GET'|'POST',path:string,fields:Record<string,string>,requestId?:string){
   if(requestId&&!/^[a-zA-Z0-9:_-]{16,200}$/.test(requestId))throw Error('STRIPE_IDEMPOTENCY_INVALID');
   try{const result=await this.send(method,path,fields,{Authorization:'Bearer '+this.key,...(requestId?{'Idempotency-Key':requestId}:{})});
@@ -27,10 +29,13 @@ export class StripeTestPayments{
   if(result.object!=='customer'||result.id!==id||result.deleted===true||(result.metadata as Record<string,unknown>|undefined)?.account_id!==accountId)throw Error('STRIPE_CUSTOMER_NOT_VERIFIED');
   return{customerId:id};
  }
- async createCardSetup(customer:string,hpId:string,requestId:string){
+ async createCardSetup(customer:string,hpId:string,requestId:string,changeId?:string){
   if(!/^cus_[A-Za-z0-9]+$/.test(customer)||!/^[a-zA-Z0-9_-]{1,100}$/.test(hpId))throw Error('STRIPE_SETUP_INPUT');
-  const result=await this.call('POST','/v1/setup_intents',{customer,usage:'off_session','payment_method_types[0]':'card','metadata[hp_id]':hpId},requestId);
+  if(changeId&&!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(changeId))throw Error('STRIPE_SETUP_INPUT');
+  const result=await this.call('POST','/v1/setup_intents',{customer,usage:'off_session',...cardOnly,'metadata[hp_id]':hpId,
+   ...(changeId?{'metadata[card_change_id]':changeId}:{})},requestId);
   if(result.object!=='setup_intent'||typeof result.id!=='string'||!/^seti_[A-Za-z0-9]+$/.test(result.id)||result.customer!==customer||(result.metadata as Record<string,unknown>|undefined)?.hp_id!==hpId)throw Error('STRIPE_SETUP_NOT_VERIFIED');
+  if(changeId&&(result.metadata as Record<string,unknown>)?.card_change_id!==changeId)throw Error('STRIPE_SETUP_NOT_VERIFIED');
   return result;
  }
  async verifyCardSetup(id:string,customer:string,hpId:string){
@@ -53,10 +58,48 @@ export class StripeTestPayments{
   if(!/^pi_[A-Za-z0-9]+$/.test(id)||!/^cus_[A-Za-z0-9]+$/.test(input.customer)||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(input.attemptId)||!Number.isSafeInteger(input.amountYen)||input.amountYen<1)throw Error('STRIPE_INTENT_INPUT');
   return this.verifyIntent(await this.call('GET','/v1/payment_intents/'+id,{}),input,id);
  }
+ async readPaymentFee(intentId:string,binding:{attemptId:string;customer:string;amountYen:number}){
+  const intent=await this.retrievePaymentIntent(intentId,binding),chargeId=intent.latest_charge;
+  if(intent.status!=='succeeded'||intent.amount_received!==binding.amountYen||typeof chargeId!=='string'||!/^ch_[A-Za-z0-9]+$/.test(chargeId)){
+   throw Error('STRIPE_FEE_INTENT_NOT_VERIFIED');
+  }
+  const charge=await this.call('GET','/v1/charges/'+chargeId,{}),reference=charge.balance_transaction;
+  if(charge.object!=='charge'||charge.id!==chargeId||charge.payment_intent!==intentId||charge.customer!==binding.customer||
+   charge.amount_captured!==binding.amountYen||charge.currency!=='jpy'||charge.paid!==true||charge.captured!==true||
+   typeof reference!=='string'||!/^txn_[A-Za-z0-9]{1,96}$/.test(reference))throw Error('STRIPE_FEE_CHARGE_NOT_VERIFIED');
+  // BalanceTransaction may not expose livemode. The fixed account-proven transport and test Charge bind it.
+  const movement=await this.send('GET','/v1/balance_transactions/'+reference,{}, {Authorization:'Bearer '+this.key});
+  if(movement.livemode===true||movement.object!=='balance_transaction'||movement.id!==reference||movement.source!==chargeId||
+   !['charge','payment'].includes(String(movement.type))||movement.currency!=='jpy'||movement.amount!==binding.amountYen||
+   typeof movement.fee!=='number'||!Number.isSafeInteger(movement.fee)||movement.fee<0||
+   movement.net!==binding.amountYen-movement.fee||typeof movement.created!=='number'||
+   !Number.isSafeInteger(movement.created)||movement.created<=0||movement.created>Math.floor(Date.now()/1000)){
+   throw Error('STRIPE_FEE_MOVEMENT_NOT_VERIFIED');
+  }
+  return {reference,fee:movement.fee,createdAt:new Date(movement.created*1000).toISOString()};
+ }
+ async startCustomerPayment(input:{attemptId:string;customer:string;method:string;amountYen:number;idempotencyKey:string}){
+  await this.cardDetails(input.method,input.customer);
+  const result=await this.call('POST','/v1/payment_intents',{amount:String(input.amountYen),currency:'jpy',customer:input.customer,
+   payment_method:input.method,confirm:'true',confirmation_method:'manual',use_stripe_sdk:'true',...cardOnly,
+   'metadata[attempt_id]':input.attemptId},input.idempotencyKey);
+  return this.verifyCustomerIntent(this.verifyIntent(result,input));
+ }
+ async resumeCustomerPayment(id:string,input:{attemptId:string;customer:string;amountYen:number}){
+  const current=this.verifyCustomerIntent(await this.retrievePaymentIntent(id,input));
+  if(current.status!=='requires_confirmation')return current;
+  const result=await this.call('POST','/v1/payment_intents/'+id+'/confirm',{use_stripe_sdk:'true'},'saku-customer-resume:'+input.attemptId);
+  return this.verifyCustomerIntent(this.verifyIntent(result,input,id));
+ }
+ private verifyCustomerIntent(intent:Record<string,unknown>){
+  if(intent.livemode!==false||intent.confirmation_method!=='manual')throw Error('STRIPE_CUSTOMER_INTENT_NOT_VERIFIED');
+  return intent;
+ }
  /** Requires a durable DB attempt reservation before calling. Reuse its key on reconciliation. */
  async charge(input:{attemptId:string;customer:string;method:string;amountYen:number;idempotencyKey:string}){
   if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(input.attemptId)||!/^cus_[A-Za-z0-9]+$/.test(input.customer)||!/^pm_[A-Za-z0-9]+$/.test(input.method)||!Number.isSafeInteger(input.amountYen)||input.amountYen<1)throw Error('STRIPE_CHARGE_INPUT');
-  const result=await this.call('POST','/v1/payment_intents',{amount:String(input.amountYen),currency:'jpy',customer:input.customer,payment_method:input.method,off_session:'true',confirm:'true','metadata[attempt_id]':input.attemptId},input.idempotencyKey);
+  await this.cardDetails(input.method,input.customer);
+  const result=await this.call('POST','/v1/payment_intents',{amount:String(input.amountYen),currency:'jpy',customer:input.customer,payment_method:input.method,off_session:'true',confirm:'true',...cardOnly,'metadata[attempt_id]':input.attemptId},input.idempotencyKey);
   return this.verifyIntent(result,input);
  }
  /** Requires an owner-authorized durable DB reservation; never accept these fields from a public request. */
@@ -70,15 +113,4 @@ export class StripeTestPayments{
   if(result.livemode===true||result.object!=='refund'||typeof result.id!=='string'||!/^re_[A-Za-z0-9]+$/.test(result.id)||existingRefundId&&result.id!==existingRefundId||result.payment_intent!==input.intentId||result.currency!=='jpy'||result.amount!==input.amountYen||(result.metadata as Record<string,unknown>|undefined)?.refund_id!==input.refundId||!['pending','requires_action','succeeded','failed','canceled'].includes(String(result.status)))throw Error('STRIPE_REFUND_BINDING_MISMATCH_RECONCILE');
   return {refundId:result.id,state:result.status==='succeeded'?'succeeded':result.status==='failed'||result.status==='canceled'?'failed':'pending',providerState:String(result.status),amountYen:input.amountYen};
  }
-}
-/** Verify raw bytes before JSON parsing; duplicate event IDs are subsequently claimed in Postgres. */
-export function verifyStripeTestWebhook(raw:Uint8Array,signature:string,secret:string,nowSeconds:number){
- if(!/^whsec_[A-Za-z0-9]+$/.test(secret)||raw.length>1_000_000||!Number.isFinite(nowSeconds)||signature.length>4096)throw Error('STRIPE_WEBHOOK_INVALID');
- const fields=signature.split(',').map(v=>v.trim().split('=')),timestamps=fields.filter(v=>v[0]==='t'),sigs=fields.filter(v=>v[0]==='v1').map(v=>v[1]);
- if(timestamps.length!==1||!/^\d+$/.test(timestamps[0][1])||Math.abs(nowSeconds-Number(timestamps[0][1]))>300)throw Error('STRIPE_WEBHOOK_STALE');
- const expected=createHmac('sha256',secret).update(timestamps[0][1]+'.').update(raw).digest();
- if(!sigs.some(v=>/^[a-f0-9]{64}$/.test(v)&&timingSafeEqual(expected,Buffer.from(v,'hex'))))throw Error('STRIPE_WEBHOOK_SIGNATURE');
- const event=JSON.parse(Buffer.from(raw).toString('utf8')) as Record<string,unknown>;
- if(event.livemode!==false||typeof event.id!=='string'||!/^evt_[A-Za-z0-9]+$/.test(event.id))throw Error('STRIPE_TEST_OBJECT_REQUIRED');
- return event;
 }

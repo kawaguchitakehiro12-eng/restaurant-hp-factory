@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react';
 type Item={id:string;kind:string;state:string;createdAt:string};
 type Page={items:Item[];next:{before:string;id:string}|null};
 const labels:Record<string,string>={pending:'送信待ち',processing:'処理中',sent:'送信受付済み',failed:'失敗',unknown:'結果確認中'};
-const kinds:Record<string,string>={contract_confirmed:'契約確認',cancellation:'解約受付',cancellation_reminder:'解約可能月のご案内',new_inquiry:'新規問い合わせ',support_reply:'問い合わせ返信',suspend:'公開停止事前通知',force_end:'強制解約事前通知'};
+const kinds:Record<string,string>={contract_confirmed:'契約確認',cancellation:'解約受付',cancellation_reminder:'解約可能月のご案内',new_inquiry:'新規問い合わせ',support_reply:'問い合わせ返信',suspend:'公開停止事前通知',force_end:'強制解約事前通知',content_retention_notice:'HP内容・写真の削除予告'};
 export function LedgerMailQueue({siteId}:{siteId:string}){
  const [page,setPage]=useState<Page|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),endpoint='/api/service-ledger/'+encodeURIComponent(siteId)+'/mail';
  useEffect(()=>{let active=true;const abort=new AbortController();void fetch(endpoint,{cache:'no-store',credentials:'same-origin',signal:abort.signal}).then(async r=>{const b=await r.json();if(!r.ok||b.siteId!==siteId||!Array.isArray(b.items))throw Error();if(active)setPage(b);}).catch(()=>{if(active)setError('送信待ちの記録を取得できません。');});return()=>{active=false;abort.abort();};},[endpoint,siteId]);

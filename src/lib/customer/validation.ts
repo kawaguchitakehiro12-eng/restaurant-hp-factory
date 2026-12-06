@@ -52,6 +52,7 @@ export function parseCustomerContent(value: unknown): CustomerContent {
   const basicInfo={...empty.basicInfo};
   for(const key of Object.keys(empty.basicInfo) as (keyof typeof basicInfo)[]) {
     if(key==="subCopyLines") basicInfo.subCopyLines=array(basic[key],12).map(x=>text(x,500));
+    else if(key==="postalCode") basicInfo.postalCode=basic[key]===undefined?"":text(basic[key],20);
     else if(["mapEmbedUrl","instagramUrl","reservationUrl"].includes(key)) basicInfo[key]=safeUrl(basic[key]);
     else basicInfo[key]=text(basic[key]);
   }

@@ -4,6 +4,7 @@ import {isAuthUnavailable} from "@/lib/auth/service-error";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isOperatorUser, sanitizeAdminNextPath } from "@/lib/auth/operator-role";
+import {guestSupportPreviewEnabled} from '@/lib/service-ledger/config';
 
 /**
  * 管理画面への入口チェックとセッション更新のみを行う。
@@ -15,6 +16,11 @@ export async function proxy(request: NextRequest) {
   const isLogin = pathname === "/login";
   const isCustomer = pathname === "/customer" || pathname.startsWith("/customer/") || pathname.startsWith("/api/customer/");
   const isCustomerPublic = ["/customer/apply", "/customer/signup", "/customer/login", "/customer/recover", "/customer/password", "/customer/auth/callback"].includes(pathname);
+  if(pathname==='/customer/login-help'&&guestSupportPreviewEnabled()){
+    const page=NextResponse.next({request});
+    page.headers.set('Cache-Control','private, no-store');
+    return page;
+  }
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

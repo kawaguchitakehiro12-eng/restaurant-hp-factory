@@ -1,11 +1,18 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { getDemoSiteRepository } from "@/lib/repositories";
-import { isPublicSiteVisible } from "@/lib/stores/site-visibility";
+import { canServePublishedStore } from "@/lib/stores/public-contract-gate";
 import { resolveDemoStore } from "@/lib/stores/demo-content-resolver";
 import { PublicStoreView } from "@/components/public/PublicStoreView";
+import { verifiedDomainRoute } from "@/lib/stores/domain-connection-preview";
 export const dynamic="force-dynamic";
 type Props={params:Promise<{slug:string}>};
-async function visibleSite(slug:string){const site=await getDemoSiteRepository().findBySlug(slug);if(!site||!isPublicSiteVisible(site))notFound();return site;}
+async function visibleSite(slug:string){const site=await getDemoSiteRepository().findBySlug(slug);if(!site||!await canServePublishedStore(site))notFound();return site;}
 export async function generateMetadata({params}:Props):Promise<Metadata>{const site=await visibleSite((await params).slug);return {title:site.storeName,description:site.content?.basicInfo.concept,robots:{index:true,follow:true}};}
-export default async function Page({params}:Props){const {slug}=await params;const site=await visibleSite(slug);return <PublicStoreView isDemo={false} resolution={{status:"found",...resolveDemoStore(site)}} canonicalPath={'/'+encodeURIComponent(slug)} />;}
+export default async function Page({params}:Props){
+ const {slug}=await params,site=await visibleSite(slug);
+ const connection=await verifiedDomainRoute({siteId:site.id}).catch(()=>null);
+ if(connection?.slug===site.storeSlug&&(await headers()).get('host')!==connection.domain)redirect('https://'+connection.domain+'/');
+ return <PublicStoreView isDemo={false} resolution={{status:"found",...resolveDemoStore(site)}} canonicalPath={'/'+encodeURIComponent(slug)} />;
+}

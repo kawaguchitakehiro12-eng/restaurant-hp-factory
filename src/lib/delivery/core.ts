@@ -57,6 +57,29 @@ export function dailyDeliveryLimit(env: NodeJS.ProcessEnv = process.env): number
   if (!Number.isInteger(n) || n < 1 || n > 10000) throw new DeliveryError("送信上限の設定を確認してください。", 503);
   return n;
 }
+
+export function assertPreviewMailScope(
+  channel: DeliveryChannel, recipient: string, siteId: string,
+  env: NodeJS.ProcessEnv = process.env,
+) {
+  if (env.RESEND_PREVIEW_SEND_ENABLED !== "true" &&
+      (!env.VERCEL || env.VERCEL_ENV === "production") &&
+      env.VERCEL_ENV !== "preview") return;
+  if (
+    env.VERCEL_ENV !== "preview" ||
+    env.VERCEL_GIT_COMMIT_REF !== "verify/mail-delivery-20261204" ||
+    env.NEXT_PUBLIC_SUPABASE_URL !== "https://mesexqltlpybptifwsox.supabase.co" ||
+    env.RESEND_PREVIEW_SEND_ENABLED !== "true" ||
+    channel !== "email" ||
+    !env.RESEND_PREVIEW_RECIPIENT ||
+    recipient !== env.RESEND_PREVIEW_RECIPIENT ||
+    siteId !== "synthetic-mail-qa-20261205" ||
+    siteId !== env.RESEND_PREVIEW_SITE_ID ||
+    !/^[a-z0-9-]+-git-[a-z0-9-]+\.vercel\.app$/.test(env.VERCEL_BRANCH_URL ?? "") ||
+    env.NEXT_PUBLIC_APP_URL !== "https://" + env.VERCEL_BRANCH_URL ||
+    env.DEMO_DELIVERY_DAILY_LIMIT !== "1"
+  ) throw new DeliveryError("検証用メールの送信条件を満たしていません。", 403);
+}
 /** Conservative UCS-2 upper bound, including two UTF-16 units for emoji. */
 export function smsSegmentUpperBound(text:string):number{return text.length<=70?1:Math.ceil(text.length/67);}
 export function smsBudget(text:string,env:NodeJS.ProcessEnv=process.env){

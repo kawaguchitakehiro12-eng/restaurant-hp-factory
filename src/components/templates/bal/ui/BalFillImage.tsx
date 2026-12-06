@@ -6,6 +6,7 @@ type BalFillImageProps = {
   className?: string;
   sizes?: string;
   priority?: boolean;
+  direct?: boolean;
 };
 
 /** 親要素は position: relative と高さ（aspect-ratio 等）を必ず持つこと */
@@ -15,6 +16,7 @@ export function BalFillImage({
   className = "object-cover",
   sizes = "100vw",
   priority = false,
+  direct = false,
 }: BalFillImageProps) {
   return (
     <div className="bal-fill-abs" style={{ position: "absolute", inset: 0 }}>
@@ -24,6 +26,7 @@ export function BalFillImage({
         className={className}
         sizes={sizes}
         priority={priority}
+        direct={direct}
       />
     </div>
   );

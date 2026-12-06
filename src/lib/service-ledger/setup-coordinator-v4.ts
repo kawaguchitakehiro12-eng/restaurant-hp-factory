@@ -14,7 +14,7 @@ export class SetupCoordinatorV4{
  }
  private validate(s:SetupSessionV4){if(!s||s.id!==this.context.sessionId||s.application_id!==this.context.applicationId||s.actor_id!==this.context.actorId||s.site_id!==this.context.hpId||s.customer_id!==this.context.customerAccountId||!uuid(s.customer_key)||!uuid(s.setup_key)||!Number.isSafeInteger(s.revision)||s.revision<1)throw Error('SETUP_DATABASE_BINDING_INVALID');return s;}
  private async command(action:Command,s:SetupSessionV4|null,data:Record<string,unknown>={}){const result=await this.repository.command(action,data,s?.revision??null,randomUUID());if(!result||typeof result.replayed!=='boolean')throw Error('SETUP_RECEIPT_UNKNOWN');return{...result,session:this.validate(result.session)};}
- private async unknown(action:'customer_unknown'|'setup_unknown',s:SetupSessionV4){try{await this.command(action,s);}catch{/* A failed receipt stays processing; no provider redispatch. */}throw Error('SETUP_RESULT_UNKNOWN_RECONCILE_REQUIRED');}
+ private async unknown(action:'customer_unknown'|'setup_unknown',s:SetupSessionV4):Promise<never>{try{await this.command(action,s);}catch{/* A failed receipt stays processing; no provider redispatch. */}throw Error('SETUP_RESULT_UNKNOWN_RECONCILE_REQUIRED');}
  async start(){
   let s=(await this.command('read',null)).session;
   if(s.state==='verified')return{sessionId:s.id,state:'verified' as const};

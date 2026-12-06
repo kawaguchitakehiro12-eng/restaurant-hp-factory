@@ -1,5 +1,10 @@
 {
+  "buildCommand": "node scripts/preview/provider-build.cjs",
+  "git": {
+    "deploymentEnabled": {
+      "verify/stripe-payments-sandbox-20261202": false
+    }
+  },
   "framework": "nextjs",
-  "installCommand": "node --version",
-  "buildCommand": "node .verification/stripe-registration-stop.cjs"
+  "installCommand": "npm ci"
 }

@@ -27,6 +27,12 @@ export async function renderDocumentPdfV1(record:DocumentRecord){
  if(doc.taxReviewRequired!==false){pdf.fontSize(10).fillColor('#b31e1e').text('検証用・税務確認前（正式証憑として使用しないでください）',{width:507});newline();newline();}
  const source=obj(doc.sourcePayload),contractor=obj(doc.contractor),price=obj(source.price??source.originalPrice);
  line('発行番号：'+record.number);line('発行日時：'+new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'medium',timeStyle:'short'}).format(issued));
+ const issuer=obj(doc.issuer);
+ if(Number.isSafeInteger(issuer.identityRevision)&&issuer.legalIdentityConfigured===true){
+  line('発行事業者：'+text(issuer.legalName));
+  if(text(issuer.tradeName))line('屋号：'+text(issuer.tradeName));
+  line('発行事業者住所：'+text(issuer.address));
+ }
  line('宛名：'+(text(contractor.invoiceName)||text(contractor.legalName)||text(contractor.name)||text(contractor.representative)||'（未設定）'));
  line('店舗：'+text(doc.storeName));if(source.period)line('対象利用月：'+text(source.period).slice(0,7));
  if(source.dueOn)line('通常決済日：'+text(source.dueOn));newline();

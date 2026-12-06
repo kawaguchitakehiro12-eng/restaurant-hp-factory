@@ -1693,3 +1693,553 @@
 .luxury-template .luxury-hero-name,.luxury-template .luxury-hero-name-en{max-width:100%;overflow-wrap:anywhere}
 .luxury-template .luxury-hero-copy--long .luxury-hero-name{font-size:clamp(1.25rem,5vw,2.5rem);line-height:1.3}
 .luxury-template .luxury-hero-copy--long .luxury-hero-name-en{font-size:.7rem;letter-spacing:.12em}
+
+/* ================================================================
+   Quality pass (CSS-only)
+   - 句読点・長音・1文字だけの孤立改行を抑制（日本語は文節単位で折り返し）
+   - 淡色面の金文字／灰色文字のコントラストを改善（暗色面は従来の明るい金を維持）
+   - 9〜10pxの極小文字を11px以上へ
+   - 長い品名・価格・店名でも崩れない折り返し
+   - モバイルの過大な縦余白を圧縮（世界観は維持）
+   ================================================================ */
+.luxury-template {
+  --luxury-gold-text: #85691f;
+  --luxury-text: #4a4036;
+  --luxury-text-soft: #5d5144;
+  word-break: normal;
+  word-break: auto-phrase;
+  line-break: strict;
+}
+
+.luxury-template .luxury-section--dark,
+.luxury-template .luxury-map-section,
+.luxury-template .luxury-footer,
+.luxury-template .luxury-hero {
+  --luxury-gold-text: #d9c27e;
+  --luxury-text: rgba(245, 240, 232, 0.86);
+  --luxury-text-soft: rgba(245, 240, 232, 0.74);
+}
+
+/* Headings */
+.luxury-template .luxury-heading-title {
+  font-size: clamp(1.625rem, 6.6vw, 3rem);
+  letter-spacing: 0.14em;
+  text-wrap: balance;
+}
+
+@media (min-width: 768px) {
+  .luxury-template .luxury-heading-title {
+    font-size: clamp(1.875rem, 5vw, 3rem);
+    letter-spacing: 0.22em;
+  }
+}
+
+.luxury-template .luxury-heading-label {
+  color: var(--luxury-gold-text);
+}
+
+.luxury-template .luxury-heading--light .luxury-heading-label {
+  color: rgba(217, 194, 126, 0.88);
+}
+
+.luxury-template .luxury-heading-subtitle,
+.luxury-template .luxury-space-lead {
+  color: var(--luxury-text-soft);
+  text-wrap: pretty;
+}
+
+.luxury-template .luxury-heading--light .luxury-heading-subtitle {
+  color: rgba(245, 240, 232, 0.74);
+}
+
+/* Body copy */
+.luxury-template .luxury-about-text,
+.luxury-template .luxury-story-text {
+  color: var(--luxury-text);
+  text-wrap: pretty;
+}
+
+.luxury-template .luxury-about-meta-label,
+.luxury-template .luxury-info-label,
+.luxury-template .luxury-topic-date,
+.luxury-template .luxury-course-badge,
+.luxury-template .luxury-course-price,
+.luxury-template .luxury-dish-price,
+.luxury-template .luxury-occasion-item--light .luxury-occasion-label {
+  color: var(--luxury-gold-text);
+}
+
+.luxury-template .luxury-about-meta-value,
+.luxury-template .luxury-info-value,
+.luxury-template .luxury-dish-desc,
+.luxury-template .luxury-course-note,
+.luxury-template .luxury-occasion-item--light .luxury-occasion-desc {
+  color: var(--luxury-text-soft);
+  text-wrap: pretty;
+}
+
+.luxury-template .luxury-dish-desc {
+  font-size: 0.9375rem;
+}
+
+.luxury-template .luxury-course-note {
+  font-size: 0.875rem;
+  line-height: 1.85;
+}
+
+.luxury-template #recommendations p.font-mincho {
+  font-size: 0.8125rem;
+  line-height: 1.9;
+  letter-spacing: 0.16em;
+  color: var(--luxury-text-soft);
+  text-wrap: balance;
+}
+
+/* Menu rows: name / price never collide, no one-character last lines */
+.luxury-template .luxury-dish-leader,
+.luxury-template .luxury-course-leader {
+  gap: 0.6rem;
+}
+
+.luxury-template .luxury-dish-name,
+.luxury-template .luxury-course-name {
+  min-width: 0;
+  white-space: normal;
+  text-wrap: balance;
+}
+
+.luxury-template .luxury-dish-name {
+  font-size: clamp(1.125rem, 4.8vw, 1.375rem);
+  letter-spacing: 0.1em;
+}
+
+.luxury-template .luxury-course-name {
+  letter-spacing: 0.12em;
+}
+
+@media (min-width: 768px) {
+  .luxury-template .luxury-dish-name {
+    font-size: clamp(1.25rem, 2.8vw, 1.75rem);
+    letter-spacing: 0.16em;
+  }
+
+  .luxury-template .luxury-course-name {
+    letter-spacing: 0.2em;
+  }
+}
+
+.luxury-template .luxury-course-leader-main {
+  min-width: 0;
+}
+
+.luxury-template .luxury-dish-leader-dots,
+.luxury-template .luxury-course-dots {
+  min-width: 1rem;
+}
+
+/* Name + price share a row when they fit; otherwise the price drops to its own
+   right-aligned line (never squeezed, never broken mid-number).
+   The triple-class prefix outranks the registered-content (.managed-store)
+   overrides, which turn the leader into a grid and force nowrap prices. */
+.luxury-template.luxury-template.luxury-template .luxury-dish-leader,
+.luxury-template.luxury-template.luxury-template .luxury-course-leader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.75rem;
+}
+
+.luxury-template.luxury-template.luxury-template .luxury-dish-name,
+.luxury-template.luxury-template.luxury-template .luxury-course-leader-main {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.luxury-template.luxury-template.luxury-template .luxury-dish-price,
+.luxury-template.luxury-template.luxury-template .luxury-course-price {
+  flex: 0 0 auto;
+  max-width: 100%;
+  margin-left: auto;
+  white-space: normal;
+  overflow-wrap: break-word;
+  text-align: right;
+}
+
+/* Text-only dishes (no photo): do not stack feature + copy side padding */
+@media (max-width: 767px) {
+  .luxury-template.luxury-template.luxury-template .luxury-dish-feature--text-only {
+    padding-inline: 1.5rem;
+  }
+
+  .luxury-template.luxury-template.luxury-template .luxury-dish-feature--text-only .luxury-dish-copy {
+    padding-inline: 0;
+  }
+}
+
+/* The centred hero dish must not shrink-wrap its own name */
+@media (min-width: 768px) {
+  .luxury-template .luxury-dish-feature--hero .luxury-dish-copy {
+    width: 100%;
+  }
+}
+
+.luxury-template .luxury-about-meta-value {
+  text-wrap: balance;
+}
+
+/* Topics: body / sample label belong to the text column, not the date column */
+.luxury-template .luxury-topic-title {
+  text-wrap: pretty;
+}
+
+.luxury-template .luxury-topic-card > p,
+.luxury-template .luxury-topic-card > .demo-sample-label {
+  font-size: 0.875rem;
+  line-height: 1.9;
+  color: var(--luxury-text-soft);
+  text-wrap: pretty;
+}
+
+@media (min-width: 640px) {
+  .luxury-template .luxury-topic-card > p,
+  .luxury-template .luxury-topic-card > .demo-sample-label {
+    grid-column: 2;
+  }
+}
+
+/* Dark surfaces: raise low-contrast text */
+.luxury-template .luxury-commitment-num {
+  color: rgba(217, 194, 126, 0.78);
+}
+
+.luxury-template .luxury-commitment-desc {
+  color: rgba(245, 240, 232, 0.8);
+  text-wrap: pretty;
+}
+
+.luxury-template .luxury-commitment-title {
+  text-wrap: balance;
+}
+
+.luxury-template .luxury-hero-feature {
+  color: rgba(245, 240, 232, 0.86);
+}
+
+.luxury-template .luxury-hero-name-en {
+  color: rgba(217, 194, 126, 0.88);
+}
+
+.luxury-template .luxury-hero-catch {
+  text-wrap: balance;
+}
+
+.luxury-template .luxury-hero-scroll span:first-child {
+  font-size: 0.6875rem;
+  color: rgba(217, 194, 126, 0.72);
+}
+
+.luxury-template .luxury-header-link {
+  color: rgba(245, 240, 232, 0.78);
+}
+
+.luxury-template .luxury-footer-text {
+  color: rgba(245, 240, 232, 0.72);
+}
+
+.luxury-template .luxury-footer-link {
+  color: rgba(245, 240, 232, 0.68);
+}
+
+.luxury-template .luxury-footer-closing-sub {
+  color: rgba(245, 240, 232, 0.7);
+}
+
+.luxury-template .luxury-footer-closing-message {
+  text-wrap: balance;
+}
+
+.luxury-template .luxury-footer-brand-en,
+.luxury-template .luxury-footer-heading,
+.luxury-template .luxury-footer-closing-kicker {
+  color: rgba(217, 194, 126, 0.78);
+}
+
+.luxury-template .luxury-footer-copy {
+  font-size: 0.75rem;
+  color: rgba(245, 240, 232, 0.52);
+}
+
+/* Header / mobile bar */
+.luxury-template .luxury-header-logo {
+  display: -webkit-box;
+  max-width: min(58vw, 22rem);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  letter-spacing: 0.16em;
+  white-space: normal;
+  text-overflow: clip;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.luxury-template .luxury-mobile-cta-link {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: rgba(245, 240, 232, 0.82);
+}
+
+.luxury-template .luxury-mobile-cta-link--primary {
+  color: #d9c27e;
+}
+
+.luxury-template .luxury-mobile-cta-kicker {
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  color: rgba(217, 194, 126, 0.78);
+}
+
+/* Mobile rhythm: keep the quiet tone, drop the dead air */
+@media (max-width: 767px) {
+  .luxury-template {
+    --luxury-section-py: clamp(4rem, 13vw, 5.5rem);
+  }
+
+  .luxury-template .luxury-heading {
+    gap: 1.25rem;
+    padding-block: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .luxury-template .luxury-about-editorial {
+    gap: 2.25rem;
+  }
+
+  .luxury-template .luxury-about-copy {
+    gap: 2rem;
+  }
+
+  .luxury-template .luxury-dish-showcase {
+    gap: 3.25rem;
+  }
+
+  .luxury-template .luxury-commitment-list {
+    gap: 4rem;
+  }
+
+  .luxury-template .luxury-course-row {
+    padding-block: 1.5rem;
+  }
+
+  .luxury-template .luxury-topic-card {
+    padding-block: 1.5rem;
+  }
+
+  .luxury-template .luxury-info-row {
+    padding-block: 1.4rem;
+  }
+}
+
+/* ================================================================
+   Quality pass 2026-12-04 — line breaking, contrast, mobile rhythm
+   CSS-only. No copy, price, photo or section is hidden or altered.
+   ================================================================ */
+
+/* 1. Japanese line breaking: phrase-aware where supported, strict kinsoku elsewhere.
+      overflow-wrap:anywhere (above) remains the safety net for unbroken tokens. */
+.luxury-template {
+  line-break: strict;
+  word-break: normal;
+  word-break: auto-phrase;
+  --luxury-gold-text: #84681f;
+  --luxury-muted: #4f4438;
+  --luxury-muted-soft: #62564a;
+}
+.luxury-template .luxury-section--dark,
+.luxury-template .luxury-map-section,
+.luxury-template .luxury-footer,
+.luxury-template .luxury-hero {
+  --luxury-gold-text: #dcc58a;
+}
+.luxury-template h1,
+.luxury-template h2,
+.luxury-template h3,
+.luxury-template .luxury-heading-subtitle,
+.luxury-template .luxury-footer-closing-message {
+  text-wrap: balance;
+}
+.luxury-template p,
+.luxury-template .luxury-topic-title,
+.luxury-template .luxury-info-value {
+  text-wrap: pretty;
+}
+
+/* 2. Contrast: gold on washi paper was ~2:1; darker brass for light sections only. */
+.luxury-template .luxury-heading-label,
+.luxury-template .luxury-about-meta-label,
+.luxury-template .luxury-dish-price,
+.luxury-template .luxury-course-badge,
+.luxury-template .luxury-course-price,
+.luxury-template .luxury-topic-date,
+.luxury-template .luxury-info-label {
+  color: var(--luxury-gold-text);
+}
+.luxury-template .luxury-heading--light .luxury-heading-label,
+.luxury-template .luxury-occasion-item .luxury-occasion-label,
+.luxury-template .luxury-footer-brand-en,
+.luxury-template .luxury-footer-heading,
+.luxury-template .luxury-footer-closing-kicker {
+  color: var(--luxury-gold-text);
+}
+.luxury-template .luxury-heading-subtitle,
+.luxury-template .luxury-about-meta-value,
+.luxury-template .luxury-space-lead,
+.luxury-template .luxury-dish-desc,
+.luxury-template .luxury-course-note,
+.luxury-template .luxury-topic-card p,
+.luxury-template .luxury-occasion-item--light .luxury-occasion-desc {
+  color: var(--luxury-muted-soft);
+}
+.luxury-template .luxury-about-text,
+.luxury-template .luxury-story-text {
+  color: var(--luxury-muted);
+}
+.luxury-template .luxury-topic-title,
+.luxury-template .luxury-info-value,
+.luxury-template .luxury-occasion-item--light .luxury-occasion-title {
+  color: #241e18;
+}
+.luxury-template .luxury-course-name {
+  color: #1b1612;
+}
+.luxury-template .luxury-heading--light .luxury-heading-subtitle { color: rgba(245, 240, 232, 0.76); }
+.luxury-template .luxury-commitment-desc { color: rgba(245, 240, 232, 0.82); }
+.luxury-template .luxury-occasion-desc { color: rgba(245, 240, 232, 0.76); }
+.luxury-template .luxury-occasion-item--light .luxury-occasion-desc { color: var(--luxury-muted-soft); }
+.luxury-template .luxury-hero-feature { color: rgba(245, 240, 232, 0.86); }
+.luxury-template .luxury-hero-name-en { color: rgba(220, 197, 138, 0.86); }
+.luxury-template .luxury-hero-invite { color: rgba(220, 197, 138, 0.92); }
+.luxury-template .luxury-header-link { color: rgba(245, 240, 232, 0.74); }
+.luxury-template .luxury-footer-text { color: rgba(245, 240, 232, 0.72); }
+.luxury-template .luxury-footer-link { color: rgba(245, 240, 232, 0.68); }
+.luxury-template .luxury-footer-closing-sub { color: rgba(245, 240, 232, 0.68); }
+.luxury-template .luxury-footer-copy { color: rgba(245, 240, 232, 0.5); font-size: 0.75rem; }
+.luxury-template #recommendations .text-center > p {
+  color: var(--luxury-muted-soft);
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  line-height: 1.9;
+}
+
+/* 3. Dish / course rows: long names and long price text wrap instead of overflowing,
+      leader dots yield space first, the price stays aligned to the first line. */
+.luxury-template .luxury-dish-name,
+.luxury-template .luxury-course-name {
+  min-width: 0;
+  white-space: normal;
+}
+.luxury-template .luxury-dish-leader-dots,
+.luxury-template .luxury-course-dots {
+  min-width: 1rem;
+}
+@media (max-width: 639px) {
+  .luxury-template .luxury-dish-name,
+  .luxury-template .luxury-course-name { max-width: calc(100% - 6.5rem); }
+}
+.luxury-template .luxury-dish-price,
+.luxury-template .luxury-course-price {
+  max-width: 40%;
+  white-space: normal;
+  word-break: keep-all;      /* "¥12,800" never splits; long text prices wrap at spaces/brackets only */
+  overflow-wrap: normal;
+  text-align: right;
+  line-height: 1.5;
+}
+.luxury-template .luxury-about-meta-value,
+.luxury-template .luxury-footer p { text-wrap: balance; }
+.luxury-template .luxury-dish-desc,
+.luxury-template .luxury-course-note {
+  line-height: 1.95;
+  font-size: 0.9375rem;
+}
+
+/* 4. Topics: body text used to fall into the narrow 7rem date column on tablet/desktop. */
+.luxury-template .luxury-topic-card p {
+  font-size: 0.9375rem;
+  line-height: 1.95;
+  letter-spacing: 0.05em;
+}
+@media (min-width: 640px) {
+  .luxury-template .luxury-topic-card > p,
+  .luxury-template .luxury-topic-card > span {
+    grid-column: 2;
+  }
+}
+
+/* 4a. A label whose value is empty (e.g. no seat count registered) shows no orphan label. */
+.luxury-template .luxury-about-meta > div:has(> .luxury-about-meta-value:empty) { display: none; }
+.luxury-template .luxury-about-meta:not(:has(.luxury-about-meta-value:not(:empty))) { display: none; }
+.luxury-template .luxury-dish-price:empty,
+.luxury-template .luxury-course-price:empty { display: none; }
+.luxury-template .luxury-dish-price,
+.luxury-template .luxury-course-price { text-wrap: balance; }
+
+/* 4b. Hero: a 6-10 character store name used to be squeezed into a 36rem column and broke
+       into 3 short lines on desktop. Give the name room; balance keeps 2-line names even. */
+@media (min-width: 768px) {
+  .luxury-template .luxury-hero-copy { max-width: min(62rem, 100%); }
+  .luxury-template .luxury-hero-name {
+    font-size: clamp(3.25rem, 6.2vw, 5.5rem);
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .luxury-template .luxury-hero-copy--long .luxury-hero-name { font-size: clamp(1.75rem, 3.6vw, 3rem); }
+}
+.luxury-template .luxury-hero-story { max-width: min(26rem, 100%); }
+@media (min-width: 768px) { .luxury-template .luxury-hero-story { max-width: 30rem; } }
+
+/* 5. Smallest text: nothing below 11px (sample badge size comes from globals.css). */
+.luxury-template .demo-sample-label { font-size: 0.6875rem; }
+.luxury-template .luxury-mobile-cta-kicker { font-size: 0.6875rem; color: rgba(220, 197, 138, 0.78); }
+.luxury-template .luxury-mobile-cta-link { font-size: 0.75rem; color: rgba(245, 240, 232, 0.84); letter-spacing: 0.22em; }
+.luxury-template .luxury-mobile-cta-link--primary { color: #dcc58a; }
+.luxury-template .luxury-hero-scroll span:first-child { font-size: 0.6875rem; color: rgba(220, 197, 138, 0.7); }
+.luxury-template .luxury-course-badge { font-size: 0.75rem; }
+
+/* 6. Mobile (<640px): tighter vertical rhythm, headings that fit in one line, long header names. */
+@media (max-width: 639px) {
+  .luxury-template { --luxury-section-py: clamp(4rem, 15vw, 5.25rem); }
+  .luxury-template .luxury-heading {
+    gap: 1.15rem;
+    padding-block: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .luxury-template .luxury-heading-title {
+    font-size: clamp(1.5rem, 6.8vw, 1.875rem);
+    letter-spacing: 0.1em;
+    line-height: 1.6;
+  }
+  .luxury-template .luxury-heading-subtitle { line-height: 2; letter-spacing: 0.06em; }
+  .luxury-template .luxury-about-editorial { gap: 2.25rem; }
+  .luxury-template .luxury-about-text { line-height: 2.1; letter-spacing: 0.04em; }
+  .luxury-template .luxury-dish-showcase { gap: 3.25rem; }
+  .luxury-template .luxury-dish-name { font-size: 1.125rem; letter-spacing: 0.06em; }
+  .luxury-template .luxury-dish-leader { gap: 0.6rem; }
+  .luxury-template .luxury-course-name { letter-spacing: 0.08em; }
+  .luxury-template .luxury-course-row { padding: 1.5rem 0; }
+  .luxury-template .luxury-commitment-list { gap: 3.75rem; }
+  .luxury-template .luxury-commitment-title { letter-spacing: 0.1em; }
+  .luxury-template .luxury-info-row { gap: 1rem; padding: 1.5rem 0; }
+  .luxury-template .luxury-info-label { letter-spacing: 0.18em; }
+  .luxury-template .luxury-footer-brand { letter-spacing: 0.18em; }
+  .luxury-template .luxury-header-logo {
+    max-width: calc(100vw - 8.5rem);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}

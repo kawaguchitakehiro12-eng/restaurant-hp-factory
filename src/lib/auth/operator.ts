@@ -5,6 +5,8 @@ import { NextResponse } from "next/server";
 import { isOperatorUser } from "@/lib/auth/operator-role";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import {createAdminDbClient} from '@/lib/supabase/admin';
+import {operatorDirectoryPreviewEnabled} from '@/lib/service-ledger/config';
 
 export type OperatorAuthResult =
   | { status: "ok"; user: User }
@@ -42,6 +44,17 @@ export async function getOperatorApiIdentity(){
  return {user:null,denied:NextResponse.json({error:status===503?'認証サービスに接続できません。':status===401?'Unauthorized':'Forbidden'},{status,headers:{'Cache-Control':'private, no-store'}})};
 }
 
+export async function legacyOperatorDenial(userId:string){
+ if(!operatorDirectoryPreviewEnabled())return null;
+ const headers={'Cache-Control':'private, no-store'};
+ try{
+  const {data,error}=await createAdminDbClient().from('service_staff').select('role').eq('user_id',userId).eq('active',true).maybeSingle();
+  if(error)throw Error();
+  if(data?.role==='owner')return null;
+  return NextResponse.json({error:'対象店舗の権限付き画面から操作してください。'},{status:403,headers});
+ }catch{return NextResponse.json({error:'運営権限を確認できません。'},{status:503,headers});}
+}
+
 /** Route Handler 用。認可済みなら null、そうでなければ返すべきレスポンス */
 export async function requireOperatorApi(): Promise<NextResponse | null> {
   if (!isSupabaseConfigured()) {
@@ -56,7 +69,7 @@ export async function requireOperatorApi(): Promise<NextResponse | null> {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
   if(operatorMfaRequired()&&!await operatorMfaSatisfied(auth.user))return NextResponse.json({error:'認証アプリで二要素認証してください。',code:'MFA_REQUIRED',reauthUrl:'/admin/security'},{status:403,headers:{'Cache-Control':'private, no-store'}});
-  return null;
+  return legacyOperatorDenial(auth.user.id);
 }
 
 /**

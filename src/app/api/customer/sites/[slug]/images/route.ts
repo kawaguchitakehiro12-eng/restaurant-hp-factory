@@ -10,6 +10,7 @@ export async function POST(request:Request,{params}:{params:Promise<{slug:string
  if(!mediaDevelopmentEnabled())return Response.json({error:'画像保存先の切替は未有効です。'},{status:503,headers});
  if(!isSameOriginRequest(request))return Response.json({error:'リクエスト元を確認してください。'},{status:403,headers});
  const user=await requireCustomerUser(),site=await getCustomerSite(user.id,(await params).slug),{workflow}=developmentMedia(user.id,site.id);
+ if(site.editHeld)return Response.json({error:"現在、画像の登録は運営側で一時停止しています。"},{status:423,headers});
  if(!customerAccess(site).edit)return Response.json({error:"契約終了後は画像を登録できません。"},{status:403,headers});
  const mime=request.headers.get('content-type')??'';if(!['image/png','image/jpeg','image/webp'].includes(mime))return Response.json({error:'画像形式を確認してください。'},{status:415,headers});
  const reader=request.body?.getReader();if(!reader)throw Error();const parts:Uint8Array[]=[];let size=0;while(true){const p=await reader.read();if(p.done)break;size+=p.value.length;if(size>4000000){await reader.cancel();return Response.json({error:'画像を小さくしてください。'},{status:413,headers});}parts.push(p.value);}const bytes=new Uint8Array(size);let offset=0;for(const p of parts){bytes.set(p,offset);offset+=p.length;}

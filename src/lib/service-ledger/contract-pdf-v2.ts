@@ -3,10 +3,9 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import PDFDocument from 'pdfkit';
-import {CONTRACT_CONSENT_KEYS} from './contract-consents';
+import {CONTRACT_CONSENT_KEYS,CONTRACT_CONSENT_LABELS} from './contract-consents';
 import type {DocumentRecord} from './document-pdf-v1';
 
-const labels:Record<typeof CONTRACT_CONSENT_KEYS[number],string>={monthly_price:'月額料金（税込）',no_initial_fee:'初期費用なし',no_proration:'初月日割りなし',minimum_six_months:'契約開始月を含む最低利用期間6か月',no_early_cancellation:'最低利用期間中は解約不可',minimum_total:'最低利用期間の料金総額',automatic_renewal:'最低利用期間終了後は1か月単位で自動更新',automatic_card_payment:'クレジットカードによる自動決済',next_month_twentieth:'利用月の翌月20日に通常決済',arrears_policy:'未収時の公開停止・強制解約条件',terms:'利用規約',privacy:'プライバシーポリシー'};
 const object=(v:unknown):Record<string,unknown>=>v&&typeof v==='object'&&!Array.isArray(v)?v as Record<string,unknown>:{};
 const clean=(v:unknown)=>typeof v==='string'?v.replace(/[\u0000-\u0008\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,''):'';
 const stable=(v:unknown)=>JSON.stringify(v,(_k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a.localeCompare(b))):x);
@@ -31,13 +30,19 @@ export async function renderContractPdfV2(record:DocumentRecord){
  // Always test-only: no issuer/legal approval can accidentally promote this test-mode renderer.
  pdf.fontSize(10).fillColor('#b31e1e').text('テスト契約・検証用（正式証憑として使用しないでください）');pdf.moveDown(.7);
  line('発行番号：'+record.number);line('契約ID：'+clean(source.contractId));
+ const issuer=object(envelope.issuer);
+ if(Number.isSafeInteger(issuer.identityRevision)&&issuer.legalIdentityConfigured===true){
+  line('サービス提供事業者：'+clean(issuer.legalName));
+  if(clean(issuer.tradeName))line('屋号：'+clean(issuer.tradeName));
+  line('事業者住所：'+clean(issuer.address));
+ }
  line('同意日時：'+new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'medium',timeStyle:'medium'}).format(new Date(String(source.acceptedAt))));
  section('契約者・店舗');
  const fields=[['法人名','legalName'],['屋号','tradeName'],['代表者','representative'],['申込者','applicant'],['契約者住所','address'],['電話番号','phone'],['メール','email'],['請求書宛名','invoiceName'],['法人番号','corporateNumber'],['店舗名','storeName'],['店舗住所','storeAddress'],['店舗電話番号','storePhone']];
  for(const [label,key]of fields)if(clean(person[key]))line(label+'：'+clean(person[key]));
  section('料金・契約条件');line('月額：'+yen(price.grossYen)+'（税込） / '+yen(price.netYen)+'（税別）');line('消費税額：'+yen(price.taxYen));line('最低利用期間の総額：'+yen(Number(price.grossYen)*6)+'（税込）');
  line('契約・請求・解約は1店舗・1HP単位。最低利用期間後の解約は申請月末で終了します。');
- for(const key of CONTRACT_CONSENT_KEYS)line('同意済み：'+labels[key]);
+ for(const key of CONTRACT_CONSENT_KEYS)line('同意済み：'+CONTRACT_CONSENT_LABELS[key]);
  section('署名・確認結果');line('署名氏名：'+clean(signature.name));if(signature.corporateAuthority===true)line('法人の申込権限について確認済み');line('メール認証確認日時：'+clean(email.confirmedAt));line('カード有効性確認日時：'+clean(card.verifiedAt));line('カード登録時の初月料金決済は行いません。');
  section('希望ドメイン（取得・空き状況は未確定）');for(let index=1;index<=5;index++)if(clean(person['domain'+index]))line('第'+index+'希望：'+clean(person['domain'+index]));
  for(const key of ['terms','privacy']){const legal=object(source[key]);section((key==='terms'?'利用規約':'プライバシーポリシー')+' / '+clean(legal.version));line(clean(legal.text));line('本文SHA-256：'+clean(legal.sha256),8);}

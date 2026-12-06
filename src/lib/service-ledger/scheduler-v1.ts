@@ -3,18 +3,25 @@ import {createHmac,timingSafeEqual} from 'node:crypto';
 import {supportUuid} from './support-v1';
 import {runHpJobsV1} from './hp-jobs-v1';
 type Db=Parameters<typeof runHpJobsV1>[0];
+type ReadFinishedRun=(runId:string,actorId:string)=>Promise<{state:unknown;next_after:unknown}|null>;
 /** Exact bytes signed with a dedicated 256-bit key, bounded timestamp; DB claim prevents replay. */
-export function verifySchedulerSignatureV1(body:string,timestamp:string|null,signature:string|null,key:string|undefined,now=Date.now()){
+const schedulerScopes={ledger:'SAKUPAGE_LEDGER_JOBS_V1','stripe-autopay':'SAKUPAGE_STRIPE_AUTOPAY_V1',
+ 'stripe-reconcile':'SAKUPAGE_STRIPE_RECONCILE_V1','stripe-costs':'SAKUPAGE_STRIPE_COSTS_V1',
+ 'document-archive':'SAKUPAGE_DOCUMENT_ARCHIVE_V1'} as const;
+export function verifySchedulerSignatureV1(body:string,timestamp:string|null,signature:string|null,key:string|undefined,now=Date.now(),scope:keyof typeof schedulerScopes='ledger'){
  if(!key||!/^[a-f0-9]{64}$/.test(key)||!Number.isFinite(now)||body.length>300||!timestamp||!/^\d{13}$/.test(timestamp)||!signature||!/^[a-f0-9]{64}$/.test(signature)||Math.abs(now-Number(timestamp))>60000)return false;
- const expected=createHmac('sha256',Buffer.from(key,'hex')).update('SAKUPAGE_LEDGER_JOBS_V1\n'+timestamp+'\n'+body).digest();return timingSafeEqual(expected,Buffer.from(signature,'hex'));
+ const prefix=schedulerScopes[scope];
+ const expected=createHmac('sha256',Buffer.from(key,'hex')).update(prefix+'\n'+timestamp+'\n'+body).digest();return timingSafeEqual(expected,Buffer.from(signature,'hex'));
 }
-export async function runScheduledLedgerPageV1(db:Db,actorId:string,runId:string){
+export async function runScheduledLedgerPageV1(db:Db,actorId:string,runId:string,readFinishedRun?:ReadFinishedRun,recoveryEnabled=false){
  if(!supportUuid(actorId)||!supportUuid(runId))throw Error('SCHEDULER_ID_INVALID');
- const claim=await db.rpc('sales_job_run_v1',{p_actor:actorId,p_run:runId,p_action:'claim',p_data:{}});
+ const claim=await db.rpc(recoveryEnabled?'sales_job_run_v2':'sales_job_run_v1',{p_actor:actorId,p_run:runId,p_action:'claim',p_data:{}});
  if(claim.error)throw Error(claim.error.code==='PT409'?'SCHEDULER_UNRESOLVED_RUN':'SCHEDULER_CLAIM_UNKNOWN');
  const c=claim.data as Record<string,unknown>|null;
- if(c?.runId!==runId||typeof c.replayed!=='boolean'||!['running','completed','unknown'].includes(String(c.state))||(c.after!==null&&typeof c.after!=='string'))throw Error('SCHEDULER_CLAIM_UNKNOWN');
- if(c.replayed)return{runId,outcome:'already_claimed' as const,state:c.state as 'running'|'completed'|'unknown'};
+ if(c?.runId!==runId||typeof c.replayed!=='boolean'||(c.after!==null&&typeof c.after!=='string'))throw Error('SCHEDULER_CLAIM_UNKNOWN');
+ const state=c.state;
+ if(state!=='running'&&state!=='completed'&&state!=='unknown')throw Error('SCHEDULER_CLAIM_UNKNOWN');
+ if(c.replayed)return{runId,outcome:'already_claimed' as const,state};
  if(c.state!=='running')throw Error('SCHEDULER_CLAIM_UNKNOWN');
  let nextAfter:string|null=null,outcome:'complete'|'unknown'='complete';const summary={sites:0,followUp:0,review:0};
  try{
@@ -28,8 +35,21 @@ export async function runScheduledLedgerPageV1(db:Db,actorId:string,runId:string
   }
   nextAfter=p.hasMore?(p.items as string[]).at(-1)!:null;
  }catch{outcome='unknown';}
- const saved=await db.rpc('sales_job_run_v1',{p_actor:actorId,p_run:runId,p_action:outcome==='complete'?'complete':'unknown',p_data:{nextAfter:outcome==='complete'?nextAfter:null,summary}});
- const receipt=saved.data as Record<string,unknown>|null;
- if(saved.error||receipt?.runId!==runId||receipt.saved!==true||receipt.state!==(outcome==='complete'?'completed':'unknown'))return{runId,outcome:'unknown' as const,...summary};
- return{runId,outcome,...summary};
+ const expectedState=outcome==='complete'?'completed':'unknown';
+ try{
+  const saved=await db.rpc('sales_job_run_v1',{p_actor:actorId,p_run:runId,p_action:outcome==='complete'?'complete':'unknown',p_data:{nextAfter:outcome==='complete'?nextAfter:null,summary}});
+  const receipt=saved.data as Record<string,unknown>|null;
+  if(!saved.error&&receipt?.runId===runId&&receipt.saved===true&&receipt.state===expectedState)return{runId,outcome,...summary};
+ }catch{
+  // An uncertain write is followed only by a read of the durable receipt.
+ }
+ if(outcome==='complete'&&readFinishedRun){
+  try{
+   const retained=await readFinishedRun(runId,actorId);
+   if(retained?.state==='completed'&&retained.next_after===nextAfter)return{runId,outcome,...summary};
+  }catch{
+   // Leave the run unresolved when the readback itself is unavailable.
+  }
+ }
+ return{runId,outcome:'unknown' as const,...summary};
 }
