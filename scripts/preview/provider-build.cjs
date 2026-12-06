@@ -23,7 +23,7 @@ async function main(){
  }
  const host=p.VERCEL_BRANCH_URL??'';
  if(!/^[a-z0-9-]+-git-[a-z0-9-]+\.vercel\.app$/.test(host))throw Error('VERIFY_PROVIDER_HOST');
- const disabled=['STRIPE_SANDBOX_ENABLED','STRIPE_SANDBOX_INBOX_IMPORT_ENABLED','STRIPE_SANDBOX_DISPATCH_ENABLED',
+ const disabled=['STRIPE_SANDBOX_ENABLED','STRIPE_SANDBOX_DISPATCH_ENABLED',
   'STRIPE_SANDBOX_AUTOPAY_ENABLED','STRIPE_SANDBOX_APPLICATION_ENABLED','RESEND_PREVIEW_SEND_ENABLED','SALES_LEDGER_V2_ENABLED'];
  if(disabled.some(key=>p[key]&&p[key]!=='false')||
   (p.DEMO_DELIVERY_MODE&&p.DEMO_DELIVERY_MODE!=='disabled')||
