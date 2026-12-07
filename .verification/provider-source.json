@@ -1307,7 +1307,7 @@
     },
     {
       "path": "src/components/customer/MediaUploadContext.tsx",
-      "sha256": "354beced6f117c99739d1ce67895fbe0a2a58f097bac3919b63f2f01d4b10fe8"
+      "sha256": "26721efa63292140e3bb488d03d926c256887792f364ea8249f0879efa1a1122"
     },
     {
       "path": "src/components/customer/MockSignup.tsx",

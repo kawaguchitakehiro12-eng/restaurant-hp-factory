@@ -10,6 +10,7 @@ const Context=createContext<Upload|null>(null);
 export function useMediaUpload(){return useContext(Context);}
 export function MediaUploadContext({slug,children,endpoint}:{slug:string;children:ReactNode;endpoint?:string}){
  const previews=useRef(new Map<string,string>());
+ const libraryRevision=useRef(0);
  const [remote,setRemote]=useState<Record<string,string>>({}),path=endpoint??`/api/customer/sites/${encodeURIComponent(slug)}/images`;
  const [library,setLibrary]=useState<string[]>([]);
  const isolated=process.env.NEXT_PUBLIC_MEDIA_UPLOAD_ENABLED==="isolated-preview"&&slug==="synthetic-hp-customer-qa-20261206";
@@ -18,6 +19,7 @@ export function MediaUploadContext({slug,children,endpoint}:{slug:string;childre
   if(!enabled)return;
   let active=true;
   async function refresh(){
+   const revision=libraryRevision.current;
    try{
     const response=await browserApiFetch(path,{cache:'no-store'});
     if(!response.ok)throw Error();
@@ -26,12 +28,12 @@ export function MediaUploadContext({slug,children,endpoint}:{slug:string;childre
      const value=entry[1],prefix=path+'?asset=';
      return typeof value==='string'&&(isMediaDisplayUrl(value)||isolated&&value.startsWith(prefix)&&/^[a-z0-9-]{36}$/.test(value.slice(prefix.length)));
     }));
-    if(!active)return;
+    if(!active||revision!==libraryRevision.current)return;
     setRemote(accepted);
     setLibrary(isolated&&Array.isArray(body.library)?
      [...new Set(body.library.filter((url):url is string=>typeof url==='string'&&Object.hasOwn(accepted,url)))]:[]);
    }catch{
-    if(active){setRemote({});setLibrary([]);}
+    if(active&&revision===libraryRevision.current){setRemote({});setLibrary([]);}
    }
   }
   void refresh();
@@ -46,6 +48,7 @@ export function MediaUploadContext({slug,children,endpoint}:{slug:string;childre
   if(!r.ok)throw Error('画像を保存できませんでした。元画像を保持してください。');
   const body=await r.json() as {url?:unknown;asset?:{id?:unknown}};
   if(typeof body.url!=='string'||typeof body.asset?.id!=='string')throw Error('保存結果を確認してください。');
+  libraryRevision.current++;
   previews.current.set(body.url,path+'?asset='+encodeURIComponent(body.asset.id));
   const url=body.url;setLibrary(previous=>previous.includes(url)?previous:[...previous,url]);
   return body.url;
