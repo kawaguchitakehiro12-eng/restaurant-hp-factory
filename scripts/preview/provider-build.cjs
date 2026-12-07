@@ -26,6 +26,7 @@ async function main(){
     let settings={};
     try{settings=JSON.parse(lf)??{};}catch{}
     console.error('VERIFY_PROVIDER_VERCEL_INPUT '+JSON.stringify({
+     exactCompactMatch:digest(bytes)==='6b227f9e9056c8d1e62294e59f5e5248c80b98bcd08bb8f4ecb15e019a598b1b',
      bytes:bytes.length,bom:raw.startsWith('\uFEFF'),validUtf8:Buffer.from(raw).equals(bytes),
      crlf:(raw.match(/\r\n/g)??[]).length,terminalLf:lf.endsWith('\n'),
      normalizedMatches:digest(lf)===file.sha256,
