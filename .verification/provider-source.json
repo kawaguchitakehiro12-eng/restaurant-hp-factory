@@ -2367,7 +2367,7 @@
     },
     {
       "path": "src/lib/media/product-restore-target.ts",
-      "sha256": "e73aeb7d00502e0260e2c29d0d9cf1db1ea82a785d64cce7564a1351621a71a2"
+      "sha256": "9e6bbd35785fc4f620ca275dba84923e52f4088640e47511f38c0752eabcf568"
     },
     {
       "path": "src/lib/media/product-variants.ts",
@@ -3023,7 +3023,7 @@
     },
     {
       "path": "tests/isolated-restore-v1.test.cjs",
-      "sha256": "1bb09c4d825727ecc3a973f53ba932c066900c2749fd69572afa8972cd723cf6"
+      "sha256": "6bcad3964430127e43cdc9438d0eada440366cceb3dc85a2d4952fe3fad7d07a"
     },
     {
       "path": "tests/maintenance-v1.test.cjs",

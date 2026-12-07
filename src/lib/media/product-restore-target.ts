@@ -27,8 +27,11 @@ export function createIsolatedImageRestoreTarget(actor:string,db:Db,origin:strin
    if(siteId!==isolatedRestoreSite)throw Error('PRODUCT_BACKUP_SCOPE');
    for(const {entry,bytes} of objects){
     if(entry.hpId!==siteId||!entry.key.startsWith('generations/'+generation+'/'))throw Error('PRODUCT_BACKUP_SCOPE');
-    await storage.staged.putIfAbsent(entry.key,bytes);
-    const retained=await storage.staged.get(entry.key);
+    let retained=await storage.staged.get(entry.key);
+    if(!retained){
+     await storage.staged.putIfAbsent(entry.key,bytes);
+     retained=await storage.staged.get(entry.key);
+    }
     if(!retained||createHash('sha256').update(retained).digest('hex')!==entry.sha256)throw Error('RESTORE_STAGED_INTEGRITY');
    }
    await record(siteId,generation,'stage',offset,objects.map(object=>object.entry),null);

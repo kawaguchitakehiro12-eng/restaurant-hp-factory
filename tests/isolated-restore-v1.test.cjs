@@ -210,6 +210,17 @@ test('image backup and staging use separate private R2 objects and never overwri
  assert.equal(await storage.staged.get(key),null);
  assert.equal(await storage.staged.putIfAbsent(key,bytes),true);
  assert.equal(rows.size,2);
+ const {createIsolatedImageRestoreTarget}=load('src/lib/media/product-restore-target.ts');
+ const stageCalls=[];
+ const target=createIsolatedImageRestoreTarget('11111111-1111-4111-8111-111111111111',{
+  async rpc(_name,args){assert.equal(args.p_action,'stage');return{data:true,error:null};},
+ },origin,secret,(url,options)=>{stageCalls.push(options.method);return transport(url,options);});
+ const siteId='synthetic-hp-customer-qa-20261206';
+ const staged={siteId,generation:'qa-test',offset:0,objects:[{entry:{key,hpId:siteId,sha256:createHash('sha256').update(bytes).digest('hex')},bytes}]};
+ await target.stagePage(staged);
+ assert.deepEqual(stageCalls,['GET']);
+ await assert.rejects(target.stagePage({...staged,objects:[{...staged.objects[0],entry:{...staged.objects[0].entry,sha256:'0'.repeat(64)}}]}),/RESTORE_STAGED_INTEGRITY/);
+ assert.deepEqual(stageCalls,['GET','GET']);
  assert.equal((await worker.fetch(new Request(origin+'/internal/product-backups/'+'1'.repeat(64)),env)).status,403);
  assert.equal((await worker.fetch(new Request(origin+'/internal/backups/'+'1'.repeat(64)),env)).status,404);
 });
