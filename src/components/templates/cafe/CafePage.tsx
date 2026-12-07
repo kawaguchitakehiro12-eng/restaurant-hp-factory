@@ -58,6 +58,7 @@ export function CafePage({ data }: CafePageProps) {
         {/* sand — drink board */}
         <ProductSlot name="legacy-menu"><DrinkMenu items={drinkMenu} /></ProductSlot>
         {/* ivory — asymmetric gallery */}
+        <ProductSlot name="space" />
         <ProductSlot name="gallery"><PhotoGallery galleryImages={galleryImages} interior={interior} /></ProductSlot>
         {/* milk — journal */}
         <ProductSlot name="news"><News topics={topics} /></ProductSlot>

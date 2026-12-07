@@ -1599,7 +1599,7 @@
     },
     {
       "path": "src/components/templates/cafe/CafePage.tsx",
-      "sha256": "b18f515a231d70cc68fb0dbe3b784e6a42a595e6dffc09fb9f1f20f3233b946a"
+      "sha256": "727611887fcefcde75e8a2205e15c91b2ce02627a0bd57733bfa79a0c18ebdaf"
     },
     {
       "path": "src/components/templates/cafe/Concept.tsx",
@@ -3015,7 +3015,7 @@
     },
     {
       "path": "tests/hp-product.test.cjs",
-      "sha256": "438ee141700cce73ac1f41af88c3c7fca102a4028f361ab4655543d1ff56de60"
+      "sha256": "90fbcaf5210a32ec5be2cd189ecc187552ae574229f50d2bf449c3155f417dd8"
     },
     {
       "path": "tests/image-recovery-status.test.cjs",
