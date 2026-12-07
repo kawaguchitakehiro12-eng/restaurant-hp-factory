@@ -11,6 +11,7 @@ function setup({userId='user-a',rpcError=null}={}){
 }
 test('customer A can only read own contracted stores; output excludes private data',async()=>{
  const {server}=setup();const own=await server.getCustomerSite('user-a','store-a');assert.equal(own.name,'Test Store');assert.ok(!JSON.stringify(own).includes('never-return'));assert.ok(!JSON.stringify(own).includes('internal-only'));
+ assert.deepEqual(await server.listCustomerSites('user-a'),[{id:'site-a',slug:'store-a',name:'Test Store'}]);
  await assert.rejects(()=>server.getCustomerSite('user-b','store-a'),error=>error.status===404);
  assert.deepEqual(await server.listCustomerSites('user-b'),[]);
 });
