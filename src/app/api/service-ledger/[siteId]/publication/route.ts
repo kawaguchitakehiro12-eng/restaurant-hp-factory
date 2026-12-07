@@ -1,3 +1,5 @@
+import {hasPrivateEditorImage,isolatedPublicMediaEnabled} from '@/lib/media/public-editor-media';
+import {editingMediaSite} from '@/lib/media/isolated-editor-service';
 import {OperatorInputError,readOperatorJson} from '@/lib/api/operator-input';
 import {CustomerAccessError} from '@/lib/customer/server';
 import {customerPublicationPreviewEnabled,publishedVersionPreviewEnabled} from '@/lib/service-ledger/config';
@@ -14,6 +16,12 @@ export async function POST(request:Request,{params}:{params:Promise<{siteId:stri
    !visible&&revision!==null)return reply({error:'公開内容を確認してください。'},400);
   const {user,role,db}=await requireLedgerHpAccess(siteId);
   if(role!=='customer')return reply({error:'公開設定の権限を確認してください。'},403);
+  if(visible&&siteId===editingMediaSite&&!isolatedPublicMediaEnabled(siteId)){
+   const {data:draft,error}=await db.from('store_content').select('content,updated_at').eq('site_id',siteId).maybeSingle();
+   if(error)return reply({error:'保存済み内容を確認できません。'},503);
+   if(!draft||Date.parse(draft.updated_at)!==Date.parse(String(revision)))return reply({error:'編集内容を再読み込みしてください。'},409);
+   if(hasPrivateEditorImage(draft.content))return reply({error:'画像の公開配信が未設定です。現在の公開内容は維持されています。'},422);
+  }
   const {data,error}=await db.rpc(publishedVersionPreviewEnabled(siteId)?'sales_customer_publication_v2':'sales_customer_publication_v1',{p_actor:user.id,p_site:siteId,p_visible:visible,p_content_revision:revision});
   if(error?.code==='PT423')return reply({error:'運営側で公開操作を一時停止しています。'},423);
   if(error)return reply({error:'契約状態、保存済み内容、公開停止の状態を確認してください。'},

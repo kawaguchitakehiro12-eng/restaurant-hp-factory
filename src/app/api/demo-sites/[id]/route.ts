@@ -68,6 +68,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     if(site.initialPassword || contractFields.some(key=>site[key]!==current[key]) || (site.siteContractStatus!==current.siteContractStatus && !(current.siteContractStatus==="demo" && site.siteContractStatus==="lost")) || site.publishStatus!==current.publishStatus) {
       return NextResponse.json({error:"契約・公開状態の変更には専用の契約処理を使用してください。"},{status:409});
     }
+    if(!mediaDevelopmentEnabled()&&site.content)await assertCustomerMedia(site.content,site.id);
     if(mediaDevelopmentEnabled()&&site.content){site.content=await prepareDevelopmentContent(site.content,'operator',site.id) as DemoSiteContent;await assertCustomerMedia(site.content,site.id);}const updated = await timing.time("mutation",()=>repo.update(site,{previous:current,verifiedActorId:identity?.user?.id,onTiming:timing.record,onTransfer:timing.transfer}));if(mediaDevelopmentEnabled())await runDevelopmentMediaSync();
     return timing.response(compact?compactSavedSite(updated,site):updated);
   } catch (error) {

@@ -1,0 +1,13 @@
+{
+  "name": "sakupage-media-editor-qa",
+  "main": "qa-editor.ts",
+  "compatibility_date": "2026-11-20",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {"MEDIA_EDITOR_PREVIEW_ENABLED": "false", "MEDIA_EDITOR_BACKUP_ENABLED": "false"},
+  "r2_buckets": [
+    {"binding": "IMAGES", "bucket_name": "sakupage-qa-images-20261204"},
+    {"binding": "POLICIES", "bucket_name": "sakupage-qa-policies-20261204"},
+    {"binding": "BACKUPS", "bucket_name": "sakupage-qa-backups-20261204"}
+  ]
+}

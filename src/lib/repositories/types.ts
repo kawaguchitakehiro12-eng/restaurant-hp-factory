@@ -6,7 +6,7 @@ export type DemoSiteRepository = {
   listPage?:(offset:number,summary?:boolean)=>Promise<{sites:DemoSite[];total:number}>;
   list(): Promise<DemoSite[]>;
   findById(id: string): Promise<DemoSite | null>;
-  findBySlug(slug: string): Promise<DemoSite | null>;
+  findBySlug(slug: string, options?: { preferPublishedVersion?: boolean }): Promise<DemoSite | null>;
   create(site: DemoSite): Promise<DemoSite>;
   update(site: DemoSite,options?:{previous?:DemoSite;verifiedActorId?:string;onTiming?:(stage:string,milliseconds:number)=>void;onTransfer?:(requestBytes:number,responseBytes:number)=>void}): Promise<DemoSite>;
   updateContent(slug: string, patch: Partial<DemoSiteContent>): Promise<DemoSite | null>;

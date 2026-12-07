@@ -1,3 +1,6 @@
+import {ImageBackupControl} from '@/components/admin/ImageBackupControl';
+import {ImageRetirementControl} from '@/components/admin/ImageRetirementControl';
+import {isolatedEditingMediaEnabled} from '@/lib/media/isolated-editor-service';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {operatorDirectoryPreviewEnabled,providerIdentityPreviewEnabled} from '@/lib/service-ledger/config';
@@ -27,5 +30,5 @@ export default async function Page(){
   {'start' in maintenance&&maintenance.start&&maintenance.end&&<p>
    <time dateTime={maintenance.start}>{jst.format(new Date(maintenance.start))}</time> ～ <time dateTime={maintenance.end}>{jst.format(new Date(maintenance.end))}</time>（日本時間）
   </p>}
- </section>{process.env.SALES_IMAGE_RECOVERY_STATUS_ENABLED==='true'&&<ImageRecoveryStatus/>}</section>;
+ </section>{process.env.SALES_IMAGE_RECOVERY_STATUS_ENABLED==='true'&&<ImageRecoveryStatus/>}{process.env.MEDIA_EDITOR_BACKUP_ENABLED==='true'&&isolatedEditingMediaEnabled()&&<ImageBackupControl/>}{process.env.MEDIA_EDITOR_RETIREMENT_ENABLED==='true'&&isolatedEditingMediaEnabled()&&<ImageRetirementControl/>}</section>;
 }

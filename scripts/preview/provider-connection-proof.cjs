@@ -21,7 +21,12 @@ async function verifyProviderConnection(env,fetcher=fetch,clock=Date.now){
  if(env.NEXT_PUBLIC_SUPABASE_URL!==supabaseOrigin)throw Error('PREVIEW_DATABASE_URL_MISMATCH');
  if(!publicHashes.has(hash(env.NEXT_PUBLIC_SUPABASE_ANON_KEY)))throw Error('PREVIEW_DATABASE_PUBLIC_KEY_MISMATCH');
  if(hash(env.SUPABASE_SERVICE_ROLE_KEY)!==secretHash)throw Error('PREVIEW_DATABASE_SERVER_KEY_MISMATCH');
- if(branch===integrated){verifyIntegratedProfile(env);return;}
+ if(branch===integrated){
+  verifyIntegratedProfile(env);
+  const stage=env.SAKUPAGE_INTEGRATED_STAGE;
+  if(stage==='editor-media'||stage==='editor-media-stripe')await verifyEditorMedia(env,fetcher,clock);
+  return;
+ }
  if(branch===mail){
   if(env.DEMO_DELIVERY_MODE!=='disabled'||env.RESEND_PREVIEW_SEND_ENABLED!=='false'||
    env.RESEND_PREVIEW_SITE_ID!=='synthetic-mail-qa-20261205'||env.DEMO_DELIVERY_DAILY_LIMIT!=='1'||
@@ -32,6 +37,26 @@ async function verifyProviderConnection(env,fetcher=fetch,clock=Date.now){
   throw Error('PREVIEW_STRIPE_INBOX_CONFIGURATION');
  }
  await verifyInbox(env.STRIPE_INBOX_READ_SECRET,fetcher,clock);
+}
+
+async function verifyEditorMedia(env,fetcher,clock){
+ const origin=env.NEXT_PUBLIC_MEDIA_ORIGIN,secret=env.MEDIA_EDITOR_CONTROL_SECRET;
+ if(!/^https:\/\/sakupage-media-editor-qa\.[a-z0-9-]+\.workers\.dev$/.test(origin??'')||!secret||secret.length<32){
+  throw Error('PREVIEW_EDITOR_MEDIA_CONFIGURATION');
+ }
+ const path='/internal/sites/synthetic-hp-customer-qa-20261206/00000000-0000-4000-8000-000000000000.webp';
+ const time=String(clock());
+ const signature=createHmac('sha256',secret).update(['GET',path,time,hash('')].join('\n')).digest('hex');
+ async function status(headers){
+  const response=await fetcher(origin+path,{method:'GET',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000),headers});
+  await response.body?.cancel();
+  return response.status;
+ }
+ try{
+  if(await status({})!==403||await status({'x-media-time':time,'x-media-signature':signature})!==404){
+   throw Error('PREVIEW_EDITOR_MEDIA_PROOF');
+  }
+ }catch{throw Error('PREVIEW_EDITOR_MEDIA_PROOF');}
 }
 
 async function verifyInbox(secret,fetcher,clock){
@@ -68,4 +93,4 @@ if(require.main===module){
    process.exitCode=1;
   });
 }
-module.exports={verifyProviderConnection,verifyInbox};
+module.exports={verifyProviderConnection,verifyInbox,verifyEditorMedia};

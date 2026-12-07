@@ -1,4 +1,4 @@
-import {hpContentV3Enabled} from '@/lib/service-ledger/config';
+import {hpContentV3Enabled,ledgerPreviewEnabled,publishedVersionPreviewEnabled} from '@/lib/service-ledger/config';
 import {sameSaveValue} from '@/lib/data/site-save-transport';
 import {operatorDeltaEnabled,operatorDeltaArguments,operatorReceiptRow} from './operator-delta-save';
 import { createAdminDbClient } from "@/lib/supabase/admin";
@@ -17,16 +17,19 @@ import { ensureDemoContent } from "@/types/demo-content";
 import { todayIso } from "@/lib/admin/form-utils";
 import {evaluatePublishQuality} from "@/lib/admin/publish-quality-check";
 import {contractHasEnded} from '@/lib/operations/visibility';
+import {effectiveContractEnded} from '@/lib/service-ledger/lifecycle';
 
 function unconfirmedSave():never{throw new Error('保存後の内容を確認できません。再読み込みで保存結果を確認してください。自動再試行はしていません。');}
 const SITE_SELECT = "*, store_content(content, site_id, updated_at)";
 
+const SUMMARY_SELECT = "*, store_content(content:operator_quality_content_v1, updated_at)";
+
 export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
   const db = () => createAdminDbClient();
 
-  async function rowToSite(row: DemoSiteWithContentRow): Promise<DemoSite> {
+  async function rowToSite(row: DemoSiteWithContentRow, ended?: boolean): Promise<DemoSite> {
     const site={...rowToDemoSite(row, extractContentFromRow(row)),contentRevision:(Array.isArray(row.store_content)?row.store_content[0]:row.store_content)?.updated_at??null};
-    return await contractHasEnded(row.id)?{...site,publishStatus:'suspended',siteContractStatus:'suspended'}:site;
+    return (ended ?? await contractHasEnded(row.id))?{...site,publishStatus:'suspended',siteContractStatus:'suspended'}:site;
   }
 
   async function syncPhotos(siteId: string, content: DemoSiteContent): Promise<void> {
@@ -53,10 +56,25 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
 
   return {
     async listPage(offset,summary=false) {
-      const {data,error,count}=await db().from('demo_sites').select(SITE_SELECT,{count:'exact'}).order('created_at',{ascending:false}).order('id').range(offset,offset+(summary?99:0));
+      const embedContracts=summary&&ledgerPreviewEnabled();
+      const page = (projection: string) => {
+        const select=embedContracts?projection+', sales_contracts!sales_contracts_site_id_fkey(state,ended_on)':projection;
+        const query=db().from('demo_sites').select(select,{count:'exact'}).order('created_at',{ascending:false}).order('id').range(offset,offset+(summary?99:0));
+        return embedContracts?query.order('created_at',{ascending:false,referencedTable:'sales_contracts'}).limit(1,{referencedTable:'sales_contracts'}):query;
+      };
+      let {data,error,count}=await page(summary?SUMMARY_SELECT:SITE_SELECT);
+      // During rolling deploys, older schemas still support the complete score.
+      if(summary && error?.code==='42703') ({data,error,count}=await page(SITE_SELECT));
       if(error)throw error;
       if(count===null)throw new Error('店舗一覧の件数を確認できません。');
-      const sites=await Promise.all((data as DemoSiteWithContentRow[]).map(rowToSite));
+      const rows=data as unknown as (DemoSiteWithContentRow & {sales_contracts?:{state:string;ended_on:string|null}[]})[];
+      const now=Date.now();
+      const sites=await Promise.all(rows.map(row=>{
+        if(!embedContracts)return rowToSite(row);
+        if(!Array.isArray(row.sales_contracts)||row.sales_contracts.length>1)throw Error('LEDGER_AVAILABILITY_UNKNOWN');
+        const contract=row.sales_contracts[0];
+        return rowToSite(row,Boolean(contract&&(contract.state==='pending'||effectiveContractEnded(contract,now))));
+      }));
       return {sites:summary?sites.map(site=>{
         const {score,missingLabels}=evaluatePublishQuality(site);
         return {...site,content:undefined,contentLoaded:false as const,publishQuality:{score,missingLabels}};
@@ -68,7 +86,7 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
         .select(SITE_SELECT)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return Promise.all((data as DemoSiteWithContentRow[]).map(rowToSite));
+      return Promise.all((data as DemoSiteWithContentRow[]).map(row=>rowToSite(row)));
     },
 
     async findById(id) {
@@ -82,7 +100,14 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
       return rowToSite(data as DemoSiteWithContentRow);
     },
 
-    async findBySlug(slug) {
+    async findBySlug(slug, options) {
+      const scopedSite=process.env.SALES_PUBLISHED_VERSIONS_SITE_ID;
+      if(options?.preferPublishedVersion && scopedSite && publishedVersionPreviewEnabled(scopedSite)){
+        const metadata=await db().from("demo_sites").select("*").ilike("store_slug",slug).maybeSingle();
+        if(metadata.error)throw metadata.error;
+        if(!metadata.data)return null;
+        if(metadata.data.id===scopedSite)return rowToSite(metadata.data as DemoSiteWithContentRow);
+      }
       const { data, error } = await db()
         .from("demo_sites")
         .select(SITE_SELECT)

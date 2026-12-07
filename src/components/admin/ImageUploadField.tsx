@@ -3,6 +3,7 @@ import {ConfirmDeleteButton} from "@/components/ui/ConfirmDeleteButton";
 
 import "./image-library.css";
 import {ResilientImage} from "@/components/ui/ResilientImage";
+import type {EditorCrop} from '@/lib/images/prepare-editor-image-upload';
 import {useMediaUpload} from '@/components/customer/MediaUploadContext';
 
 import { useEffect, useRef, useState } from "react";
@@ -18,11 +19,15 @@ type ImageUploadFieldProps = {
 
 export function ImageUploadField({ label, value, onChange, hint,library=[] }: ImageUploadFieldProps) {
   const media=useMediaUpload();
+  const suppliedUrls=new Set(library.map(photo=>photo.url));
+  const choices=[...library,...(media?.library??[]).filter(url=>!suppliedUrls.has(url)).map(url=>({id:url,url,alt:'登録済み写真',excluded:false}))];
   const latestOnChange = useRef(onChange);
   useEffect(() => { latestOnChange.current = onChange; }, [onChange]);
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const inputRef = useRef<HTMLInputElement>(null);
+  const canCrop=Boolean(media&&process.env.NEXT_PUBLIC_MEDIA_UPLOAD_ENABLED==='isolated-preview');
+  const [crop,setCrop]=useState<EditorCrop|''>('');
   const [showUrl, setShowUrl] = useState(false);
   const [showLibrary,setShowLibrary]=useState(false);
   const closeLibrary=useRef<HTMLButtonElement>(null);
@@ -36,7 +41,7 @@ export function ImageUploadField({ label, value, onChange, hint,library=[] }: Im
     setLoading(true);
     setError(null);
     try {
-      const dataUrl = media?await media.upload(file):await readImageFileAsDataUrl(file);
+      const dataUrl = media?await media.upload(file,false,canCrop?(crop||undefined):undefined):await readImageFileAsDataUrl(file);
       if (mounted.current) latestOnChange.current(dataUrl);
     } catch (e) {
       if (mounted.current) setError(e instanceof Error ? e.message : "アップロードに失敗しました");
@@ -60,10 +65,18 @@ export function ImageUploadField({ label, value, onChange, hint,library=[] }: Im
         </div>
 
         <div className="admin-image-upload-actions">
+          {canCrop&&<label>アップロード時の中央トリミング
+            <select value={crop} disabled={loading} onChange={event=>setCrop(event.target.value as EditorCrop|'')}>
+              <option value="">元の比率</option>
+              <option value="square">正方形（1:1）</option>
+              <option value="landscape">横長（16:9）</option>
+              <option value="portrait">縦長（3:4）</option>
+            </select>
+          </label>}
           <input
             ref={inputRef}
             type="file"
-            accept="image/png,image/jpeg,image/webp,image/gif"
+            accept={process.env.NEXT_PUBLIC_MEDIA_UPLOAD_ENABLED==="isolated-preview"&&media?"image/png,image/jpeg,image/webp,image/heic,image/heif,.heic,.heif":"image/png,image/jpeg,image/webp,image/gif"}
             disabled={loading}
             className="sr-only"
             onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; void handleFile(file); }}
@@ -101,7 +114,7 @@ export function ImageUploadField({ label, value, onChange, hint,library=[] }: Im
       ) : null}
 
       {error ? <p className="admin-form-error">{error}</p> : null}
-      {showLibrary&&<div className="customer-image-library" role="dialog" aria-modal="true" aria-label={label+'の写真ライブラリ'} onKeyDown={event=>{if(event.key==='Tab'){const buttons=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));const first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}}}><div className="customer-image-library-panel"><h3>写真ライブラリ</h3><button ref={closeLibrary} type="button" className="admin-btn admin-btn--secondary" onClick={()=>{setShowLibrary(false);opener.current?.focus();}}>閉じる</button><p>この店舗で利用できる写真を選択してください。</p><div className="customer-image-library-grid">{library.filter(photo=>!photo.excluded&&photo.url).map(photo=><button type="button" key={photo.id} aria-label={photo.alt||'写真を選択'} onClick={()=>{onChange(photo.url);setShowLibrary(false);opener.current?.focus();}}><ResilientImage src={media?.preview(photo.url)??photo.url} alt={photo.alt||'登録済み写真'}/></button>)}</div>{!library.some(photo=>!photo.excluded&&photo.url)&&<p>登録済み写真はありません。ファイルをアップロードするか、詳細設定からURLを入力してください。</p>}</div></div>}
+      {showLibrary&&<div className="customer-image-library" role="dialog" aria-modal="true" aria-label={label+'の写真ライブラリ'} onKeyDown={event=>{if(event.key==='Tab'){const buttons=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));const first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}}}><div className="customer-image-library-panel"><h3>写真ライブラリ</h3><button ref={closeLibrary} type="button" className="admin-btn admin-btn--secondary" onClick={()=>{setShowLibrary(false);opener.current?.focus();}}>閉じる</button><p>この店舗で利用できる写真を選択してください。</p><div className="customer-image-library-grid">{choices.filter(photo=>!photo.excluded&&photo.url).map(photo=><button type="button" key={photo.id} aria-label={photo.alt||'写真を選択'} onClick={()=>{onChange(photo.url);setShowLibrary(false);opener.current?.focus();}}><ResilientImage loading="lazy" src={media?.preview(photo.url,true)??photo.url} alt={photo.alt||'登録済み写真'}/></button>)}</div>{!choices.some(photo=>!photo.excluded&&photo.url)&&<p>登録済み写真はありません。ファイルをアップロードするか、詳細設定からURLを入力してください。</p>}</div></div>}
     </div>
   );
 }

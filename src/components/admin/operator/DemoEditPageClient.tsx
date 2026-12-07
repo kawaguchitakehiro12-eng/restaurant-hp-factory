@@ -53,7 +53,7 @@ function SectionCard({
   );
 }
 
-export function DemoEditPageClient({isolatedProductEditor=false}:{isolatedProductEditor?:boolean}={}) {
+export function DemoEditPageClient({isolatedProductEditor}:{isolatedProductEditor?:string}={}) {
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
   const router = useRouter();
@@ -245,7 +245,7 @@ export function DemoEditPageClient({isolatedProductEditor=false}:{isolatedProduc
         }
       />
 
-      {(process.env.NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED==='true'||isolatedProductEditor&&draft.id==='synthetic-muse-qa-20261206')&&<><HpProductEditor content={content} onChange={next=>patchContent(next)} templateId={draft.templateId}/><HpDraftPreview content={content} name={draft.storeName} templateId={draft.templateId}/></>}
+      {(process.env.NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED==='true'||isolatedProductEditor===draft.id)&&<><HpProductEditor content={content} onChange={next=>patchContent(next)} templateId={draft.templateId}/><HpDraftPreview content={content} name={draft.storeName} templateId={draft.templateId}/></>}
       <SectionCard title="テンプレート" description="写真・文章・メニューは保持されます。変更後に保存し、表示を確認してください。">
         <label className="admin-form-label" htmlFor="demo-template">デザインを選択</label>
         <select id="demo-template" className="admin-form-input" value={draft.templateId}

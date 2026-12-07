@@ -27,7 +27,7 @@ export function backupRetentionPlanV1(generations:readonly Generation[],asOf:str
  for(let n=0;n<30;n++){const day=new Date(dateMs-n*86400000).toISOString().slice(0,10);if(!daily.has(day))missingDays.push(day);}
  return{retainedIds:[...retained],policyEligibleReferenceIds:eligible,unverifiedIds:unverified,missingDailyDates:missingDays,uniqueStoredBytes:uniqueBytes,freeStorageBytes,usageRatio:uniqueBytes/freeStorageBytes,capacityAlert:uniqueBytes>=freeStorageBytes*0.8,exceedsFreeStorage:uniqueBytes>freeStorageBytes,physicalDeletionAuthorized:false as const,retentionReduced:false as const};
 }
-export type RestoreEntryV1={hpId:string|null;kind:'database'|'hp_content'|'image'|'financial_document';key:string;sha256:string};
+export type RestoreEntryV1={hpId:string|null;kind:'database'|'hp_content'|'hp_publication'|'image'|'financial_document';key:string;sha256:string};
 /** Latest independently retained deletion ledger must be consulted, not merely the old DB snapshot. */
 export function planRestoreEntriesV1(entries:readonly RestoreEntryV1[],context:{sourceProject:string;targetKind:'isolated-local';snapshotAt:string;tombstonesCheckedThrough:string;asOf:string;tombstones:readonly {hpId:string;deletedAt:string}[]}){
  if(context.sourceProject!=='mesexqltlpybptifwsox'||context.targetKind!=='isolated-local')throw Error('RESTORE_ENVIRONMENT_DENIED');
@@ -35,6 +35,15 @@ export function planRestoreEntriesV1(entries:readonly RestoreEntryV1[],context:{
  if(timestamp(context.snapshotAt)>asOf||timestamp(context.tombstonesCheckedThrough)<asOf)throw Error('RESTORE_TOMBSTONE_LEDGER_STALE');
  const deleted=new Set<string>();for(const t of context.tombstones){if(!t.hpId||timestamp(t.deletedAt)>asOf)throw Error('RESTORE_TOMBSTONE_INVALID');deleted.add(t.hpId);}
  const restore:RestoreEntryV1[]=[],excluded:RestoreEntryV1[]=[],keys=new Set<string>();
- for(const e of entries){if(!safeKey(e.key)||keys.has(e.key)||!hash.test(e.sha256)||!['database','hp_content','image','financial_document'].includes(e.kind)||(['hp_content','image'].includes(e.kind)&&!e.hpId))throw Error('RESTORE_ENTRY_INVALID');keys.add(e.key);(e.hpId&&deleted.has(e.hpId)&&['hp_content','image'].includes(e.kind)?excluded:restore).push(e);}
+ const removableKinds=new Set(['hp_content','hp_publication','image']);
+ for(const entry of entries){
+  const removable=removableKinds.has(entry.kind);
+  if(!safeKey(entry.key)||keys.has(entry.key)||!hash.test(entry.sha256)||
+   (!removable&&entry.kind!=='database'&&entry.kind!=='financial_document')||(removable&&!entry.hpId)){
+   throw Error('RESTORE_ENTRY_INVALID');
+  }
+  keys.add(entry.key);
+  (removable&&entry.hpId&&deleted.has(entry.hpId)?excluded:restore).push(entry);
+ }
  return{restore,excluded,requiresDatabaseContentScrub:deleted.size>0&&restore.some(e=>e.kind==='database'),executionAuthorized:false as const};
 }

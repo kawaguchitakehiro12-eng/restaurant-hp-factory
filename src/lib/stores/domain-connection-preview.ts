@@ -22,3 +22,15 @@ export async function verifiedDomainRoute(input:{siteId:string}|{domain:string})
  if('siteId' in input?data.siteId!==input.siteId:data.domain!==input.domain)return null;
  return {siteId:data.siteId as string,domain:data.domain,slug:data.slug as string};
 }
+
+/** Only the configured application host or the active domain's own store may serve its content. */
+export function isCustomDomainRoutingHost(host:unknown){
+ if(!domainConnectionPreviewEnabled()||!previewComDomain(host))return false;
+ try{return new URL(process.env.NEXT_PUBLIC_APP_URL??'').hostname!==host;}
+ catch{return true;}
+}
+export async function domainHostAllowsSite(host:string|null,site:{id:string;storeSlug:string}){
+ if(!isCustomDomainRoutingHost(host))return true;
+ const binding=await verifiedDomainRoute({domain:host!}).catch(()=>null);
+ return binding?.siteId===site.id&&binding.slug===site.storeSlug;
+}
