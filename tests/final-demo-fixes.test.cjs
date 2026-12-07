@@ -28,6 +28,20 @@ test('share confirmation works without native confirm and a double confirmation 
 test('summary repository projection excludes Base64 content at the database boundary',async()=>{let projection,range;const query={select(v){projection=v;return this},order(){return this},range(a,b){range=[a,b];return Promise.resolve({data:[],error:null,count:0})}};const c=load('src/lib/repositories/supabase/demo-site-supabase.ts',{'@/lib/supabase/admin':{createAdminDbClient:()=>({from:()=>query})}}).createSupabaseDemoSiteRepository();assert.deepEqual(await c.listPage(100,true),{sites:[],total:0});assert.equal(projection,'*, store_content(content:operator_quality_content_v1, updated_at)');assert.deepEqual(range,[100,199]);});
 test('revoke verifies affected row; zero rows and active replies are not success',async()=>{for(const row of [null,{id:'s',is_active:true},{id:'foreign',is_active:false},{id:'s',is_active:false}]){let updates=0;const query={update(){updates++;return this},eq(){return this},select(){return this},maybeSingle:async()=>({data:row,error:null})};const c=load('src/lib/repositories/supabase/demo-share-supabase.ts',{'@/lib/supabase/admin':{createAdminDbClient:()=>({from:()=>query})}}).createSupabaseDemoShareRepository();if(row?.id==='s'&&row.is_active===false)await c.revoke('s');else await assert.rejects(c.revoke('s'));assert.equal(updates,1);}});
 test('photo diagnostic recognizes images loaded before hydration and distinguishes broken cached images',()=>{for(const width of [640,0]){const h=hookHarness();const C=load('src/components/public/PreviewMediaDiagnostics.tsx',{'react':h.react}).PreviewMediaDiagnostics;const outer=C({photos:[{src:'data:image/jpeg;base64,synthetic',label:'架空'}],mapUrl:''});const probe=find(outer,n=>typeof n.type==='function'&&n.props.src);h.reset();const tree=probe.type(probe.props),img=find(tree,n=>n.type==='img');img.props.ref.current={complete:true,naturalWidth:width,naturalHeight:480};for(const f of h.effects)f();assert.ok(h.states[0].includes(width?'読込成功':'読込エラー'));}});
+test('the image field reports a one-byte overflow without starting an upload',async()=>{
+ const h=hookHarness(),key='NEXT_PUBLIC_MEDIA_UPLOAD_ENABLED',previous=process.env[key];
+ const {ImageUploadField}=load('src/components/admin/ImageUploadField.tsx',{
+  react:h.react,'@/components/customer/MediaUploadContext':{useMediaUpload:()=>({upload:()=>assert.fail('upload started')})},
+ });
+ try{
+  process.env[key]='isolated-preview';
+  function render(){h.reset();return ImageUploadField({label:'架空写真',value:'',onChange:()=>assert.fail('image changed')});}
+  const field=find(render(),node=>node.type==='input'&&node.props.type==='file');
+  field.props.onChange({target:{files:[{name:'fixture.heic',size:20_000_001}],value:'fixture.heic'}});
+  const alert=find(render(),node=>node.props?.role==='alert');
+  assert.match(alert.props.children,/20,000,000バイト/);
+ }finally{if(previous===undefined)delete process.env[key];else process.env[key]=previous;}
+});
 test('a stale photo library refresh does not discard a confirmed upload',async()=>{
  const h=hookHarness(),site='synthetic-hp-customer-qa-20261206';
  const name='NEXT_PUBLIC_MEDIA_UPLOAD_ENABLED',previous=process.env[name];
