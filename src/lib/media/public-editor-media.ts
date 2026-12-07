@@ -8,6 +8,7 @@ import {getDemoSiteRepository} from '@/lib/repositories';
 import {resolvePublicStoreBySlug} from '@/lib/stores/demo-to-store';
 
 const assetId=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+const privateEditorOrigin=/^https:\/\/sakupage-media-editor-qa[.][a-z0-9-]+[.]workers[.]dev\/v1\//;
 export function isolatedPublicMediaEnabled(site:string){
  return isolatedEditingMediaEnabled(site)&&process.env.MEDIA_EDITOR_PUBLIC_ENABLED==='true';
 }
@@ -24,7 +25,7 @@ function transform<T>(value:T,replace:(input:string)=>string):T{
 export function hasPrivateEditorImage(value:unknown){
  let found=false;
  transform(value,input=>{
-  if(/^https:\/\/sakupage-media-editor-qa[.][a-z0-9-]+[.]workers[.]dev\/v1\//.test(input))found=true;
+  if(privateEditorOrigin.test(input))found=true;
   return input;
  });
  return found;
@@ -32,11 +33,12 @@ export function hasPrivateEditorImage(value:unknown){
 
 /** Only apply after resolving the sanitized public projection. */
 export function publicEditingMediaLinks<T>(value:T,site:string,slug:string):T{
- if(!isolatedEditingMediaEnabled(site))return value;
+ const enabled=isolatedPublicMediaEnabled(site);
  return transform(value,input=>{
+  if(!enabled)return privateEditorOrigin.test(input)?'':input;
   const ref=mediaReference(input);
-  if(!ref)return input;
-  return isolatedPublicMediaEnabled(site)&&ref.site===site&&assetId.test(ref.id)
+  if(!ref)return privateEditorOrigin.test(input)?'':input;
+  return ref.site===site&&assetId.test(ref.id)
    ?'/api/public/sites/'+encodeURIComponent(slug)+'/images/'+ref.id
    :'';
  });

@@ -43,6 +43,9 @@ test('public R2 reads only a currently visible resolved publication reference',a
   store={photos:[{url:media}]};
   assert.equal(await readPublicEditingMedia(storeId,assetId),null);
   assert.equal(reads,1);
+  process.env.MEDIA_EDITOR_PUBLIC_ENABLED='false';
+  assert.deepEqual(publicEditingMediaLinks({photos:[media,'/shared.webp']},storeId,storeId),{photos:['','/shared.webp']});
+  assert.deepEqual(publicEditingMediaLinks({photos:[media]},'another-site','another-site'),{photos:['']});
  }finally{if(old===undefined)delete process.env.MEDIA_EDITOR_PUBLIC_ENABLED;else process.env.MEDIA_EDITOR_PUBLIC_ENABLED=old;}
 });
 

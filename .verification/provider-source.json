@@ -2375,7 +2375,7 @@
     },
     {
       "path": "src/lib/media/public-editor-media.ts",
-      "sha256": "11e5f4ac6c25bf9ed05e13d5cb40c5f3a6125fde9da77d7837fbc41c9f94b847"
+      "sha256": "3e4c55188e9a4b913c3163db8992bb6ed207d612681b8c951d81ce562fb83995"
     },
     {
       "path": "src/lib/media/r2-readiness.ts",
@@ -3035,7 +3035,7 @@
     },
     {
       "path": "tests/media-routes.test.cjs",
-      "sha256": "f42ad27e957b14484b8e03e86f83e613526a181ae1966b53cbcc5af9b46f68b5"
+      "sha256": "9341902f68063162352bffbaf69daa23e682ec1d4353973db3ebd863fa509b80"
     },
     {
       "path": "tests/product-media.test.cjs",
