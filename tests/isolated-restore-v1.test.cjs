@@ -88,6 +88,31 @@ test('500 originals restore as 1500 bounded objects and recheck tombstones befor
  assert.equal(finished,1);
 });
 
+test('backup replay reads an object committed before the write acknowledgement was lost',async()=>{
+ const {collectProductImageBackupPage}=load('src/lib/media/product-image-backup.ts');
+ const site='synthetic-live';
+ const library={revision:1,images:[{state:'ready',variants:['pc','mobile','thumb'].map(name=>({
+  id:name,name,key:'sites/'+site+'/'+name+'.webp',bytes:content.length,hash:sha256,
+ }))}]};
+ const stored=new Map();
+ let writes=0;
+ const backup={kind:'isolated-image-backup',get:async key=>stored.get(key)??null,
+  async putIfAbsent(key,bytes){
+   assert.equal(stored.has(key),false);
+   stored.set(key,bytes);
+   if(++writes===1)throw Error('connection lost after commit');
+   return true;
+  }};
+ const collect=()=>collectProductImageBackupPage('qa-interrupted',site,library,{get:async()=>content},backup);
+ await assert.rejects(collect,/connection lost/);
+ assert.equal(stored.size,1);
+ const receipt=await collect();
+ assert.equal(receipt.entries.length,3);
+ assert.equal(receipt.nextAfter,null);
+ assert.deepEqual(await collect(),receipt);
+ assert.equal(writes,3);
+});
+
 test('500 images complete collection and cursor-based staging after replaying a verified page',async()=>{
  const {collectProductImageBackupPage}=load('src/lib/media/product-image-backup.ts');
  const {stageImageBackupRestorePageV1,finishImageBackupRestoreV1}=load('src/lib/service-ledger/isolated-restore-v1.ts');

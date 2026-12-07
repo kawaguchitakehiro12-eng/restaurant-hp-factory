@@ -15,6 +15,11 @@ import { createAdminDbClient } from "@/lib/supabase/admin";
 import { isSameOriginRequest } from "@/lib/auth/request-origin";
 
 const headers={"Cache-Control":"private, no-store"};
+const saveConflict=(phase:'request_revision'|'locked_write')=>NextResponse.json(
+ {error:"別の画面で更新されています。再読み込みしてから編集してください。"},
+ {status:409,headers:process.env.NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY==='true'?
+  {...headers,'X-SAKUPAGE-Conflict-Phase':phase}:headers},
+);
 const editHeld=()=>NextResponse.json({error:"現在、ホームページの編集は運営側で一時停止しています。"},{status:423,headers});
 function failure(error:unknown) {
   if(error instanceof CustomerAccessError) return NextResponse.json({error:error.status===401?"ログインし直してください。":error.status===404?"店舗が見つかりません。":"現在接続できません。"},{status:error.status,headers});
@@ -42,7 +47,7 @@ export async function PATCH(request:Request,{params}:Context) {
   const bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
   let body:unknown;try{body=JSON.parse(new TextDecoder().decode(bytes));}catch{throw new CustomerInputError("入力形式が正しくありません。");}
   const compact=!!body&&typeof body==='object'&&(body as Record<string,unknown>).transport==='customer-delta-v1';
-  if(compact&&(body as Record<string,unknown>).revision!==current.revision)return NextResponse.json({error:"別の画面で更新されています。再読み込みしてください。"},{status:409,headers});
+  if(compact&&(body as Record<string,unknown>).revision!==current.revision)return saveConflict('request_revision');
   let expanded;try{expanded=expandCustomerBody(body as Record<string,unknown>,current)}catch{throw new CustomerInputError("保存形式・写真参照を確認してください。");}
   const save=parseCustomerSave(expanded);
   if(customerPublicationPreviewEnabled(current.id)&&!publishedVersionPreviewEnabled(current.id)&&current.publishStatus==='published'){
@@ -57,16 +62,22 @@ export async function PATCH(request:Request,{params}:Context) {
   try{save.content.photos.logo=await sanitizeLogo(save.content.photos.logo)}catch{throw new CustomerInputError("ロゴ画像を検証できません。形式・容量を確認してください。");}
   writeStarted=true;
   const db=createAdminDbClient();
+  const writeStart=performance.now();
   const {error}=(useVersions||hpContentV3Enabled())?await db.rpc('save_hp_content_delta_v3',{p_actor:user.id,p_id:current.id,p_expected_updated_at:save.revision,p_site_patch:{},p_content_patch:(compactCustomerBody(save.content,current) as {contentPatch?:unknown}).contentPatch??{}}):await db.rpc("save_customer_site_content",{p_user_id:user.id,p_slug:slug,p_content:save.content,p_expected_updated_at:save.revision});
+  const writeEnd=performance.now();
   if(error){
     if(error.code==='PT423')return editHeld();
     if(error.code==='PT422')return NextResponse.json({error:"公開中の内容は保持しました。必須項目を確認してください。"},{status:422,headers});
-    if(["PT409","40001"].includes(error.code))return NextResponse.json({error:"別の画面で更新されています。再読み込みしてから編集してください。"},{status:409,headers});
+    if(["PT409","40001"].includes(error.code))return saveConflict('locked_write');
     if(error.code==="42501")throw new CustomerAccessError(404);
     throw new CustomerAccessError(503);
   }
   if(mediaDevelopmentEnabled())await syncDevelopmentPolicy(user.id,current.id,slug);
+  const readbackStart=performance.now();
   const saved=await getCustomerSite(user.id,slug);
-  return NextResponse.json(compact?compactCustomerReceipt(saved,save.content):saved,{headers});
+  const responseHeaders=process.env.NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY==='true'?{
+    ...headers,'Server-Timing':`write;dur=${(writeEnd-writeStart).toFixed(1)}, readback;dur=${(performance.now()-readbackStart).toFixed(1)}`,
+  }:headers;
+  return NextResponse.json(compact?compactCustomerReceipt(saved,save.content):saved,{headers:responseHeaders});
  }catch(error){const response=failure(error);if(!writeStarted)response.headers.set("X-SAKUPAGE-Save-Result","not-started");return response;}
 }

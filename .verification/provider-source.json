@@ -547,7 +547,7 @@
     },
     {
       "path": "src/app/api/customer/sites/[slug]/route.ts",
-      "sha256": "724d497822e665830515247f0d96b7a660c5ed4ce78d3c0dd9cadfa7eeaaeee5"
+      "sha256": "1467749d00960206df15162c48c9b62d797031858829d5d79e374d178438f26c"
     },
     {
       "path": "src/app/api/customers/[id]/route.ts",
@@ -3023,7 +3023,7 @@
     },
     {
       "path": "tests/isolated-restore-v1.test.cjs",
-      "sha256": "2f86aed143da51f803028a05f699b58c4fecb9fcb5a90d3fe8057c6c9d2a7a9a"
+      "sha256": "b7ccbf7f8e5631e449d1d36bdd6d98c7208d5ec7d126ee781a32e1bd3a129662"
     },
     {
       "path": "tests/maintenance-v1.test.cjs",
