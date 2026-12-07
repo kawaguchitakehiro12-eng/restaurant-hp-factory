@@ -1003,7 +1003,7 @@
     },
     {
       "path": "src/components/admin/ImageUploadField.tsx",
-      "sha256": "c0dc7103900c5057e78ef73ee9d191688fbcbf97cc38f900521f9853261d40fb"
+      "sha256": "f3baffd7fc7534139670527693d15aab1be4eb0f02177635499325a666a19658"
     },
     {
       "path": "src/components/admin/LedgerArrearsActions.tsx",
@@ -1247,7 +1247,7 @@
     },
     {
       "path": "src/components/customer/CustomerSiteEditor.tsx",
-      "sha256": "56229567c2748d6eabdff1f6af5c5a203d0db780da3c99822f8e5c4e7aa81661"
+      "sha256": "9367a3973cf68570ec1f729eeff121d7a455129d6fefffb2ebaf8052edb2d53f"
     },
     {
       "path": "src/components/customer/CustomerSiteNavigation.tsx",
@@ -1907,7 +1907,7 @@
     },
     {
       "path": "src/lib/admin/app-url.ts",
-      "sha256": "bf3b3c52a08c5d0cd43ec8a57672b2fad4e69bed49c8c33f4b4e6efa125fafbe"
+      "sha256": "a9cd77abda4cf0bba319f8a38da34175b4948d93cd3099ac0f13a6ae29b91f26"
     },
     {
       "path": "src/lib/admin/brand.ts",
@@ -2135,7 +2135,7 @@
     },
     {
       "path": "src/lib/browser/unsaved-changes.ts",
-      "sha256": "440df78961be0a22c9c5c9811177bb82e7697d901f7abdffdac2221955fa76cb"
+      "sha256": "920a25c7ca842f23749974afe783abdf567d2029431fd622d021dfc95576861c"
     },
     {
       "path": "src/lib/commerce/engine.ts",

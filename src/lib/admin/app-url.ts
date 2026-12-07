@@ -7,5 +7,7 @@ export function getAppBaseUrl(): string {
 }
 
 export function buildShareUrl(shareToken: string): string {
-  return `${getAppBaseUrl()}/share/${shareToken}`;
+  const origin=process.env.NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY==='true'&&typeof window!=='undefined'
+    ?window.location.origin:getAppBaseUrl();
+  return `${origin}/share/${encodeURIComponent(shareToken)}`;
 }

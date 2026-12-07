@@ -5,6 +5,7 @@ import "./image-library.css";
 import {ResilientImage} from "@/components/ui/ResilientImage";
 import type {EditorCrop} from '@/lib/images/prepare-editor-image-upload';
 import {useMediaUpload} from '@/components/customer/MediaUploadContext';
+import {PRODUCT_MEDIA_LIMITS} from '@/lib/media/product-limits';
 
 import { useEffect, useRef, useState } from "react";
 import { readImageFileAsDataUrl } from "@/lib/images/read-image-file";
@@ -38,6 +39,10 @@ export function ImageUploadField({ label, value, onChange, hint,library=[] }: Im
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
+    if(canCrop&&file.size>PRODUCT_MEDIA_LIMITS.inputBytes){
+      setError('画像は20MB（20,000,000バイト）以下にしてください。');
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -113,7 +118,7 @@ export function ImageUploadField({ label, value, onChange, hint,library=[] }: Im
         />
       ) : null}
 
-      {error ? <p className="admin-form-error">{error}</p> : null}
+      {error ? <p className="admin-form-error" role="alert">{error}</p> : null}
       {showLibrary&&<div className="customer-image-library" role="dialog" aria-modal="true" aria-label={label+'の写真ライブラリ'} onKeyDown={event=>{if(event.key==='Tab'){const buttons=Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));const first=buttons[0],last=buttons.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus()}}}}><div className="customer-image-library-panel"><h3>写真ライブラリ</h3><button ref={closeLibrary} type="button" className="admin-btn admin-btn--secondary" onClick={()=>{setShowLibrary(false);opener.current?.focus();}}>閉じる</button><p>この店舗で利用できる写真を選択してください。</p><div className="customer-image-library-grid">{choices.filter(photo=>!photo.excluded&&photo.url).map(photo=><button type="button" key={photo.id} aria-label={photo.alt||'写真を選択'} onClick={()=>{onChange(photo.url);setShowLibrary(false);opener.current?.focus();}}><ResilientImage loading="lazy" src={media?.preview(photo.url,true)??photo.url} alt={photo.alt||'登録済み写真'}/></button>)}</div>{!choices.some(photo=>!photo.excluded&&photo.url)&&<p>登録済み写真はありません。ファイルをアップロードするか、詳細設定からURLを入力してください。</p>}</div></div>}
     </div>
   );

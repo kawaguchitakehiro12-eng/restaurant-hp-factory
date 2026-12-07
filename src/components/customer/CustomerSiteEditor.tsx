@@ -31,10 +31,13 @@ export function CustomerSiteEditor({initial,initialTab='basic',persist,versioned
  const [site,setSite]=useState(initial),[draft,setDraft]=useState<CustomerContent>(initial.content),[tab,setTab]=useState<Tab>(initialTab);
  const [dirty,setDirty]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[conflict,setConflict]=useState(false),[expired,setExpired]=useState(false),[accessBlocked,setAccessBlocked]=useState(false);
  const [unknown,setUnknown]=useState(false);
+ const [pendingLink,setPendingLink]=useState<{href:string;imageBusy:boolean}|null>(null);
  const uncertain=useRef<{site:CustomerSite;content:CustomerContent}|null>(null);
  const discarding=useRef(false),inFlight=useRef(false),editorRef=useRef<HTMLFieldSetElement>(null);
  useEffect(()=>installUnsavedChangesGuard(()=>!discarding.current&&(dirty||saving||unknown||
-  Boolean(editorRef.current?.querySelector('[aria-busy="true"]')))),[dirty,saving,unknown]);
+  Boolean(editorRef.current?.querySelector('[aria-busy="true"]'))),href=>setPendingLink({href,
+   imageBusy:Boolean(editorRef.current?.querySelector('[aria-busy="true"]')),
+  })),[dirty,saving,unknown]);
  function edit(next:CustomerContent){setDraft(syncProductSlots(draft,next));setDirty(true);setMessage('');setError('');}
  function basic(key:keyof DemoBasicInfo,value:string|string[]){edit({...draft,basicInfo:{...draft.basicInfo,[key]:value}});}
  async function save() {
@@ -43,7 +46,7 @@ export function CustomerSiteEditor({initial,initialTab='basic',persist,versioned
   try {
    const content=parseCustomerContent(draft);
    if(persist){const updated=parseCustomerSaveResponse(await persist(content,site.revision),site);setSite(updated);setDraft(updated.content);setDirty(false);setMessage('サーバーに保存しました。');return;}
-   const updated=await saveCustomerContent(site,content);setSite(updated);setDraft(updated.content);setDirty(false);setMessage('下書きを保存しました。公開済みの内容を更新するには、公開設定から更新してください。');
+   const updated=await saveCustomerContent(site,content);setSite(updated);setDraft(updated.content);setDirty(false);setMessage(updated.publishStatus==='published'?'下書きを保存しました。公開中のHPを更新するには、公開設定から更新してください。':'下書きを保存しました。');
   }catch(error){if(error instanceof SaveResultUnknownError){uncertain.current={site,content:parseCustomerContent(draft)};setUnknown(true);}if(error instanceof CustomerSaveRejected){if(error.status===401)setExpired(true);if(error.status===403||error.status===404)setAccessBlocked(true);if(error.status===409)setConflict(true);}setError(error instanceof Error?error.message:'保存できませんでした。時間をおいて再度お試しください。');}finally{inFlight.current=false;setSaving(false);}
  }
  async function recheck(){const attempt=uncertain.current;if(!attempt||inFlight.current)return;inFlight.current=true;setSaving(true);try{const saved=await confirmCustomerSave(attempt.site,attempt.content);setSite(saved);if(JSON.stringify(draft)===JSON.stringify(attempt.content)){setDraft(saved.content);setDirty(false);}uncertain.current=null;setUnknown(false);setError('');setMessage('保存済み内容を確認しました。');}catch{setError('保存結果を確認できません。入力を保持しています。再保存せず、再確認してください。');}finally{inFlight.current=false;setSaving(false);}}
@@ -57,6 +60,15 @@ export function CustomerSiteEditor({initial,initialTab='basic',persist,versioned
   {error&&<div className="customer-notice customer-error" role="alert"><p>{error}</p>{expired&&<a href="/customer/login" target="_blank" rel="noopener noreferrer">別タブでログイン</a>}{accessBlocked&&<a href="/customer" target="_blank" rel="noopener noreferrer">別タブで利用可能な店舗を確認</a>}{conflict&&<button className="admin-btn admin-btn--secondary" onClick={()=>{if(window.confirm('未保存の変更を破棄して最新情報を読み込みますか？')){discarding.current=true;window.location.reload();}}}>最新情報を読み込む</button>}</div>}
   {unknown&&<div className="customer-notice" role="status">保存結果が不明です。入力を保持しています。<button type="button" className="admin-btn admin-btn--secondary" disabled={saving} onClick={()=>void recheck()}>保存結果を再確認（読み取りのみ）</button></div>}
   {message&&<div className="customer-notice" role="status">{message}</div>}
+  {pendingLink&&<div className="customer-notice" role="alert">
+   <p>{pendingLink.imageBusy?'画像の処理が終わるまで、この画面でお待ちください。':saving||unknown?'保存結果を確認してから移動してください。':'移動すると未保存の変更が失われます。'}</p>
+   <button type="button" className="admin-btn admin-btn--secondary" onClick={()=>setPendingLink(null)}>編集を続ける</button>
+   {!saving&&!unknown&&!pendingLink.imageBusy&&<button type="button" className="admin-btn admin-btn--secondary" onClick={()=>{
+    if(editorRef.current?.querySelector('[aria-busy="true"]')){setPendingLink({...pendingLink,imageBusy:true});return;}
+    discarding.current=true;
+    window.location.assign(pendingLink.href);
+   }}>変更を破棄して移動</button>}
+  </div>}
   <fieldset ref={editorRef} className="customer-editor" disabled={saving} aria-busy={saving}>
   {(versionedProductEditor||process.env.NEXT_PUBLIC_HP_PRODUCT_EDITOR_ENABLED==='true')&&<><HpProductEditor content={draft} onChange={edit} templateId={site.templateId}/>{site.templateId&&<HpDraftPreview content={draft} name={site.name} templateId={site.templateId}/>}</>}
   {tab==='basic'&&<section className="admin-card"><h2>店舗基本情報</h2><LogoUpload value={draft.photos.logo??""} onChange={logo=>edit({...draft,photos:{...draft.photos,logo}})}/><div className="customer-form-grid">{fields.map(([key,label])=><label key={key} className="admin-form-label">{label}<textarea rows={['concept','subCopy'].includes(key)?3:1} className="admin-form-input" value={draft.basicInfo[key]} maxLength={['mapEmbedUrl','instagramUrl','reservationUrl'].includes(key)?2048:4000} onChange={e=>basic(key,e.target.value)}/></label>)}<label className="admin-form-label">サブコピーの改行表示（1行ずつ）<textarea className="admin-form-input" rows={3} value={draft.basicInfo.subCopyLines.join('\n')} onChange={e=>basic('subCopyLines',e.target.value.split('\n'))}/></label></div></section>}
