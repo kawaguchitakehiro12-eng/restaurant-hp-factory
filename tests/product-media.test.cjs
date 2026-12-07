@@ -64,7 +64,12 @@ test('the scoped photo library returns one reusable reference and serves its thu
  let catalogVariants=ready;
  const {isolatedEditingMediaResponse}=load('src/lib/media/isolated-editor-service.ts',{
   './http-objects':{HttpObjects:class{async get(key){return dataByKey.get(key)??null;}}},
-  '@/lib/supabase/admin':{createAdminDbClient:()=>({from(){return this;},select(){return this;},eq(_key,value){
+  '@/lib/supabase/admin':{createAdminDbClient:()=>({from(table){
+   if(table==='hp_image_retirement_requests_v1')return{select(){return this;},async eq(key,value){
+    assert.equal(key,'site_id');assert.equal(value,site);return{data:[],error:null};
+   }};
+   assert.equal(table,'hp_product_image_catalog');return this;
+  },select(){return this;},eq(_key,value){
    assert.equal(value,site);return this;
   },async maybeSingle(){return {data:{document:{images:[{state:'ready',variants:catalogVariants},{state:'review',variants:[]}]}},error:null};}})},
  });
