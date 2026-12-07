@@ -2043,7 +2043,7 @@
     },
     {
       "path": "src/lib/admin/publish-quality-check.ts",
-      "sha256": "816ed57be2d83f27e553ae959add6fb3f1f58e5943de19aebeb79f6e54417e50"
+      "sha256": "3ed27dd1b36b7cf96fd1cb8c1c7bba5a19d881f094be3b1faba430cbdda87a09"
     },
     {
       "path": "src/lib/admin/search.ts",

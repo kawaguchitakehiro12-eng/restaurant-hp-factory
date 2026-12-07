@@ -53,9 +53,8 @@ function isValidHttpUrl(value: string): boolean {
   }
 }
 
-function hasUserPhoto(site: DemoSite): boolean {
+function hasUserPhoto(site: DemoSite, sampleFlags: ReturnType<typeof resolveDemoStore>["sampleFlags"]): boolean {
   const content = ensureDemoContent(site.content);
-  const { sampleFlags } = resolveDemoStore(site);
 
   const heroOk = isFilled(content.photos.hero) && !sampleFlags.photos.hero;
   const secondaryOk =
@@ -91,9 +90,8 @@ function hasMenu(site: DemoSite): boolean {
   return content.menus.some((m) => m.visible && isFilled(m.name));
 }
 
-function hasLogoBranding(site: DemoSite): boolean {
+function hasLogoBranding(site: DemoSite, sampleFlags: ReturnType<typeof resolveDemoStore>["sampleFlags"]): boolean {
   const content = ensureDemoContent(site.content);
-  const { sampleFlags } = resolveDemoStore(site);
   const storeNameOk = isFilled(site.storeName) && site.storeName.trim().length >= 2;
   const catchCopyOk = isFilled(content.basicInfo.catchCopy) && !sampleFlags.basicInfo.catchCopy;
   const nameEnOk = isFilled(content.basicInfo.nameEn) && !sampleFlags.basicInfo.nameEn;
@@ -102,12 +100,13 @@ function hasLogoBranding(site: DemoSite): boolean {
 
 /** 公開前品質チェック（DemoSite の content 構造をそのまま利用） */
 export function evaluatePublishQuality(site: DemoSite): PublishQualityReport {
+  const { sampleFlags } = resolveDemoStore(site);
   const items: PublishCheckItem[] = [
     {
       id: "photos",
       label: "写真",
       missingLabel: "写真不足",
-      done: hasUserPhoto(site),
+      done: hasUserPhoto(site, sampleFlags),
       hint: "ヒーロー写真と、店内・料理・外観・ギャラリーのいずれか",
     },
     {
@@ -142,7 +141,7 @@ export function evaluatePublishQuality(site: DemoSite): PublishQualityReport {
       id: "logo",
       label: "ロゴ",
       missingLabel: "ロゴ・ブランド表記未設定",
-      done: hasLogoBranding(site),
+      done: hasLogoBranding(site, sampleFlags),
       hint: "店舗名とキャッチコピーまたは英字表記",
     },
   ];
