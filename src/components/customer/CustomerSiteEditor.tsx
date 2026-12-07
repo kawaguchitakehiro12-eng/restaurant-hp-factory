@@ -33,7 +33,8 @@ export function CustomerSiteEditor({initial,initialTab='basic',persist,versioned
  const [unknown,setUnknown]=useState(false);
  const uncertain=useRef<{site:CustomerSite;content:CustomerContent}|null>(null);
  const discarding=useRef(false),inFlight=useRef(false),editorRef=useRef<HTMLFieldSetElement>(null);
- useEffect(()=>installUnsavedChangesGuard(()=>!discarding.current&&(dirty||saving)),[dirty,saving]);
+ useEffect(()=>installUnsavedChangesGuard(()=>!discarding.current&&(dirty||saving||unknown||
+  Boolean(editorRef.current?.querySelector('[aria-busy="true"]')))),[dirty,saving,unknown]);
  function edit(next:CustomerContent){setDraft(syncProductSlots(draft,next));setDirty(true);setMessage('');setError('');}
  function basic(key:keyof DemoBasicInfo,value:string|string[]){edit({...draft,basicInfo:{...draft.basicInfo,[key]:value}});}
  async function save() {
@@ -42,7 +43,7 @@ export function CustomerSiteEditor({initial,initialTab='basic',persist,versioned
   try {
    const content=parseCustomerContent(draft);
    if(persist){const updated=parseCustomerSaveResponse(await persist(content,site.revision),site);setSite(updated);setDraft(updated.content);setDirty(false);setMessage('サーバーに保存しました。');return;}
-   const updated=await saveCustomerContent(site,content);setSite(updated);setDraft(updated.content);setDirty(false);setMessage('保存しました。公開停止中は外部には表示されません。');
+   const updated=await saveCustomerContent(site,content);setSite(updated);setDraft(updated.content);setDirty(false);setMessage('下書きを保存しました。公開済みの内容を更新するには、公開設定から更新してください。');
   }catch(error){if(error instanceof SaveResultUnknownError){uncertain.current={site,content:parseCustomerContent(draft)};setUnknown(true);}if(error instanceof CustomerSaveRejected){if(error.status===401)setExpired(true);if(error.status===403||error.status===404)setAccessBlocked(true);if(error.status===409)setConflict(true);}setError(error instanceof Error?error.message:'保存できませんでした。時間をおいて再度お試しください。');}finally{inFlight.current=false;setSaving(false);}
  }
  async function recheck(){const attempt=uncertain.current;if(!attempt||inFlight.current)return;inFlight.current=true;setSaving(true);try{const saved=await confirmCustomerSave(attempt.site,attempt.content);setSite(saved);if(JSON.stringify(draft)===JSON.stringify(attempt.content)){setDraft(saved.content);setDirty(false);}uncertain.current=null;setUnknown(false);setError('');setMessage('保存済み内容を確認しました。');}catch{setError('保存結果を確認できません。入力を保持しています。再保存せず、再確認してください。');}finally{inFlight.current=false;setSaving(false);}}

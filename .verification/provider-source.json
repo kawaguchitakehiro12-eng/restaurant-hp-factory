@@ -1247,7 +1247,7 @@
     },
     {
       "path": "src/components/customer/CustomerSiteEditor.tsx",
-      "sha256": "153ae19b1c71074fd6b67d68de55d9244ac360c4182049f642a7ba9d711e2066"
+      "sha256": "56229567c2748d6eabdff1f6af5c5a203d0db780da3c99822f8e5c4e7aa81661"
     },
     {
       "path": "src/components/customer/CustomerSiteNavigation.tsx",
@@ -1279,7 +1279,7 @@
     },
     {
       "path": "src/components/customer/HpProductEditor.tsx",
-      "sha256": "13c5266c7ceba27b129dcb492f7346ea9c5ead486296ef2363730bf2f3b49f4f"
+      "sha256": "dfdbee30c5da4aab18ded3128ff774e44b43be8f53c4e659400186fe5dedd6eb"
     },
     {
       "path": "src/components/customer/HpProductQa.tsx",
@@ -2471,7 +2471,7 @@
     },
     {
       "path": "src/lib/repositories/supabase/demo-site-supabase.ts",
-      "sha256": "bf41d3d03d32aae95416d361f1b0dc394a42a1f82c19628fc6aab57fea2d060a"
+      "sha256": "058dd6618cd174b9ca5285c79430c52620f7a80a491019d03afba137967666de"
     },
     {
       "path": "src/lib/repositories/supabase/mappers.ts",

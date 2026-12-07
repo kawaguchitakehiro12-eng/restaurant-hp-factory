@@ -63,8 +63,12 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
         return embedContracts?query.order('created_at',{ascending:false,referencedTable:'sales_contracts'}).limit(1,{referencedTable:'sales_contracts'}):query;
       };
       let {data,error,count}=await page(summary?SUMMARY_SELECT:SITE_SELECT);
+      let projected=summary;
       // During rolling deploys, older schemas still support the complete score.
-      if(summary && error?.code==='42703') ({data,error,count}=await page(SITE_SELECT));
+      if(summary && error?.code==='42703'){
+        ({data,error,count}=await page(SITE_SELECT));
+        projected=false;
+      }
       if(error)throw error;
       if(count===null)throw new Error('店舗一覧の件数を確認できません。');
       const rows=data as unknown as (DemoSiteWithContentRow & {sales_contracts?:{state:string;ended_on:string|null}[]})[];
@@ -76,7 +80,14 @@ export function createSupabaseDemoSiteRepository(): DemoSiteRepository {
         return rowToSite(row,Boolean(contract&&(contract.state==='pending'||effectiveContractEnded(contract,now))));
       }));
       return {sites:summary?sites.map(site=>{
-        const {score,missingLabels}=evaluatePublishQuality(site);
+        const content=site.content;
+        // The DB projection includes only fields consumed by scoring. Complete
+        // its placeholder rows before the shared renderer resolves samples.
+        const qualitySite=projected&&content?{...site,content:{...content,
+          menus:content.menus.map(menu=>({...menu,price:'',imageUrl:''})),
+          photos:{...content.photos,gallery:content.photos.gallery.map(photo=>({...photo,alt:'',caption:'',sortOrder:0}))},
+        }}:site;
+        const {score,missingLabels}=evaluatePublishQuality(qualitySite);
         return {...site,content:undefined,contentLoaded:false as const,publishQuality:{score,missingLabels}};
       }):sites,total:count};
     },
