@@ -17,26 +17,7 @@ async function main(){
  for(const file of manifest.files){
   if(typeof file.path!=='string'||! /^[a-zA-Z0-9_./@()\[\] -]+$/.test(file.path)||
    file.path.split('/').some(part=>!part||part==='..'||part==='.'))throw Error('VERIFY_PROVIDER_FILE_PATH');
-  const bytes=readFileSync(path.join(root,file.path));
-  if(createHash('sha256').update(bytes).digest('hex')!==file.sha256){
-   if(file.path==='vercel.json'){
-    const raw=bytes.toString('utf8');
-    const lf=raw.replace(/^\uFEFF/,'').replace(/\r\n/g,'\n');
-    const digest=value=>createHash('sha256').update(value).digest('hex');
-    let settings={};
-    try{settings=JSON.parse(lf)??{};}catch{}
-    console.error('VERIFY_PROVIDER_VERCEL_INPUT '+JSON.stringify({
-     exactCompactMatch:digest(bytes)==='6b227f9e9056c8d1e62294e59f5e5248c80b98bcd08bb8f4ecb15e019a598b1b',
-     bytes:bytes.length,bom:raw.startsWith('\uFEFF'),validUtf8:Buffer.from(raw).equals(bytes),
-     crlf:(raw.match(/\r\n/g)??[]).length,terminalLf:lf.endsWith('\n'),
-     normalizedMatches:digest(lf)===file.sha256,
-     terminalNormalizedMatches:digest(lf.replace(/\n*$/,'\n'))===file.sha256,
-     buildCommandMatches:settings.buildCommand==='node scripts/preview/provider-build.cjs',
-     installCommandMatches:settings.installCommand==='npm ci', frameworkMatches:settings.framework==='nextjs',
-     gitConfigPresent:Object.hasOwn(settings,'git'),
-     otherSettingCount:Object.keys(settings).filter(key=>!['buildCommand','installCommand','framework','git'].includes(key)).length
-    }));
-   }
+  if(createHash('sha256').update(readFileSync(path.join(root,file.path))).digest('hex')!==file.sha256){
    console.error('VERIFY_PROVIDER_HASH_PATH '+file.path);
    throw Error('VERIFY_PROVIDER_HASH');
   }

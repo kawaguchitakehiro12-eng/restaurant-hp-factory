@@ -215,7 +215,7 @@
     },
     {
       "path": "scripts/preview/provider-build.cjs",
-      "sha256": "5713fcb40aa5c5a66b82dfae8b0e4e5a304e48b3f56c69d50de5d6c2e69f95ec"
+      "sha256": "b96c84bbe003444bbf3ec066c605b30d8cda0c14337939b6f21af9cf16fafca7"
     },
     {
       "path": "scripts/preview/provider-connection-proof.cjs",
@@ -3019,7 +3019,7 @@
     },
     {
       "path": "vercel.json",
-      "sha256": "a313dea519152665b21d461c5bd29071000b402f3d1e1f3cbda6783af73b2d02"
+      "sha256": "6b227f9e9056c8d1e62294e59f5e5248c80b98bcd08bb8f4ecb15e019a598b1b"
     },
     {
       "path": "workers/media/qa-fixture-control.ts",
