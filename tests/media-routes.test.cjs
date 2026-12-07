@@ -19,6 +19,29 @@ test('isolated editor upload activation is scoped to one branch, project and fix
  assert.equal(enabled(fixture,{...env,SAKUPAGE_INTEGRATED_STAGE:undefined}),false);
 });
 
+test('editor libraries hide reserved images even when new reservation requests are disabled',async()=>{
+ const fixture='synthetic-hp-customer-qa-20261206';
+ const flags={SAKUPAGE_INTEGRATED_STAGE:'editor-media',MEDIA_EDITOR_PREVIEW_ENABLED:'true',VERCEL_ENV:'preview',
+  VERCEL_GIT_COMMIT_REF:'verify/integrated-service-20261206',NEXT_PUBLIC_SUPABASE_URL:'https://mesexqltlpybptifwsox.supabase.co',
+  NEXT_PUBLIC_MEDIA_UPLOAD_ENABLED:'isolated-preview',NEXT_PUBLIC_MEDIA_ORIGIN:'https://sakupage-media-editor-qa.fixture.workers.dev',
+  MEDIA_EDITOR_CONTROL_SECRET:'fixture-only-signing-placeholder-123456789',MEDIA_EDITOR_RETIREMENT_ENABLED:'false'};
+ const previous=Object.fromEntries(Object.keys(flags).map(key=>[key,process.env[key]]));
+ const image=id=>({id,state:'ready',variants:[{id,name:'pc'}]});
+ const {isolatedEditingMediaResponse}=load('src/lib/media/isolated-editor-service.ts',{
+  '@/lib/supabase/admin':{createAdminDbClient:()=>({from(table){return{select(){return this;},eq(){
+   return table==='hp_image_retirement_requests_v1'?{data:[{image_id:'retired'}]}:
+    {maybeSingle:async()=>({data:{document:{images:[image('retired'),image('active')]}}})};
+  }};}})},
+ });
+ try{
+  Object.assign(process.env,flags);
+  const response=await isolatedEditingMediaResponse('owner',fixture,new Request('https://example.invalid'),'/fixture');
+  const result=await response.json();
+  assert.equal(result.library.length,1);
+  assert.match(result.library[0],/active\.webp$/);
+  assert.deepEqual(Object.values(result.previews),['/fixture?asset=active']);
+ }finally{for(const [key,value] of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}}
+});
 test('public R2 reads only a currently visible resolved publication reference',async()=>{
  const storeId='synthetic-hp-customer-qa-20261206',assetId='a0000000-0000-0000-0000-000000000001';
  const media='https://sakupage-media-editor-qa.fixture.workers.dev/v1/'+storeId+'/'+assetId+'.webp';

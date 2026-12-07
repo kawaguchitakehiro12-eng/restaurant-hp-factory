@@ -2291,7 +2291,7 @@
     },
     {
       "path": "src/lib/media/isolated-editor-service.ts",
-      "sha256": "e4bd296063fb3e1c6fe7fb7e5867b3fe738a95ad41bfea6ab3837d5afcee2aa0"
+      "sha256": "cbf31e88768fd3e9063d9dff4a84603e8a991b9e8c800cfbbcf3963cf689f6c5"
     },
     {
       "path": "src/lib/media/lease.ts",
@@ -3035,7 +3035,7 @@
     },
     {
       "path": "tests/media-routes.test.cjs",
-      "sha256": "9341902f68063162352bffbaf69daa23e682ec1d4353973db3ebd863fa509b80"
+      "sha256": "2e129c20e3101c0fc9ed38c36f55bf5bb30beb4c690521a9266057f32e47db89"
     },
     {
       "path": "tests/product-media.test.cjs",

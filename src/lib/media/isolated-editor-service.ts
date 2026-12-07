@@ -48,7 +48,7 @@ function isolatedEditingMediaStores(site:string){
 }
 
 async function editorRetiredIds(db:ReturnType<typeof createAdminDbClient>,site:string){
- if(process.env.MEDIA_EDITOR_RETIREMENT_ENABLED!=='true')return new Set<string>();
+ // The feature flag gates new requests, not the enforcement of existing ones.
  const {data,error}=await db.from('hp_image_retirement_requests_v1').select('image_id').eq('site_id',site);
  if(error)throw Error('MEDIA_RETIREMENT_UNAVAILABLE');
  return new Set<string>(data.map(row=>row.image_id));
@@ -81,10 +81,11 @@ export async function isolatedEditingMediaResponse(_actor:string,site:string,req
   const reserved=await editorRetiredIds(createAdminDbClient(),site);
   const previews:Record<string,string>={},library:string[]=[];
   for(const image of images){
+   if(reserved.has(image.id))continue;
    for(const variant of image.variants){
     const url=mediaUrl(site,variant.id);
     previews[url]=endpoint+'?asset='+encodeURIComponent(variant.id);
-    if(variant.name==='pc'&&!reserved.has(image.id))library.push(url);
+    if(variant.name==='pc')library.push(url);
    }
   }
   return Response.json({previews,library},{headers});
