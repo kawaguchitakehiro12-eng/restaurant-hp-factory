@@ -29,6 +29,25 @@ test('save passes verified owner and revision to one atomic RPC; stale saves ret
  let env=setup();const body={content:content(),revision:'2026-11-08T01:00:00Z'};let response=await env.route.PATCH(request(body),ctx());assert.equal(response.status,200);const rpc=env.calls.find(x=>x.name);assert.equal(rpc.name,'save_customer_site_content');assert.equal(rpc.args.p_user_id,'user-a');assert.equal(rpc.args.p_expected_updated_at,body.revision);
  for(const code of ['PT409','40001']){env=setup({rpcError:{code}});response=await env.route.PATCH(request(body),ctx());assert.equal(response.status,409);}
 });
+test('Preview distinguishes stale request revisions from locked write conflicts',async()=>{
+ const key='NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY',previous=process.env[key];
+ try{
+  process.env[key]='true';
+  const stale=setup();
+  const result=await stale.route.PATCH(request({transport:'customer-delta-v1',revision:'stale'}),ctx());
+  assert.equal(result.status,409);
+  assert.equal(result.headers.get('X-SAKUPAGE-Conflict-Phase'),'request_revision');
+  assert.equal(stale.calls.some(call=>call.name),false);
+  const locked=setup({rpcError:{code:'PT409'}});
+  const body={content:content(),revision:'2026-11-08T01:00:00Z'};
+  const rejected=await locked.route.PATCH(request(body),ctx());
+  assert.equal(rejected.status,409);
+  assert.equal(rejected.headers.get('X-SAKUPAGE-Conflict-Phase'),'locked_write');
+  assert.equal(locked.calls.filter(call=>call.name).length,1);
+  delete process.env[key];
+  assert.equal((await locked.route.PATCH(request(body),ctx())).headers.get('X-SAKUPAGE-Conflict-Phase'),null);
+ }finally{if(previous===undefined)delete process.env[key];else process.env[key]=previous;}
+});
 test('validator rejects active URLs, invalid dates, duplicate IDs and oversized lists',()=>{
  const {parseCustomerContent,parseCustomerSave}=load('src/lib/customer/validation.ts');
  assert.ok(parseCustomerContent(content()));
