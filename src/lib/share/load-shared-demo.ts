@@ -28,13 +28,20 @@ function buildProspectLabel(demo: DemoSite): string {
   return demo.storeName;
 }
 
+function shareMiss(reason: 'token_lookup' | 'site_visibility', token: string): SharedDemoPageData {
+  if (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'verify/integrated-service-20261206') {
+    console.info('[share.lookup_miss]', { reason, currentTokenShape: /^[A-Za-z0-9_-]{43}$/.test(token) });
+  }
+  return { status: 'not_found' };
+}
+
 /** Server-only: resolve share token without recording a view (metadata). */
 export async function peekSharedDemoPage(token: string): Promise<SharedDemoPageData> {
   const shareRepo = getDemoShareRepository();
   const share = await shareRepo.findByToken(token);
 
   if (!share) {
-    return { status: "not_found" };
+    return shareMiss('token_lookup', token);
   }
 
   if (!isDemoShareValid(share)) {
@@ -43,7 +50,7 @@ export async function peekSharedDemoPage(token: string): Promise<SharedDemoPageD
 
   const demoSite = await getDemoSiteRepository().findById(share.demoSiteId);
   if (!demoSite || !isSharedSiteVisible(demoSite)) {
-    return { status: "not_found" };
+    return shareMiss('site_visibility', token);
   }
 
   const { store, sampleFlags, heroFit, heroObjectPosition } = resolveDemoStore(demoSite);
