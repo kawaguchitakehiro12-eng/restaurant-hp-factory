@@ -11,6 +11,8 @@ import {AdminShell,type NavItem} from '@/components/admin/AdminShell';
 import {OperatorAccountMenu} from '@/components/auth/OperatorAccountMenu';
 import "./admin.css";
 
+export const dynamic = "force-dynamic";
+
 const adminNav = [
   { href: "/admin/operations", label: "解約・請求・月次運用", icon: "billing" as const },
   { href: "/admin", label: "ダッシュボード", exact: true, icon: "dashboard" as const },

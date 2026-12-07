@@ -335,7 +335,7 @@
     },
     {
       "path": "src/app/admin/layout.tsx",
-      "sha256": "7127ab4789a7a8388a5a02ec937f4945d0a3a3cc78341c12d8c6b2af114cfe74"
+      "sha256": "72381c1be3c8622f0517b252710a31f829d397222902a45e458f3480a1525327"
     },
     {
       "path": "src/app/admin/ledger/[siteId]/page.tsx",
