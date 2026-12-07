@@ -28,6 +28,29 @@ test('share confirmation works without native confirm and a double confirmation 
 test('summary repository projection excludes Base64 content at the database boundary',async()=>{let projection,range;const query={select(v){projection=v;return this},order(){return this},range(a,b){range=[a,b];return Promise.resolve({data:[],error:null,count:0})}};const c=load('src/lib/repositories/supabase/demo-site-supabase.ts',{'@/lib/supabase/admin':{createAdminDbClient:()=>({from:()=>query})}}).createSupabaseDemoSiteRepository();assert.deepEqual(await c.listPage(100,true),{sites:[],total:0});assert.equal(projection,'*, store_content(content:operator_quality_content_v1, updated_at)');assert.deepEqual(range,[100,199]);});
 test('revoke verifies affected row; zero rows and active replies are not success',async()=>{for(const row of [null,{id:'s',is_active:true},{id:'foreign',is_active:false},{id:'s',is_active:false}]){let updates=0;const query={update(){updates++;return this},eq(){return this},select(){return this},maybeSingle:async()=>({data:row,error:null})};const c=load('src/lib/repositories/supabase/demo-share-supabase.ts',{'@/lib/supabase/admin':{createAdminDbClient:()=>({from:()=>query})}}).createSupabaseDemoShareRepository();if(row?.id==='s'&&row.is_active===false)await c.revoke('s');else await assert.rejects(c.revoke('s'));assert.equal(updates,1);}});
 test('photo diagnostic recognizes images loaded before hydration and distinguishes broken cached images',()=>{for(const width of [640,0]){const h=hookHarness();const C=load('src/components/public/PreviewMediaDiagnostics.tsx',{'react':h.react}).PreviewMediaDiagnostics;const outer=C({photos:[{src:'data:image/jpeg;base64,synthetic',label:'架空'}],mapUrl:''});const probe=find(outer,n=>typeof n.type==='function'&&n.props.src);h.reset();const tree=probe.type(probe.props),img=find(tree,n=>n.type==='img');img.props.ref.current={complete:true,naturalWidth:width,naturalHeight:480};for(const f of h.effects)f();assert.ok(h.states[0].includes(width?'読込成功':'読込エラー'));}});
+test('a stale photo library refresh does not discard a confirmed upload',async()=>{
+ const h=hookHarness(),site='synthetic-hp-customer-qa-20261206';
+ const name='NEXT_PUBLIC_MEDIA_UPLOAD_ENABLED',previous=process.env[name];
+ const asset='11111111-1111-4111-8111-111111111111',url='/synthetic-upload.webp';
+ let finishRefresh,cleanup;
+ const {MediaUploadContext}=load('src/components/customer/MediaUploadContext.tsx',{
+  react:h.react,
+  '@/lib/images/prepare-editor-image-upload':{prepareEditorImageUpload:async()=>({body:new Blob(['synthetic']),type:'image/webp'})},
+  '@/lib/browser/api-fetch':{browserApiFetch:(_path,init)=>init.method==='POST'
+   ?Promise.resolve(Response.json({url,asset:{id:asset}}))
+   :new Promise(resolve=>{finishRefresh=resolve;})},
+ });
+ try{
+  process.env[name]='isolated-preview';
+  function render(){h.reset();return MediaUploadContext({slug:site,children:null}).props.value;}
+  const first=render();
+  cleanup=h.effects.shift()();
+  assert.equal(await first.upload({}),url);
+  finishRefresh(Response.json({previews:{},library:[]}));
+  await new Promise(setImmediate);
+  assert.deepEqual(render().library,[url]);
+ }finally{cleanup?.();if(previous===undefined)delete process.env[name];else process.env[name]=previous;}
+});
 test('logo upload applies the result to the latest editor callback',async()=>{
  const h=hookHarness();
  let finish;
