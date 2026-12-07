@@ -3039,7 +3039,7 @@
     },
     {
       "path": "tests/product-media.test.cjs",
-      "sha256": "23701e8cb4252092b0ff9f5d6b6d406cb1effe648d9a2e3547f51fc90e817997"
+      "sha256": "6e77491f349bd781af17dface6c43e3c1ab7a34194ed6f38998a97281557a072"
     },
     {
       "path": "tests/provider-connection-proof.test.cjs",
