@@ -1299,7 +1299,7 @@
     },
     {
       "path": "src/components/customer/LogoUpload.tsx",
-      "sha256": "86dc85b5646ce8cadfd90d397c24087a3cd3afd274f8ed96d3df85e5d3db3539"
+      "sha256": "41f1e14f4da4f97c4143e512cc1619836249b26dbb0e2a7af20defe24b4ad4d1"
     },
     {
       "path": "src/components/customer/MediaPreviewRefresh.tsx",

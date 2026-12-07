@@ -28,6 +28,21 @@ test('share confirmation works without native confirm and a double confirmation 
 test('summary repository projection excludes Base64 content at the database boundary',async()=>{let projection,range;const query={select(v){projection=v;return this},order(){return this},range(a,b){range=[a,b];return Promise.resolve({data:[],error:null,count:0})}};const c=load('src/lib/repositories/supabase/demo-site-supabase.ts',{'@/lib/supabase/admin':{createAdminDbClient:()=>({from:()=>query})}}).createSupabaseDemoSiteRepository();assert.deepEqual(await c.listPage(100,true),{sites:[],total:0});assert.equal(projection,'*, store_content(content:operator_quality_content_v1, updated_at)');assert.deepEqual(range,[100,199]);});
 test('revoke verifies affected row; zero rows and active replies are not success',async()=>{for(const row of [null,{id:'s',is_active:true},{id:'foreign',is_active:false},{id:'s',is_active:false}]){let updates=0;const query={update(){updates++;return this},eq(){return this},select(){return this},maybeSingle:async()=>({data:row,error:null})};const c=load('src/lib/repositories/supabase/demo-share-supabase.ts',{'@/lib/supabase/admin':{createAdminDbClient:()=>({from:()=>query})}}).createSupabaseDemoShareRepository();if(row?.id==='s'&&row.is_active===false)await c.revoke('s');else await assert.rejects(c.revoke('s'));assert.equal(updates,1);}});
 test('photo diagnostic recognizes images loaded before hydration and distinguishes broken cached images',()=>{for(const width of [640,0]){const h=hookHarness();const C=load('src/components/public/PreviewMediaDiagnostics.tsx',{'react':h.react}).PreviewMediaDiagnostics;const outer=C({photos:[{src:'data:image/jpeg;base64,synthetic',label:'架空'}],mapUrl:''});const probe=find(outer,n=>typeof n.type==='function'&&n.props.src);h.reset();const tree=probe.type(probe.props),img=find(tree,n=>n.type==='img');img.props.ref.current={complete:true,naturalWidth:width,naturalHeight:480};for(const f of h.effects)f();assert.ok(h.states[0].includes(width?'読込成功':'読込エラー'));}});
+test('logo upload applies the result to the latest editor callback',async()=>{
+ const h=hookHarness();
+ let finish;
+ const {LogoUpload}=load('src/components/customer/LogoUpload.tsx',{
+  react:h.react,'./MediaUploadContext':{useMediaUpload:()=>({upload:()=>new Promise(resolve=>{finish=resolve;})})},
+ });
+ const values=[];
+ const render=onChange=>{h.reset();const tree=LogoUpload({value:'',onChange});for(const effect of h.effects.splice(0))effect();return tree;};
+ const first=render(()=>assert.fail('stale editor callback'));
+ find(first,node=>node.type==='input').props.onChange({target:{files:[{name:'fixture.png'}],value:'fixture.png'}});
+ render(value=>values.push(value));
+ finish('/new-logo.webp');
+ await new Promise(setImmediate);
+ assert.deepEqual(values,['/new-logo.webp']);
+});
 test('operator list scores the compact PostgREST menu and gallery placeholders',async()=>{
  const row={id:'synthetic-quality',store_slug:'synthetic-quality',store_name:'架空店舗',site_contract_status:'demo',
   publish_status:'draft',template_id:'cafe',template_type:'cafe',sales_contracts:[],store_content:{content:{
