@@ -919,7 +919,7 @@
     },
     {
       "path": "src/app/qa/templates/[slug]/page.tsx",
-      "sha256": "45d86f5c095ec11bdedc5da68f6cb3761c80eb6c5a0d0e9dbf8419cf394faa31"
+      "sha256": "402ebf6e8a51c353be3987c7bfb881d78cd3aa00c41f7c8e4a0e9fc695378a09"
     },
     {
       "path": "src/app/share/[token]/page.tsx",
@@ -3035,7 +3035,7 @@
     },
     {
       "path": "tests/media-routes.test.cjs",
-      "sha256": "fe770c9701b59ec2dba90b0acdf12f7ced865ba0acdb60416cf3cc96b69b2a74"
+      "sha256": "20af08a24ebcde9944f89c8bb62dc55a0dbdc391f8bb37a4352c38a596864e72"
     },
     {
       "path": "tests/product-media.test.cjs",

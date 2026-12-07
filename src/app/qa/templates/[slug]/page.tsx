@@ -1,6 +1,7 @@
 import {PreviewMediaDiagnostics} from '@/components/public/PreviewMediaDiagnostics';
 import {notFound,redirect} from 'next/navigation';
 import {getOperatorAuth} from '@/lib/auth/operator';
+import {operatorMfaRequired,operatorMfaSatisfied} from '@/lib/auth/operator-mfa';
 import {getDemoSiteRepository} from '@/lib/repositories';
 import {isSharedSiteVisible} from '@/lib/stores/site-visibility';
 import {resolveDemoStore} from '@/lib/stores/demo-content-resolver';
@@ -18,6 +19,7 @@ export default async function TemplateQa({params,searchParams}:{params:Promise<{
  const auth=await getOperatorAuth();
  if(auth.status==='unavailable')return <main role="alert">認証サービスに接続できません。</main>;
  if(auth.status!=='ok')redirect('/login');
+ if(operatorMfaRequired()&&!await operatorMfaSatisfied(auth.user))redirect('/admin/security');
  const {slug}=await params;if(!slugs.includes(slug)&&slug!=='synthetic-muse-qa-20261206')notFound();
  const query=await searchParams,width=Number(query.width??1280);if(!widths.includes(width))notFound();
  const path='/qa/templates/'+encodeURIComponent(slug);

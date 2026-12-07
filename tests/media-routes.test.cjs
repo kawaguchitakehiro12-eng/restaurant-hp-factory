@@ -45,3 +45,27 @@ test('public R2 reads only a currently visible resolved publication reference',a
   assert.equal(reads,1);
  }finally{if(old===undefined)delete process.env.MEDIA_EDITOR_PUBLIC_ENABLED;else process.env.MEDIA_EDITOR_PUBLIC_ENABLED=old;}
 });
+
+test('template viewport QA requires the same MFA before reading a store',async()=>{
+ const flags={VERCEL_ENV:'preview',NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY:'true',
+  NEXT_PUBLIC_SUPABASE_URL:'https://mesexqltlpybptifwsox.supabase.co'};
+ const before=Object.fromEntries(Object.keys(flags).map(key=>[key,process.env[key]]));
+ let reads=0,mfa=false;
+ const {default:page}=load('src/app/qa/templates/[slug]/page.tsx',{
+  'next/navigation':{redirect:path=>{throw Error('REDIRECT '+path);},notFound:()=>{throw Error('NOT_FOUND');}},
+  '@/lib/auth/operator':{async getOperatorAuth(){return{status:'ok',user:{id:'owner-fixture'}};}},
+  '@/lib/auth/operator-mfa':{operatorMfaRequired:()=>true,operatorMfaSatisfied:async()=>mfa},
+  '@/lib/repositories':{getDemoSiteRepository(){return{async findBySlug(){reads++;return null;}};}},
+ });
+ const params={params:Promise.resolve({slug:'synthetic-muse-qa-20261206'}),searchParams:Promise.resolve({width:'375',frame:'1'})};
+ try{
+  Object.assign(process.env,flags);
+  await assert.rejects(page(params),/REDIRECT \/admin\/security/);
+  assert.equal(reads,0);
+  mfa=true;
+  await assert.rejects(page(params),/NOT_FOUND/);
+  assert.equal(reads,1);
+ }finally{
+  for(const [key,value] of Object.entries(before)){if(value===undefined)delete process.env[key];else process.env[key]=value;}
+ }
+});
