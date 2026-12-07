@@ -26,7 +26,7 @@ returns boolean language plpgsql security invoker set search_path='' as $$
 declare variant_ids text[];
 begin
  if p_site is distinct from 'synthetic-hp-customer-qa-20261206' or p_image is null then raise sqlstate '42501';end if;
- if public.sales_authorize_v2(p_actor,p_site) is distinct from 'owner' then raise sqlstate '42501';end if;
+ if not exists(select 1 from public.service_staff where user_id=p_actor and role='owner' and active) then raise sqlstate '42501';end if;
  perform 1 from public.demo_sites where id=p_site for update;
  if not found then raise sqlstate '42501';end if;
  select array_agg(v->>'id' order by v->>'id') into variant_ids

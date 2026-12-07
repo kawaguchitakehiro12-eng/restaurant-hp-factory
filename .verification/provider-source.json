@@ -2987,7 +2987,7 @@
     },
     {
       "path": "supabase/proposals/service-image-retirement-v1.LOCAL.sql",
-      "sha256": "169bc29cc1e01d92ccfee68afc29441cd841ddec1edda5bede5c62c18b99d5d3"
+      "sha256": "ba5a83b312e5824714d75d26c4e6d9ff43499f029895dd11651b80458dba598a"
     },
     {
       "path": "supabase/proposals/service-media-publication-refs-v3.LOCAL.sql",
