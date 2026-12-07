@@ -36,12 +36,11 @@ export async function POST(request:Request){
    const page=await collectProductImageBackupPage(generation,isolatedRestoreSite,snapshot.catalog,new HttpObjects(origin,secret),backup,after as string|null);
    return reply({state:'verified',count:page.entries.length,nextAfter:page.nextAfter,testOnly:true});
   }
-  if(process.env.MEDIA_EDITOR_RETIREMENT_ENABLED==='true'){
-   const {data,error}=await db.from('hp_image_retirement_requests_v1').select('image_id').eq('site_id',isolatedRestoreSite);
-   if(error)return reply({state:'unconfirmed'},503);
-   const reserved=new Set(data.map(row=>row.image_id));
-   if(snapshot.catalog.images.some(image=>reserved.has(image.id)))return reply({state:'retirement-conflict'},409);
-  }
+  // Turning off new retirement requests must preserve existing reservations.
+  const {data:retirements,error:retirementError}=await db.from('hp_image_retirement_requests_v1').select('image_id').eq('site_id',isolatedRestoreSite);
+  if(retirementError)return reply({state:'unconfirmed'},503);
+  const reserved=new Set(retirements.map(row=>row.image_id));
+  if(snapshot.catalog.images.some(image=>reserved.has(image.id)))return reply({state:'retirement-conflict'},409);
   const target=createIsolatedImageRestoreTarget(user.id,db,origin,secret);
   const context={sourceProject:'mesexqltlpybptifwsox',targetKind:'isolated-local' as const,snapshotAt:snapshot.capturedAt,
    asOf:snapshot.checkedThrough,tombstonesCheckedThrough:snapshot.checkedThrough,tombstones:[]};

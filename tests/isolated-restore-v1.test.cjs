@@ -223,7 +223,7 @@ test('image backup screen starts with generation entry and requires an explicit 
  assert.doesNotMatch(html,/隔離台帳確定済み/);
 });
 
-test('image restore rejects a reserved image before creating a staging target',async()=>{
+test('image restore rejects a reserved image before staging even when new reservations are disabled',async()=>{
  const site='synthetic-hp-customer-qa-20261206',imageId='11111111-1111-4111-8111-111111111111';
  const flags=['MEDIA_EDITOR_BACKUP_ENABLED','MEDIA_EDITOR_RETIREMENT_ENABLED'];
  const before=flags.map(key=>process.env[key]);
@@ -240,7 +240,8 @@ test('image restore rejects a reserved image before creating a staging target',a
   }},
  });
  try{
-  for(const flag of flags)process.env[flag]='true';
+  process.env.MEDIA_EDITOR_BACKUP_ENABLED='true';
+  process.env.MEDIA_EDITOR_RETIREMENT_ENABLED='false';
   const response=await POST(new Request('https://fixture.invalid/api/admin/image-backup',{
    method:'POST',headers:{origin:'https://fixture.invalid','content-type':'application/json'},
    body:JSON.stringify({action:'stage',generation:'qa-retirement',offset:null,manifestSha256:null}),

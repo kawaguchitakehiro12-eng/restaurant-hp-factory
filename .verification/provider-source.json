@@ -455,7 +455,7 @@
     },
     {
       "path": "src/app/api/admin/image-backup/route.ts",
-      "sha256": "317981c9ac760e8fd7964ac3ee9dadf76dbb3a1f2538bcab75b567eb8ff27385"
+      "sha256": "d81265dcabccf299e1db09c1abf2721f53e958ba54cb90186bc62b516d392c83"
     },
     {
       "path": "src/app/api/admin/image-retirement/route.ts",
@@ -3023,7 +3023,7 @@
     },
     {
       "path": "tests/isolated-restore-v1.test.cjs",
-      "sha256": "b7ccbf7f8e5631e449d1d36bdd6d98c7208d5ec7d126ee781a32e1bd3a129662"
+      "sha256": "1bb09c4d825727ecc3a973f53ba932c066900c2749fd69572afa8972cd723cf6"
     },
     {
       "path": "tests/maintenance-v1.test.cjs",
