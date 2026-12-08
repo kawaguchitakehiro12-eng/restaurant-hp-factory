@@ -31,12 +31,13 @@ test('photo diagnostic recognizes images loaded before hydration and distinguish
 test('retirement only posts after inline confirmation and displays a reference conflict',async()=>{
  const panel=hookHarness(),confirm=hookHarness(),calls=[];
  const imageId='61bf9ca9-1111-4111-8111-111111111111';
+ let rejection=409;
  const originalFetch=globalThis.fetch;
  globalThis.fetch=async(_url,options)=>{
   calls.push(options);
   return options.method==='GET'
    ?Response.json({state:'ready',testOnly:true,images:[{id:imageId,thumbnailId:imageId,reserved:false}]})
-   :Response.json({state:'referenced'},{status:409});
+   :Response.json({state:'rejected'},{status:rejection});
  };
  try{
   const path='@/components/ui/ConfirmDeleteButton';
@@ -56,6 +57,13 @@ test('retirement only posts after inline confirmation and displays a reference c
   assert.equal(calls[1].method,'POST');
   assert.deepEqual(JSON.parse(calls[1].body),{imageId});
   assert.ok(find(render(),n=>n.props?.children==='下書きまたは公開版から参照されているため、予約できません。'));
+  rejection=403;
+  button(renderConfirm(),'削除を予約').props.onClick();
+  button(renderConfirm(),'予約を確定').props.onClick();
+  await new Promise(setImmediate);
+  const tree=render();
+  assert.ok(find(tree,n=>typeof n.props?.children==='string'&&n.props.children.startsWith('削除予約は記録されませんでした。')));
+  assert.ok(find(tree,n=>n.props?.href==='/admin/security'));
  }finally{globalThis.fetch=originalFetch;}
 });
 test('the image field reports a one-byte overflow without starting an upload',async()=>{

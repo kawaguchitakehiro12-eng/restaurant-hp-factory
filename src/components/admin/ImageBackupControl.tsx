@@ -94,7 +94,7 @@ export function ImageBackupControl(){
   {phase!=='done'&&<button type="button" className="admin-btn" disabled={!validName||status==='busy'||status==='reauth'||status==='retirement-conflict'} onClick={()=>void advance()}>
    {status==='busy'?'処理中…':titles[phase]}
   </button>}
-  {status==='reauth'&&<p role="alert"><Link href="/admin/security" target="_blank" rel="noopener noreferrer">別タブで二要素再認証</Link>を済ませてください。 <button type="button" onClick={()=>setStatus('idle')}>再認証済み</button></p>}
+  {status==='reauth'&&<p role="alert">認証を確認できなかったため、今回の操作は実行されませんでした。<Link href="/admin/security" target="_blank" rel="noopener noreferrer">別タブで二要素再認証</Link>を済ませてください。 <button type="button" onClick={()=>setStatus('idle')}>再認証済み</button></p>}
   {started&&status!=='busy'&&<button type="button" className="admin-btn" onClick={changeGeneration}>別の世代を指定</button>}
   {status==='retirement-conflict'&&<p role="alert">削除予約済みの画像が含まれるため、この世代の復元を停止しました。</p>}
   {status==='unconfirmed'&&<p role="alert">結果を確認できませんでした。同じページを再照合できます。</p>}

@@ -991,7 +991,7 @@
     },
     {
       "path": "src/components/admin/ImageBackupControl.tsx",
-      "sha256": "a5844a27d300b2ab8f0d1b12006f1bbd634ec95e121abefae3fa3d316cc245e4"
+      "sha256": "5fe11195c909fbfd2e287bed914b33b6abd8b009330650d14aab932e08fedd1f"
     },
     {
       "path": "src/components/admin/ImageRecoveryStatus.tsx",
@@ -999,7 +999,7 @@
     },
     {
       "path": "src/components/admin/ImageRetirementControl.tsx",
-      "sha256": "ae6ab507a02772c01a542943e905b25bed51701e787664441ef09795eef04987"
+      "sha256": "54bc730b7958d0cc5632608716cf0ac526b2849334ade20241d354e279694793"
     },
     {
       "path": "src/components/admin/ImageUploadField.tsx",

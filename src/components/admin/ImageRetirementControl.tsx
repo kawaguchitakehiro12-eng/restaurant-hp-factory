@@ -28,7 +28,11 @@ export function ImageRetirementControl(){
     ...(id?{headers:{'Content-Type':'application/json'},body:JSON.stringify({imageId:id})}:{}),
     signal:AbortSignal.timeout(12000),
    });
-   if(response.status===401||response.status===403){setReauth(true);return;}
+   if(response.status===401||response.status===403){
+    setMessage(id?'削除予約は記録されませんでした。二要素再認証後に画像一覧を再取得してください。':'画像一覧を取得できませんでした。');
+    setReauth(true);
+    return;
+   }
    if(id&&response.status===409){setMessage('下書きまたは公開版から参照されているため、予約できません。');return;}
    const result=await response.json();
    if(!response.ok||result.testOnly!==true)throw Error();
