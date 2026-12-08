@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import {useRef,useState} from 'react';
+import {ConfirmDeleteButton} from '@/components/ui/ConfirmDeleteButton';
 
 type ImageReservation={id:string;thumbnailId:string;reserved:boolean};
 const endpoint='/api/admin/image-retirement';
@@ -17,7 +18,6 @@ export function ImageRetirementControl(){
 
  async function run(id?:string){
   if(lock.current)return;
-  if(id&&!window.confirm('この画像の削除を予約しますか？ 参照中の画像は予約できません。'))return;
   lock.current=true;
   setBusy(true);
   setReauth(false);
@@ -57,7 +57,9 @@ export function ImageRetirementControl(){
    {/* eslint-disable-next-line @next/next/no-img-element */}
    <img alt="" loading="lazy" width={80} height={60} src={imagePath+'?asset='+encodeURIComponent(image.thumbnailId)+'&size=thumb'}/>
    <span>画像 {image.id.slice(0,8)}</span>{' '}
-   <button type="button" className="admin-btn" disabled={busy||image.reserved} onClick={()=>void run(image.id)}>{image.reserved?'予約済み':'削除を予約'}</button>
+   <ConfirmDeleteButton className="admin-btn" disabled={busy||image.reserved}
+    message="この画像の削除を予約しますか？ 参照中の画像は予約できません。"
+    confirmLabel="予約を確定" onConfirm={()=>void run(image.id)}>{image.reserved?'予約済み':'削除を予約'}</ConfirmDeleteButton>
   </li>)}</ul>}
  </section>;
 }

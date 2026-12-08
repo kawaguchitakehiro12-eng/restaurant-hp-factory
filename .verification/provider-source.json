@@ -999,7 +999,7 @@
     },
     {
       "path": "src/components/admin/ImageRetirementControl.tsx",
-      "sha256": "f391c413e8c9974b14746d6a4490a006cb82392986ca113ccc0157d4a24472f8"
+      "sha256": "ae6ab507a02772c01a542943e905b25bed51701e787664441ef09795eef04987"
     },
     {
       "path": "src/components/admin/ImageUploadField.tsx",
@@ -1831,7 +1831,7 @@
     },
     {
       "path": "src/components/ui/ConfirmDeleteButton.tsx",
-      "sha256": "be0b39839df1678078bd7ef986491d49c0b5fccbe08a189ca496e61ca4a96851"
+      "sha256": "1637da9398a9d2a005d74919171e1d3f26d34b98f2138fe7dd0e690c1f231e58"
     },
     {
       "path": "src/components/ui/FadeIn.tsx",
