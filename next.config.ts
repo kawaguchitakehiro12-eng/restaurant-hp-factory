@@ -33,6 +33,14 @@ const nextConfig: NextConfig = {
     ...['/share/:path*','/api/public/share/:path*','/customer/:path*','/login'].map(source=>({source,headers:[{key:'Referrer-Policy',value:'no-referrer'},{key:'X-Robots-Tag',value:'noindex, nofollow'}]}))
   ]},
   images: {
+    // Optimizer caches must never outlive publication or editor authorization.
+    localPatterns: [
+      { pathname: "/brand/**" },
+      { pathname: "/branding/**" },
+      { pathname: "/shared-fv/**" },
+      { pathname: "/_next/static/media/**" },
+      { pathname: "/*.svg" },
+    ],
     remotePatterns: buildNextImageRemotePatterns(),
   },
   ...(process.env.NODE_ENV === "development" && devAllowedOrigins.length > 0

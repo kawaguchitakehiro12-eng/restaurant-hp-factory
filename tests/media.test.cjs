@@ -42,3 +42,14 @@ test('customer upload route success returns reference and metadata only',async()
 test('incomplete authoritative snapshot cannot renew global lease',async()=>{const {syncMediaBatch}=load('src/lib/media/batch-sync.ts');let calls=0;await assert.rejects(()=>syncMediaBatch({source:async()=>({complete:false,policies:[]}),read:async()=>null,write:async()=>{},lease:async()=>{calls++}}));assert.equal(calls,0)});
 test('query-string ownership bypass on managed host is denied',async()=>{const old=process.env.NEXT_PUBLIC_MEDIA_ORIGIN;process.env.NEXT_PUBLIC_MEDIA_ORIGIN='https://media.example.invalid';try{const {assertMediaOwnership}=load('src/lib/media/ownership.ts');await assert.rejects(()=>assertMediaOwnership({logo:'https://media.example.invalid/v1/other/a.webp?x=1'},'store-a',async()=>true))}finally{if(old===undefined)delete process.env.NEXT_PUBLIC_MEDIA_ORIGIN;else process.env.NEXT_PUBLIC_MEDIA_ORIGIN=old;}});
 test('publication staging failure prevents migration content commit',async()=>{const f=fixture();let committed=false;await assert.rejects(async()=>saveImageContent({content:{hero:'data:image/png;base64,'+(await picture()).toString('base64')},actor:'owner',site:'store-a',revision:'old',workflow:f.workflow,journal:new Map(),url:id=>'https://media.example.invalid/'+id,stage:async()=>{throw Error('unknown publication')},commit:async()=>{committed=true;return true}}));assert.equal(committed,false);assert.equal(f.objects.data.size,1)});
+
+test('Next image optimizer accepts static assets and excludes authorization-bound image endpoints',()=>{
+ const {hasLocalMatch}=require('next/dist/shared/lib/match-local-pattern');
+ const {default:config}=load('next.config.ts');
+ for(const path of ['/branding/hero-placeholder.svg','/shared-fv/cafe-1.webp','/_next/static/media/site.webp','/next.svg']){
+  assert.equal(hasLocalMatch(config.images.localPatterns,path),true,path);
+ }
+ for(const path of ['/api/public/sites/fixture/images/asset','/api/customer/sites/fixture/images?asset=fixture','/api/admin/media/fixture']){
+  assert.equal(hasLocalMatch(config.images.localPatterns,path),false,path);
+ }
+});

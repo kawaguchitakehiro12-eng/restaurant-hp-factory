@@ -17,7 +17,7 @@ export function isPublishedEditorImage(src: string): boolean {
  */
 export function shouldUseNativeImg(src: string): boolean {
   if (!src) return true;
-  if (isInlineImageSrc(src) || isSharedHero(src) || isPublishedEditorImage(src)) return true;
+  if (isInlineImageSrc(src) || isSharedHero(src) || src.startsWith("/api/")) return true;
   if (src.startsWith("/")) return false;
   return !isNextImageRemoteAllowed(src);
 }
