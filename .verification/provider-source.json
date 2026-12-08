@@ -3035,7 +3035,7 @@
     },
     {
       "path": "tests/media-routes.test.cjs",
-      "sha256": "2e129c20e3101c0fc9ed38c36f55bf5bb30beb4c690521a9266057f32e47db89"
+      "sha256": "6a118b089bd3376f2a533d183e426bcb3ccab3a061088d0aec0ce50a0680aba7"
     },
     {
       "path": "tests/product-media.test.cjs",
