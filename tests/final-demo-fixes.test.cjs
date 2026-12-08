@@ -22,6 +22,39 @@ test('registered izakaya space shows title once and no empty seats strip',()=>{c
 
 function hookHarness(){const states=[],refs=[],effects=[];let si=0,ri=0;return {states,refs,effects,reset(){si=0;ri=0;},react:{...React,useState:v=>{const i=si++;if(!(i in states))states[i]=typeof v==='function'?v():v;return[states[i],x=>states[i]=typeof x==='function'?x(states[i]):x]},useRef:v=>refs[ri++]??(refs[ri-1]={current:v}),useEffect:f=>effects.push(f),useCallback:f=>f}};}
 function find(n,p){if(!n||typeof n!=='object')return null;if(Array.isArray(n)){for(const x of n){const v=find(x,p);if(v)return v;}return null;}return p(n)?n:find(n.props?.children,p);}
+test('image backup retains completed pages and resumes the same page after reauthentication',async()=>{
+ const h=hookHarness(),requests=[];
+ const replies=[
+  Response.json({testOnly:true,state:'verified',count:16,nextAfter:'cursor-a'}),
+  new Response(null,{status:403}),
+  Response.json({testOnly:true,state:'verified',count:2,nextAfter:null}),
+ ];
+ const original=globalThis.fetch;
+ globalThis.fetch=async(_url,options)=>{
+  requests.push(JSON.parse(options.body));
+  return replies.shift();
+ };
+ try{
+  const {ImageBackupControl}=load('src/components/admin/ImageBackupControl.tsx',{react:h.react});
+  const render=()=>{h.reset();return ImageBackupControl();};
+  const button=(tree,label)=>find(tree,n=>n.type==='button'&&n.props.children===label);
+  find(render(),n=>n.type==='input').props.onChange({target:{value:'qa-reauth-fixture'}});
+  button(render(),'バックアップを照合').props.onClick();
+  await new Promise(setImmediate);
+  const stopped=render();
+  const html=renderToStaticMarkup(stopped);
+  assert.match(html,/バックアップ照合 16件/);
+  assert.match(html,/今回の操作は実行されませんでした/);
+  assert.equal(button(stopped,'バックアップを照合').props.disabled,true);
+  assert.equal(requests.length,2);
+  button(stopped,'再認証済み').props.onClick();
+  button(render(),'バックアップを照合').props.onClick();
+  await new Promise(setImmediate);
+  assert.deepEqual(requests.map(r=>r.after),[null,'cursor-a','cursor-a']);
+  assert.match(renderToStaticMarkup(render()),/バックアップ照合 18件/);
+  assert.ok(button(render(),'復元用の画像を照合'));
+ }finally{globalThis.fetch=original;}
+});
 test('customer repeated clicks issue one write, unknown keeps draft and only allows read confirmation',async()=>{const h=hookHarness();let writes=0,reads=0,reject;class Unknown extends Error{};const C=load('src/components/customer/CustomerSiteEditor.tsx',{'react':h.react,'@/lib/browser/api-fetch':{SaveResultUnknownError:Unknown},'@/lib/customer/save-client':{CustomerSaveRejected:class extends Error{},saveCustomerContent:()=>{writes++;return new Promise((_r,j)=>{reject=j})},confirmCustomerSave:async()=>{reads++;throw new Unknown()}},'@/lib/browser/unsaved-changes':{installUnsavedChangesGuard:()=>()=>{}},'@/components/admin/ImageUploadField':{ImageUploadField:()=>null}}).CustomerSiteEditor;const v=initial(),render=()=>{h.reset();return C({initial:v})};let t=render();find(t,n=>n.type==='textarea').props.onChange({target:{value:'保持する入力'}});t=render();const save=find(t,n=>n.type==='button'&&n.props.children==='変更を保存');save.props.onClick();save.props.onClick();assert.equal(writes,1);reject(new Unknown());await new Promise(setImmediate);t=render();assert.equal(h.states[1].basicInfo.nameEn,'保持する入力');assert.equal(find(t,n=>n.type==='button'&&n.props.children==='変更を保存').props.disabled,true);const recheck=find(t,n=>n.type==='button'&&String(n.props.children).startsWith('保存結果を再確認'));recheck.props.onClick();await new Promise(setImmediate);assert.equal(reads,1);assert.equal(writes,1);});
 test('share confirmation works without native confirm and a double confirmation emits one mutation',async()=>{const h=hookHarness();let writes=0,resolve;const share={id:'synthetic-share',demoSiteId:'s',shareToken:'synthetic-only',isActive:true,createdAt:new Date().toISOString(),expiresAt:new Date(Date.now()+86400000).toISOString(),viewCount:0};const M=load('src/components/admin/operator/DemoShareModal.tsx',{'react':h.react,'@/components/admin/operator/OperatorAdminProvider':{useOperatorAdmin:()=>({reportAuthError:()=>{}})},'@/lib/data/demo-share-client':{isSupabaseConfigured:()=>true,fetchDemoShare:async()=>share,revokeDemoShare:()=>{writes++;return new Promise(r=>resolve=r)}},'@/components/admin/operator/DemoDeliveryForm':{DemoDeliveryForm:()=>null}}).DemoShareModal;const props={demoSite:{id:'s',storeName:'架空',prospectName:'架空',email:'fixture@example.invalid'},onClose:()=>{}};const render=()=>{h.reset();const outer=M(props);return outer.type(outer.props)};let t=render();h.states[0]=share;h.states[1]=false;t=render();const revoke=find(t,n=>n.type==='button'&&n.props.children==='共有URLを無効化');assert.ok(revoke);revoke.props.onClick();assert.equal(writes,0);t=render();const confirm=find(t,n=>n.type==='button'&&n.props.children==='無効化する');assert.ok(confirm);confirm.props.onClick();confirm.props.onClick();assert.equal(writes,1);resolve();await new Promise(setImmediate);assert.equal(h.states[0].isActive,false);t=render();assert.equal(find(t,n=>n.type==='button'&&n.props.children==='共有URLを無効化'),null);});
 
