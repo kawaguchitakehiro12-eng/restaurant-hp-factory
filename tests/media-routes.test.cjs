@@ -75,25 +75,33 @@ test('public R2 reads only a currently visible resolved publication reference',a
 test('the same public image URL stops serving bytes when the publication is stopped',async()=>{
  const slug='synthetic-hp-customer-qa-20261206';
  const asset='a0000000-0000-0000-0000-000000000001';
- const url='https://preview.example.invalid/api/public/sites/'+slug+'/images/'+asset+'?size=mobile';
+ const url='https://preview.example.invalid/api/public/sites/'+slug+'/images/'+asset;
  let visible=true;
+ const observedSizes=[];
  const {GET}=load('src/app/api/public/sites/[slug]/images/[asset]/route.ts',{
   '@/lib/media/public-editor-media':{async readPublicEditingMedia(site,id,size,host){
-   assert.deepEqual([site,id,size,host],[slug,asset,'mobile','preview.example.invalid']);
+   assert.deepEqual([site,id,host],[slug,asset,'preview.example.invalid']);
+   observedSizes.push(size);
    return visible?new Uint8Array([1,2,3]):null;
   }},
  });
- const get=()=>GET(new Request(url),{params:Promise.resolve({slug,asset})});
- const published=await get();
- assert.equal(published.status,200);
- assert.match(published.headers.get('cache-control'),/\bno-store\b/);
- assert.equal(published.headers.get('content-type'),'image/webp');
- assert.deepEqual([...new Uint8Array(await published.arrayBuffer())],[1,2,3]);
+ const get=(query)=>GET(new Request(url+query),{params:Promise.resolve({slug,asset})});
+ const queries=['','?size=mobile'];
+ for(const query of queries){
+  const published=await get(query);
+  assert.equal(published.status,200);
+  assert.match(published.headers.get('cache-control'),/\bno-store\b/);
+  assert.equal(published.headers.get('content-type'),'image/webp');
+  assert.deepEqual([...new Uint8Array(await published.arrayBuffer())],[1,2,3]);
+ }
  visible=false;
- const stopped=await get();
- assert.equal(stopped.status,404);
- assert.match(stopped.headers.get('cache-control'),/\bno-store\b/);
- assert.equal((await stopped.arrayBuffer()).byteLength,0);
+ for(const query of queries){
+  const stopped=await get(query);
+  assert.equal(stopped.status,404);
+  assert.match(stopped.headers.get('cache-control'),/\bno-store\b/);
+  assert.equal((await stopped.arrayBuffer()).byteLength,0);
+ }
+ assert.deepEqual(observedSizes,['pc','mobile','pc','mobile']);
 });
 
 test('template viewport QA requires the same MFA before reading a store',async()=>{
