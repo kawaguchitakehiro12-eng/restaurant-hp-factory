@@ -40,6 +40,7 @@ type DemoPhotosEditorProps = {
   onSave?: (payload: PhotoEditorPayload) => void | Promise<void>;
   showAssignmentPanel?: boolean;
   showSaveBar?: boolean;
+  galleryLimit?: number;
 };
 
 export function DemoPhotosEditor({
@@ -49,6 +50,7 @@ export function DemoPhotosEditor({
   onSave,
   showAssignmentPanel = true,
   showSaveBar = true,
+  galleryLimit,
 }: DemoPhotosEditorProps) {
   const assignment = useMemo(
     () => photosToAssignment(photos, importedPhotos),
@@ -56,6 +58,7 @@ export function DemoPhotosEditor({
   );
 
   const orderedGallery=galleryInDisplayOrder(photos.gallery);
+  const galleryFull=galleryLimit!==undefined&&orderedGallery.length>=galleryLimit;
 
   const emit = (next: PhotoEditorPayload) => onChange(next);
 
@@ -85,6 +88,7 @@ export function DemoPhotosEditor({
   };
 
   const handleAssignmentChange = (next: DemoPhotoAssignment) => {
+    if(galleryLimit!==undefined&&next.gallery.length>Math.max(galleryLimit,orderedGallery.length))return;
     const synced = syncAssignment(next, importedPhotos, photos);
     emit(synced);
   };
@@ -112,6 +116,7 @@ export function DemoPhotosEditor({
   };
 
   const addGalleryPhoto = () => {
+    if(galleryFull)return;
     emit({
       photos: {
         ...photos,
@@ -164,6 +169,7 @@ export function DemoPhotosEditor({
 
       <div className="mt-6">
         <h3 className="admin-edit-subheading">ギャラリー写真</h3>
+        {galleryLimit!==undefined&&<p>ギャラリー写真は最大{galleryLimit}枚です。</p>}
         <div className="admin-edit-list">
           {orderedGallery.map((photo,index) => (
             <div key={photo.id} className="admin-edit-list-item">
@@ -205,6 +211,7 @@ export function DemoPhotosEditor({
           type="button"
           className="admin-btn admin-btn--secondary mt-3"
           onClick={addGalleryPhoto}
+          disabled={galleryFull}
         >
           + ギャラリー写真を追加
         </button>

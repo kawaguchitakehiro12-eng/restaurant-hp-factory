@@ -1,7 +1,14 @@
-import type {DemoGalleryPhoto} from '@/types/demo-content';
+import type {DemoGalleryPhoto,DemoSiteContent} from '@/types/demo-content';
+
+export const PRODUCT_GALLERY_LIMIT=30;
+
+export function exceedsProductGalleryLimit(next:DemoSiteContent,previous?:DemoSiteContent){
+ const previousCount=previous?.product?previous.photos.gallery.length:0;
+ return Boolean(next.product&&next.photos.gallery.length>Math.max(PRODUCT_GALLERY_LIMIT,previousCount));
+}
 
 export function galleryInDisplayOrder(gallery:DemoGalleryPhoto[]){
- return gallery.toSorted((a,b)=>a.sortOrder-b.sortOrder);
+ return [...gallery].sort((a,b)=>a.sortOrder-b.sortOrder);
 }
 
 export function moveGalleryPhoto(ordered:DemoGalleryPhoto[],index:number,direction:-1|1){

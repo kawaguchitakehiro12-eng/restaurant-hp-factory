@@ -547,7 +547,7 @@
     },
     {
       "path": "src/app/api/customer/sites/[slug]/route.ts",
-      "sha256": "99ae4a7a824b1bc19b701b47a0363b99bf1663af1e17275c4afafcb6f4c0a491"
+      "sha256": "28c6c5e65d8108fb732c7034026aa1b8a870406b740fe464d464d914cf345429"
     },
     {
       "path": "src/app/api/customers/[id]/route.ts",
@@ -559,7 +559,7 @@
     },
     {
       "path": "src/app/api/demo-sites/[id]/route.ts",
-      "sha256": "ae945dc54e88df23516771d915bcf53a3af4ebee5ccb8800aeefe21f5ab94071"
+      "sha256": "8721a3a868d7b817f0f9bd13856aa1a40d1619846bed61efee36cd3cb3fe2b42"
     },
     {
       "path": "src/app/api/demo-sites/by-slug/[slug]/content/route.ts",
@@ -963,7 +963,7 @@
     },
     {
       "path": "src/components/admin/DemoPhotosEditor.tsx",
-      "sha256": "5e6c4b2678a1b457bbfd02b2e75378a460035fc4741d01ec052489df7aa38b81"
+      "sha256": "c09675083c6c51e7df6e8f2cd40dd06e5f51375fd42de764831c9b4df2b6f98e"
     },
     {
       "path": "src/components/admin/DirtyForm.tsx",
@@ -1095,7 +1095,7 @@
     },
     {
       "path": "src/components/admin/operator/DemoEditPageClient.tsx",
-      "sha256": "74418187f07ca89e61ef69b244d6459d7e2818e90611743a58b767e15ddeee49"
+      "sha256": "81f6e09a79ef488b7db5f9ee5de0066f00662c1bfdc126bf05c7d5791a44ce79"
     },
     {
       "path": "src/components/admin/operator/DemoImportReviewPanel.tsx",
@@ -1247,7 +1247,7 @@
     },
     {
       "path": "src/components/customer/CustomerSiteEditor.tsx",
-      "sha256": "0822123dd23bcc22d289e7dbd539db2d0c534f2b4919a732baba76349671fa52"
+      "sha256": "a58a2bbc820ece16f5f01d341bd09ef5c2b1b35feb97cee3f03b6a41c4f92afb"
     },
     {
       "path": "src/components/customer/CustomerSiteNavigation.tsx",
@@ -1395,7 +1395,7 @@
     },
     {
       "path": "src/components/public/HpProductPresentation.tsx",
-      "sha256": "a479555f14a99b28678b16ccaa8874e0f0992c8312b2c244a327148831b03a9f"
+      "sha256": "4dc942c4226c763b2f641b8c72af4db250270af8e33491a0369f299476a8e3a4"
     },
     {
       "path": "src/components/public/managed-content.css",
@@ -3139,7 +3139,7 @@
     },
     {
       "path": "src/lib/stores/gallery-order.ts",
-      "sha256": "2b935d2fbccac26ae4f4ef3c16c3452ea83ed62b8c7d95cad8e0a589a786c952"
+      "sha256": "b8f8239396384c8bad23d391821b6148bb1882fd8f22608f8b9b01771f04678c"
     }
   ]
 }

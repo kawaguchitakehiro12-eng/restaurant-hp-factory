@@ -1,4 +1,5 @@
 "use client";
+import {PRODUCT_GALLERY_LIMIT} from "@/lib/stores/gallery-order";
 import {syncProductSlots} from '@/lib/stores/hp-product';
 import {HpDraftPreview} from '@/components/customer/HpDraftPreview';
 import {HpProductEditor} from '@/components/customer/HpProductEditor';
@@ -420,6 +421,7 @@ export function DemoEditPageClient({isolatedProductEditor}:{isolatedProductEdito
         <LogoUpload value={content.photos.logo??''} onChange={logo=>patchContent({photos:{...content.photos,logo}})}/>
         <DemoPhotosEditor
           photos={content.photos}
+          galleryLimit={content.product?PRODUCT_GALLERY_LIMIT:undefined}
           importedPhotos={photoLibrary}
           onChange={patchPhotoContent}
           showSaveBar={false}

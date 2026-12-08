@@ -1,4 +1,5 @@
 'use client';
+import {galleryInDisplayOrder} from '@/lib/stores/gallery-order';
 import {StoreMapEmbed} from './StoreMapEmbed';
 import {createContext,useContext,useEffect,useState,useSyncExternalStore,type ReactNode} from 'react';
 import type {DemoSiteContent} from '@/types/demo-content';
@@ -44,6 +45,6 @@ export function ProductSlot({name,children}:{name:'header'|'footer'|'recommended
  if(name==='chef'){const f=p.chef;return <section id="hp-chef" className="hp-product-section hp-chef"><div>{f.heading&&<h2>{f.heading}</h2>}{f.role&&<p>{f.role}</p>}{f.name&&<h3>{f.name}</h3>}{f.message&&<p>{f.message}</p>}{f.career&&<p>{f.career}</p>}</div><Photo url={f.imageUrl} alt={f.name||'紹介写真'}/></section>}
  if(name==='concept')return <section id="about" className="hp-product-section"><p className="hp-eyebrow">OUR STORY</p><h2>お店について</h2><p>{b.concept}</p>{p.conceptPhotos.some(f=>f.url)&&<div className="hp-product-photos">{p.conceptPhotos.filter(f=>f.url).map(f=><Photo key={f.id} {...f}/>)}</div>}</section>;
  if(name==='space'){const photos=p.spacePhotos.filter(f=>f.url);return <section id="hp-space" className="hp-product-section"><p className="hp-eyebrow">SPACE</p><h2>店内・空間</h2><div className="hp-product-photos">{photos.map(f=><Photo key={f.id} {...f}/>)}</div></section>}
- return <section id="hp-gallery" className="hp-product-section"><p className="hp-eyebrow">GALLERY</p><h2>写真ギャラリー</h2><div className="hp-product-photos">{c.photos.gallery.filter(f=>f.url).toSorted((a,b)=>a.sortOrder-b.sortOrder).map(f=><figure key={f.id}><Photo url={f.url} alt={f.alt}/>{f.caption&&<figcaption>{f.caption}</figcaption>}</figure>)}</div></section>;
+ return <section id="hp-gallery" className="hp-product-section"><p className="hp-eyebrow">GALLERY</p><h2>写真ギャラリー</h2><div className="hp-product-photos">{galleryInDisplayOrder(c.photos.gallery).filter(f=>f.url).map(f=><figure key={f.id}><Photo url={f.url} alt={f.alt}/>{f.caption&&<figcaption>{f.caption}</figcaption>}</figure>)}</div></section>;
 }
 function HeroFrame({children}:{children:ReactNode}){const v=useContext(Context)!,play=useContext(Playback),photos=v.content.product!.heroPhotos.filter(p=>p.url);return <div className="hp-product-hero">{children}{isSharedHero(photos[play.index%photos.length]?.url??"")&&<p className="hp-shared-hero-caption">{sharedHeroCaption}</p>}{photos.length>1&&<div className="hp-hero-controls"><button type="button" onClick={play.toggle}>{play.paused?'スライドを再生':'スライドを停止'}</button>{photos.map((p,i)=><button type="button" key={p.id} aria-label={`写真${i+1}`} aria-pressed={play.index%photos.length===i} onClick={()=>play.setIndex(i)}>{i+1}</button>)}</div>}</div>}

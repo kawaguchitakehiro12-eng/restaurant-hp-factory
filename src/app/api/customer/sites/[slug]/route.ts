@@ -1,3 +1,4 @@
+import {exceedsProductGalleryLimit,PRODUCT_GALLERY_LIMIT} from '@/lib/stores/gallery-order';
 import {customerPublicationPreviewEnabled,hpContentV3Enabled,publishedVersionPreviewEnabled} from '@/lib/service-ledger/config';
 import {productPublicationIssues} from '@/lib/stores/hp-product';
 import {compactCustomerBody} from '@/lib/data/site-save-transport';
@@ -50,6 +51,7 @@ export async function PATCH(request:Request,{params}:Context) {
   if(compact&&(body as Record<string,unknown>).revision!==current.revision)return saveConflict('request_revision');
   let expanded;try{expanded=expandCustomerBody(body as Record<string,unknown>,current)}catch{throw new CustomerInputError("保存形式・写真参照を確認してください。");}
   const save=parseCustomerSave(expanded);
+  if(exceedsProductGalleryLimit(save.content,current.content))throw new CustomerInputError('ギャラリー写真は'+PRODUCT_GALLERY_LIMIT+'枚以内にしてください。');
   if(customerPublicationPreviewEnabled(current.id)&&!publishedVersionPreviewEnabled(current.id)&&current.publishStatus==='published'){
    const issues=productPublicationIssues(current.name,save.content);
    if(issues.length)return NextResponse.json({error:'公開中の内容は保持しました。入力してください。 '+issues.join('、')},{status:422,headers});

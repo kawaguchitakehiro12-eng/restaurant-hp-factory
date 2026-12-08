@@ -1,3 +1,4 @@
+import {exceedsProductGalleryLimit,PRODUCT_GALLERY_LIMIT} from '@/lib/stores/gallery-order';
 import {hpContentV3Enabled} from '@/lib/service-ledger/config';
 import {getOperatorApiIdentity} from '@/lib/auth/operator';
 import {productWriteBlocked} from '@/lib/stores/hp-product-gate';
@@ -59,6 +60,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     let expanded:unknown=raw;
     if(compact){const metadata=raw.site as Record<string,unknown>|undefined;if(metadata?.contentRevision!==current.contentRevision)return timing.response({error:'別の画面で更新されています。再読み込みしてください。'},409);try{expanded=expandSiteSave(raw,current);serializeSaveBody(expanded);}catch{throw new OperatorInputError('保存形式・容量・写真参照を確認してください。');}}
     if(compact)site=await timing.time('validate_expanded',async()=>validateOperatorSite(expanded));
+    if(site.content&&exceedsProductGalleryLimit(site.content,current.content))throw new OperatorInputError('ギャラリー写真は'+PRODUCT_GALLERY_LIMIT+'枚以内にしてください。');
     if(!useProductSave&&productWriteBlocked(site.content,current.content))throw new OperatorInputError("新しいHP仕様の保存はDB互換性承認後に有効化します。");
     if (site.id !== id) {
       return NextResponse.json({ error: "ID mismatch" }, { status: 400 });

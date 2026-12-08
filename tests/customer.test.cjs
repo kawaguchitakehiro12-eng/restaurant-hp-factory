@@ -83,3 +83,22 @@ test('delta save confirms only the revision returned by the atomic write',async(
   assert.equal(calls.filter(call=>call.name==='save_hp_content_delta_v3').length,1);
  }
 });
+
+test('product gallery rejects growth past thirty without discarding legacy references',async()=>{
+ const product=load('src/types/hp-product.ts').emptyHpProduct();
+ const {exceedsProductGalleryLimit}=load('src/lib/stores/gallery-order.ts');
+ const make=count=>{
+  const c={...content(),product};
+  c.photos.gallery=Array.from({length:count},(_,i)=>({id:'photo-'+i,url:'/fixture-'+i+'.webp',alt:'',caption:'',sortOrder:i}));
+  return c;
+ };
+ assert.equal(exceedsProductGalleryLimit(make(30)),false);
+ assert.equal(exceedsProductGalleryLimit(make(31)),true);
+ assert.equal(exceedsProductGalleryLimit(make(31),make(32)),false);
+ assert.equal(exceedsProductGalleryLimit(make(33),make(32)),true);
+ const {route,calls}=setup({deltaReadback:{writtenRevision:'2026-11-08T01:01:00Z',readRevision:'2026-11-08T01:01:00Z'}});
+ const response=await route.PATCH(request({content:make(31),revision:'2026-11-08T01:00:00Z'}),ctx());
+ assert.equal(response.status,400);
+ assert.match((await response.json()).error,/30枚以内/);
+ assert.equal(calls.filter(call=>call.name==='save_hp_content_delta_v3').length,0);
+});

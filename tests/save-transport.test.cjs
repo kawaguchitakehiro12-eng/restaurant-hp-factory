@@ -12,3 +12,27 @@ test('performance headers contain timings and bytes only, never request content 
 
 test('compact API validates, binds revision and returns a DB-readback compact receipt',async()=>{const base=fixture(),next=structuredClone(base);next.content.basicInfo.catchCopy='新しいコピー';let writes=0;const route=load('src/app/api/demo-sites/[id]/route.ts',{'@/lib/auth/operator':{requireOperatorApi:async()=>null},'@/lib/api/supabase-route':{requireSupabaseAdmin:()=>null},'@/lib/repositories':{getDemoSiteRepository:()=>({findById:async()=>base,update:async(site,options)=>{writes++;assert.equal(options.previous,base);return{...site,contentRevision:'2026-12-01T00:01:00Z'}}})}});const wire=c.compactSiteSave(next,base),req=b=>new Request('https://preview.invalid/api/demo-sites/'+base.id,{method:'PATCH',headers:{origin:'https://preview.invalid','content-type':'application/json'},body:JSON.stringify(b)}),ctx={params:Promise.resolve({id:base.id})};const response=await route.PATCH(req(wire),ctx);assert.equal(response.status,200);assert.equal(writes,1);const stored=c.expandSavedSite(await response.json(),next);assert.equal(stored.content.basicInfo.catchCopy,'新しいコピー');assert.equal(stored.content.photos.hero,base.content.photos.hero);assert.ok(response.headers.get('Server-Timing').includes('load_current'));assert.ok(Number(response.headers.get('X-SAKUPAGE-Response-Bytes'))<8000);wire.site.contentRevision='2026-11-01T00:00:00Z';assert.equal((await route.PATCH(req(wire),ctx)).status,409);assert.equal(writes,1);});
 test('compact receipt corruption is result-unknown, one readback and never a second write',async()=>{const base=fixture(),next=structuredClone(base),saved={...next,contentRevision:'2026-12-01T00:01:00Z'};next.content.basicInfo.catchCopy='保持';saved.content=next.content;let calls=[];const api=load('src/lib/data/site-data-client.ts',{'@/lib/browser/api-fetch':{...load('src/lib/browser/api-fetch.ts'),browserApiFetch:async(_u,i={})=>{calls.push(i.method??'GET');return new Response(JSON.stringify(i.method==='PATCH'?{transport:'site-delta-v1',site:{content:{$savedImage:['initialPassword']}}}:saved));}}});assert.equal((await api.updateDemoSiteViaApi(next,base)).content.basicInfo.catchCopy,'保持');assert.deepEqual(calls,['PATCH','GET']);});
+
+test('operator compact save applies the product gallery boundary before repository mutation',async()=>{
+ const base=fixture();
+ base.content.product=load('src/types/hp-product.ts').emptyHpProduct();
+ let writes=0;
+ const route=load('src/app/api/demo-sites/[id]/route.ts',{
+  '@/lib/auth/operator':{getOperatorApiIdentity:async()=>({denied:null,user:{id:'owner'}})},
+  '@/lib/api/supabase-route':{requireSupabaseAdmin:()=>null},
+  '@/lib/service-ledger/config':{...load('src/lib/service-ledger/config.ts'),hpContentV3Enabled:()=>true},
+  '@/lib/repositories':{getDemoSiteRepository:()=>({
+   findById:async()=>base,
+   update:async site=>{writes++;return {...site,contentRevision:'2026-12-01T00:01:00Z'};},
+  })},
+ });
+ for(const count of [30,31]){
+  const next=structuredClone(base);
+  next.content.photos.gallery=Array.from({length:count},(_,i)=>({id:'qa-photo-'+i,url:'/fixture-'+i+'.webp',alt:'',caption:'',sortOrder:i}));
+  const request=new Request('https://preview.invalid/api/demo-sites/'+base.id,{method:'PATCH',headers:{origin:'https://preview.invalid','content-type':'application/json'},body:JSON.stringify(c.compactSiteSave(next,base))});
+  const response=await route.PATCH(request,{params:Promise.resolve({id:base.id})});
+  assert.equal(response.status,count===30?200:400);
+  if(count===31)assert.match((await response.json()).error,/30枚以内/);
+ }
+ assert.equal(writes,1);
+});
