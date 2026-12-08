@@ -13,11 +13,12 @@ import {CustomerDomainProgress} from '@/components/customer/CustomerDomainProgre
 import {productPublicationIssues} from '@/lib/stores/hp-product';
 export default async function Page({params}:{params:Promise<{slug:string;section:string}>}){
  const user=await requireCustomerUser(),{slug,section}=await params,site=await getCustomerSite(user.id,slug),a=customerAccess(site);
- if(section==='edit'||section==='photos')return a.edit?<CustomerSiteEditor key={site.id+section} initial={site} versionedProductEditor={publishedVersionPreviewEnabled(site.id)} initialTab={section==='photos'?'photos':'basic'}/>:<><h1>ホームページ編集</h1><p role="alert">{site.editHeld?'運営側で編集を一時停止しています。':'契約終了後、または契約状態を確認できない場合は編集できません。'}</p></>;
+ const canManagePublication=a.edit&&!a.paused&&customerPublicationPreviewEnabled(site.id);
+ if(section==='edit'||section==='photos')return a.edit?<CustomerSiteEditor key={site.id+section} initial={site} versionedProductEditor={publishedVersionPreviewEnabled(site.id)} publicationPath={canManagePublication?customerSitePath(slug,'website')+'#publication':undefined} initialTab={section==='photos'?'photos':'basic'}/>:<><h1>ホームページ編集</h1><p role="alert">{site.editHeld?'運営側で編集を一時停止しています。':'契約終了後、または契約状態を確認できない場合は編集できません。'}</p></>;
  if(section==='website'){
   const canonical=ledgerPreviewEnabled();
   return <><h1>店舗・HP管理</h1><section className="admin-card"><h2>保存済み内容</h2>{a.edit&&<p><Link href={customerSitePath(slug,'edit')}>ホームページを編集</Link></p>}{a.preview?<Link href={customerSitePath(slug,'preview')} target="_blank" rel="noopener noreferrer">プレビューを開く</Link>:<p>契約終了後はプレビュー・公開できません。</p>}<h2>外部公開</h2>{a.external?<Link href={'/'+encodeURIComponent(slug)} target="_blank" rel="noopener noreferrer">公開URLを開く</Link>:<p>現在は外部公開されていません。</p>}<p>独自ドメインは取得・DNS・証明書設定の完了後に利用できます。</p></section>
-  {a.edit&&!a.paused&&customerPublicationPreviewEnabled(site.id)&&<CustomerTemporaryPublication siteId={site.id} revision={site.revision} visible={a.external}
+  {canManagePublication&&<CustomerTemporaryPublication siteId={site.id} revision={site.revision} visible={a.external}
    versioned={publishedVersionPreviewEnabled(site.id)} reviewItems={productPublicationIssues(site.name,site.content)} editPath={customerSitePath(slug,'edit')}/>}
   {canonical&&a.preview&&<CustomerDomainProgress actor={user.id} site={site.id} slug={site.slug} published={a.external}/>}
   {a.edit&&!canonical&&<CustomerCommerceSection key={site.id} siteId={site.id} section="website"/>}</>;

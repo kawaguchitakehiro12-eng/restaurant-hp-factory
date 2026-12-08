@@ -14,11 +14,12 @@ type ImageUploadFieldProps = {
   label: string;
   value: string;
   onChange: (value: string) => void;
+  onRemove?: () => void;
   hint?: string;
   library?: {id:string;url:string;alt?:string;excluded?:boolean}[];
 };
 
-export function ImageUploadField({ label, value, onChange, hint,library=[] }: ImageUploadFieldProps) {
+export function ImageUploadField({ label, value, onChange, onRemove, hint,library=[] }: ImageUploadFieldProps) {
   const media=useMediaUpload();
   const suppliedUrls=new Set(library.map(photo=>photo.url));
   const choices=[...library,...(media?.library??[]).filter(url=>!suppliedUrls.has(url)).map(url=>({id:url,url,alt:'登録済み写真',excluded:false}))];
@@ -96,7 +97,7 @@ export function ImageUploadField({ label, value, onChange, hint,library=[] }: Im
           </button>
           <button ref={opener} type="button" className="admin-btn admin-btn--secondary" disabled={loading} onClick={()=>setShowLibrary(true)}>画像を選択</button>
           {value ? (
-            <ConfirmDeleteButton className="admin-btn admin-btn--ghost admin-btn--danger-text" disabled={loading} onConfirm={()=>onChange("")}>削除</ConfirmDeleteButton>
+            <ConfirmDeleteButton className="admin-btn admin-btn--ghost admin-btn--danger-text" disabled={loading} onConfirm={onRemove??(()=>onChange(""))}>削除</ConfirmDeleteButton>
           ) : null}
           <button
             type="button"

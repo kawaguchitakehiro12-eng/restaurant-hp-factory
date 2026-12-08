@@ -33,7 +33,7 @@ export function CustomerTemporaryPublication({siteId,revision,visible,reviewItem
   }catch{setMessage('公開結果を確認できません。画面を再読み込みして確認してください。');}
   finally{router.refresh();lock.current=false;setBusy(false);}
  }
- return <section className="admin-card"><h2>仮URLでの公開設定</h2>
+ return <section id="publication" className="admin-card"><h2>仮URLでの公開設定</h2>
   <button type="button" className="admin-btn" disabled={busy||(!visible&&(!revision||reviewItems.length>0))} onClick={()=>void update(!visible)}>
    {visible?'非公開にする':'仮URLで公開する'}
   </button>

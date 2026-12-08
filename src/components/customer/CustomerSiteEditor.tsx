@@ -28,7 +28,7 @@ const fields:[keyof Omit<DemoBasicInfo,"subCopyLines">,string][]=[
 ];
 const tabs=[['basic','店舗情報'],['menus','メニュー'],['photos','写真'],['topics','お知らせ']] as const;
 type Tab=typeof tabs[number][0];
-export function CustomerSiteEditor({initial,initialTab='basic',persist,versionedProductEditor=false}:{initial:CustomerSite;initialTab?:Tab;versionedProductEditor?:boolean;persist?:(content:CustomerContent,revision:string|null)=>Promise<CustomerSite>}) {
+export function CustomerSiteEditor({initial,initialTab='basic',persist,publicationPath,versionedProductEditor=false}:{initial:CustomerSite;initialTab?:Tab;publicationPath?:string;versionedProductEditor?:boolean;persist?:(content:CustomerContent,revision:string|null)=>Promise<CustomerSite>}) {
  const [site,setSite]=useState(initial),[draft,setDraft]=useState<CustomerContent>(initial.content),[tab,setTab]=useState<Tab>(initialTab);
  const [dirty,setDirty]=useState(false),[saving,setSaving]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[conflict,setConflict]=useState(false),[expired,setExpired]=useState(false),[accessBlocked,setAccessBlocked]=useState(false);
  const [unknown,setUnknown]=useState(false);
@@ -61,6 +61,7 @@ export function CustomerSiteEditor({initial,initialTab='basic',persist,versioned
 
   <div className="customer-title"><div><h1>{site.name}</h1><p className="customer-muted">店舗名・契約の変更は運営へご連絡ください。</p></div><a className="admin-btn admin-btn--secondary" href={`/customer/sites/${encodeURIComponent(site.slug)}/preview`} target="_blank" rel="noopener noreferrer">保存済みのサイトを確認</a></div>
   <p className="customer-notice">① 編集する項目を選ぶ → ② 内容を変更 → ③「変更を保存」→ ④「サイトを確認」で保存済み内容を確認できます。</p>
+  {publicationPath&&<p><a href={publicationPath}>仮URLでの公開設定へ</a></p>}
   <nav className="customer-tabs" aria-label="編集する内容">{tabs.map(([key,label])=><button key={key} className={tab===key?'active':''} onClick={()=>{if(editorRef.current?.querySelector('[aria-busy="true"]')){setError('画像を処理しています。完了してから編集項目を切り替えてください。');return;}setTab(key);}} aria-current={tab===key?'page':undefined}>{label}</button>)}</nav>
   {error&&<div className="customer-notice customer-error" role="alert"><p>{error}</p>{expired&&<a href="/customer/login" target="_blank" rel="noopener noreferrer">別タブでログイン</a>}{accessBlocked&&<a href="/customer" target="_blank" rel="noopener noreferrer">別タブで利用可能な店舗を確認</a>}{conflict&&<button className="admin-btn admin-btn--secondary" onClick={()=>{if(window.confirm('未保存の変更を破棄して最新情報を読み込みますか？')){discarding.current=true;window.location.reload();}}}>最新情報を読み込む</button>}</div>}
   {unknown&&<div className="customer-notice" role="status">保存結果が不明です。入力を保持しています。<button type="button" className="admin-btn admin-btn--secondary" disabled={saving} onClick={()=>void recheck()}>保存結果を再確認（読み取りのみ）</button></div>}

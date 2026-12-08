@@ -110,3 +110,35 @@ test('price range preserves exact entered maximum through customer validation an
  assert.equal(price.maximum,1800);
  assert.equal(p.productPrice(price),'¥1,200〜¥1,800');
 });
+test('removing a product photo releases its slot and keeps manual URL editing separate',()=>{
+ const content=fixture();
+ content.photos.hero='/first.webp';
+ content.product.heroPhotos=[
+  {id:'first',url:'/first.webp',alt:'First',position:'50% 50%'},
+  {id:'second',url:'/second.webp',alt:'Second',position:'50% 50%'},
+ ];
+ function ImageUploadField(){}
+ const {HpProductEditor}=load('src/components/customer/HpProductEditor.tsx',{
+  react:{...React,useState:value=>[value,()=>{}],useRef:value=>({current:value}),useLayoutEffect:()=>{}},
+  './MediaUploadContext':{useMediaUpload:()=>null},
+  '@/components/admin/ImageUploadField':{ImageUploadField},
+ });
+ const fields=[];
+ function collect(node){
+  if(Array.isArray(node)){node.forEach(collect);return;}
+  if(!React.isValidElement(node))return;
+  if(node.type===ImageUploadField)fields.push(node.props);
+  collect(node.props.children);
+ }
+ let updated;
+ collect(HpProductEditor({content,onChange:next=>{updated=next;}}));
+ const field=fields.find(props=>props.value==='/first.webp');
+ assert.ok(field);
+ field.onChange('');
+ assert.equal(updated.product.heroPhotos.length,2);
+ field.onRemove();
+ const saved=parseCustomerContent(updated);
+ assert.deepEqual(saved.product.heroPhotos.map(photo=>photo.id),['second']);
+ assert.equal(saved.photos.hero,'/second.webp');
+ assert.equal(content.product.heroPhotos.length,2);
+});

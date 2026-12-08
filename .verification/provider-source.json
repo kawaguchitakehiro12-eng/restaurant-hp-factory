@@ -767,7 +767,7 @@
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/[section]/page.tsx",
-      "sha256": "d2585cd78e16babc3b92f7e6da8b4024010a1c324943899d96408489c25c4f4a"
+      "sha256": "92bceff1b37170d594c66003a291b60a531b23a2025c05661f519ac28586ab3d"
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/layout.tsx",
@@ -775,7 +775,7 @@
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/page.tsx",
-      "sha256": "865e211cfa6d7350a91384e964442efa56e75a5d6489875c64e5a94ab07bb93d"
+      "sha256": "d747ef61bed5ed551efdfe0b14e0e72ef451c085f3591a6ec0835b0e89f7aca4"
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/preview/page.tsx",
@@ -1003,7 +1003,7 @@
     },
     {
       "path": "src/components/admin/ImageUploadField.tsx",
-      "sha256": "f3baffd7fc7534139670527693d15aab1be4eb0f02177635499325a666a19658"
+      "sha256": "95a2e384b87a36ae1fbd97f757be7715131d4a81323f5083dc0411a7120ea905"
     },
     {
       "path": "src/components/admin/LedgerArrearsActions.tsx",
@@ -1247,7 +1247,7 @@
     },
     {
       "path": "src/components/customer/CustomerSiteEditor.tsx",
-      "sha256": "a58a2bbc820ece16f5f01d341bd09ef5c2b1b35feb97cee3f03b6a41c4f92afb"
+      "sha256": "2c82073a54a29d337acc32dffc6dc82737170be86e69365e8b857ed78522329a"
     },
     {
       "path": "src/components/customer/CustomerSiteNavigation.tsx",
@@ -1255,7 +1255,7 @@
     },
     {
       "path": "src/components/customer/CustomerTemporaryPublication.tsx",
-      "sha256": "1f6f84bd5afe0a92f04ce42efada08d22641b7366c2490495414dd834643f33f"
+      "sha256": "0a3ac2f6af7daa10718ace921fcf1bf65bb27b15bda1b50a41f2629b05488a27"
     },
     {
       "path": "src/components/customer/DemoApplication.tsx",
@@ -1279,7 +1279,7 @@
     },
     {
       "path": "src/components/customer/HpProductEditor.tsx",
-      "sha256": "dfdbee30c5da4aab18ded3128ff774e44b43be8f53c4e659400186fe5dedd6eb"
+      "sha256": "0c08efd3125891ef808e161af72bf4fe17474487b9ba227c29a1c372733a773c"
     },
     {
       "path": "src/components/customer/HpProductQa.tsx",
@@ -3015,7 +3015,7 @@
     },
     {
       "path": "tests/hp-product.test.cjs",
-      "sha256": "ff87c7c66311fc04444a139bb6da4e4bfce9d37badcc5815b1514d2d93453523"
+      "sha256": "e5c3a7968b64d501bc26c2ff7b159463cb8d1ccffad4d4fe9a436af03c2e97fa"
     },
     {
       "path": "tests/image-recovery-status.test.cjs",
