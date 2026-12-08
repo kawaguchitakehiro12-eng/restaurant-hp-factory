@@ -28,6 +28,36 @@ test('share confirmation works without native confirm and a double confirmation 
 test('summary repository projection excludes Base64 content at the database boundary',async()=>{let projection,range;const query={select(v){projection=v;return this},order(){return this},range(a,b){range=[a,b];return Promise.resolve({data:[],error:null,count:0})}};const c=load('src/lib/repositories/supabase/demo-site-supabase.ts',{'@/lib/supabase/admin':{createAdminDbClient:()=>({from:()=>query})}}).createSupabaseDemoSiteRepository();assert.deepEqual(await c.listPage(100,true),{sites:[],total:0});assert.equal(projection,'*, store_content(content:operator_quality_content_v1, updated_at)');assert.deepEqual(range,[100,199]);});
 test('revoke verifies affected row; zero rows and active replies are not success',async()=>{for(const row of [null,{id:'s',is_active:true},{id:'foreign',is_active:false},{id:'s',is_active:false}]){let updates=0;const query={update(){updates++;return this},eq(){return this},select(){return this},maybeSingle:async()=>({data:row,error:null})};const c=load('src/lib/repositories/supabase/demo-share-supabase.ts',{'@/lib/supabase/admin':{createAdminDbClient:()=>({from:()=>query})}}).createSupabaseDemoShareRepository();if(row?.id==='s'&&row.is_active===false)await c.revoke('s');else await assert.rejects(c.revoke('s'));assert.equal(updates,1);}});
 test('photo diagnostic recognizes images loaded before hydration and distinguishes broken cached images',()=>{for(const width of [640,0]){const h=hookHarness();const C=load('src/components/public/PreviewMediaDiagnostics.tsx',{'react':h.react}).PreviewMediaDiagnostics;const outer=C({photos:[{src:'data:image/jpeg;base64,synthetic',label:'架空'}],mapUrl:''});const probe=find(outer,n=>typeof n.type==='function'&&n.props.src);h.reset();const tree=probe.type(probe.props),img=find(tree,n=>n.type==='img');img.props.ref.current={complete:true,naturalWidth:width,naturalHeight:480};for(const f of h.effects)f();assert.ok(h.states[0].includes(width?'読込成功':'読込エラー'));}});
+test('retirement only posts after inline confirmation and displays a reference conflict',async()=>{
+ const panel=hookHarness(),confirm=hookHarness(),calls=[];
+ const imageId='61bf9ca9-1111-4111-8111-111111111111';
+ const originalFetch=globalThis.fetch;
+ globalThis.fetch=async(_url,options)=>{
+  calls.push(options);
+  return options.method==='GET'
+   ?Response.json({state:'ready',testOnly:true,images:[{id:imageId,thumbnailId:imageId,reserved:false}]})
+   :Response.json({state:'referenced'},{status:409});
+ };
+ try{
+  const path='@/components/ui/ConfirmDeleteButton';
+  const {ConfirmDeleteButton}=load('src/components/ui/ConfirmDeleteButton.tsx',{react:confirm.react});
+  const {ImageRetirementControl}=load('src/components/admin/ImageRetirementControl.tsx',{react:panel.react,[path]:{ConfirmDeleteButton}});
+  const render=()=>{panel.reset();return ImageRetirementControl();};
+  const button=(tree,label)=>find(tree,n=>n.type==='button'&&n.props.children===label);
+  button(render(),'画像一覧を取得').props.onClick();
+  await new Promise(setImmediate);
+  const control=find(render(),n=>n.type===ConfirmDeleteButton);
+  const renderConfirm=()=>{confirm.reset();return ConfirmDeleteButton(control.props);};
+  button(renderConfirm(),'削除を予約').props.onClick();
+  assert.equal(calls.length,1);
+  button(renderConfirm(),'予約を確定').props.onClick();
+  await new Promise(setImmediate);
+  assert.equal(calls.length,2);
+  assert.equal(calls[1].method,'POST');
+  assert.deepEqual(JSON.parse(calls[1].body),{imageId});
+  assert.ok(find(render(),n=>n.props?.children==='下書きまたは公開版から参照されているため、予約できません。'));
+ }finally{globalThis.fetch=originalFetch;}
+});
 test('the image field reports a one-byte overflow without starting an upload',async()=>{
  const h=hookHarness(),key='NEXT_PUBLIC_MEDIA_UPLOAD_ENABLED',previous=process.env[key];
  const {ImageUploadField}=load('src/components/admin/ImageUploadField.tsx',{
