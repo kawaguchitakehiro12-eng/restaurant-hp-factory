@@ -74,36 +74,22 @@ export function createSupabaseDemoShareRepository(): DemoShareRepository {
     },
 
     async createOrReuse(demoSiteId, expiryOption) {
-      const existing = await findActiveByDemoSiteId(demoSiteId);
-      if (existing) return existing;
-
-      const now = new Date().toISOString();
-      const share: DemoShare = {
-        id: generateId("share"),
-        demoSiteId,
-        shareToken: generateShareToken(),
-        isActive: true,
-        expiresAt: computeShareExpiresAt(expiryOption),
-        firstViewedAt: null,
-        viewCount: 0,
-        lastViewedAt: null,
-        createdAt: now,
-        updatedAt: now,
-      };
-
-      const { error } = await db().from("demo_shares").insert({
-        id: share.id,
-        demo_site_id: share.demoSiteId,
-        share_token: share.shareToken,
-        is_active: share.isActive,
-        expires_at: share.expiresAt,
-        first_viewed_at: share.firstViewedAt,
-        view_count: share.viewCount,
-        last_viewed_at: share.lastViewedAt,
-        created_at: share.createdAt,
-        updated_at: share.updatedAt,
-      });
+      const id = generateId("share");
+      const token = generateShareToken();
+      const { data, error } = await db().rpc("create_or_reuse_demo_share_v1", {
+        p_site: demoSiteId,
+        p_share_id: id,
+        p_token: token,
+        p_expires_at: computeShareExpiresAt(expiryOption),
+      }).single();
       if (error) throw error;
+      const row = data as DemoShareRow | null;
+      if (!row || row.demo_site_id !== demoSiteId || !row.share_token ||
+          (row.id === id && row.share_token !== token)) {
+        throw new Error("共有URLの発行結果を確認できません。");
+      }
+      const share = rowToDemoShare(row);
+      if (!isDemoShareValid(share)) throw new Error("発行した共有URLは有効ではありません。");
       return share;
     },
 
