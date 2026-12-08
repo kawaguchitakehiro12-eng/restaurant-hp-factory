@@ -1,7 +1,7 @@
 "use client";
 import {useState} from "react";
 import Image from "next/image";
-import { shouldUseNativeImg } from "@/lib/images/image-src";
+import { isPublishedEditorImage, shouldUseNativeImg } from "@/lib/images/image-src";
 import { isSharedHero,sharedHeroCaption } from "@/lib/stores/shared-hero";
 
 type FlexibleImageFillProps = {
@@ -31,11 +31,18 @@ export function FlexibleImageFill({
   const displayAlt=background&&isPlaceholder?"":isSharedHero(resolved)?sharedHeroCaption:alt;
   const handleError=()=>setFailedSource(src);
 
+  const publishedEditorImage = isPublishedEditorImage(resolved);
   if (direct || shouldUseNativeImg(resolved)) {
-    return (
+    const image = (
       // eslint-disable-next-line @next/next/no-img-element
-      <img loading="eager" fetchPriority={priority?"high":"auto"} decoding={priority?"sync":"auto"} data-store-image="true" data-image-fallback={isPlaceholder?"true":undefined} onError={handleError} src={resolved} alt={displayAlt} className={`absolute inset-0 h-full w-full ${className}`} />
+      <img loading={publishedEditorImage&&!priority?"lazy":"eager"} fetchPriority={priority?"high":"auto"} decoding={priority?"sync":"auto"} data-store-image="true" data-image-fallback={isPlaceholder?"true":undefined} onError={handleError} src={resolved} alt={displayAlt} className={`absolute inset-0 h-full w-full ${className}`} />
     );
+    return publishedEditorImage ? (
+      <picture>
+        <source media="(max-width: 767px)" srcSet={resolved+"?size=mobile"} />
+        {image}
+      </picture>
+    ) : image;
   }
 
   return (

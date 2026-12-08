@@ -1,4 +1,16 @@
 const test=require('node:test'),assert=require('node:assert/strict'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server'),{load}=require('./load-ts.cjs');
+test('published editor photos select the mobile variant without the Next optimizer',()=>{
+ const {FlexibleImageFill}=load('src/components/ui/FlexibleImageFill.tsx');
+ const src='/api/public/sites/synthetic-test/images/aabbccdd-1234-4567-890a-123456789abc';
+ const render=priority=>renderToStaticMarkup(React.createElement(FlexibleImageFill,{src,alt:'写真',priority}));
+ const hero=render(true);
+ assert.ok(hero.includes('<source media="(max-width: 767px)" srcSet="'+src+'?size=mobile"'));
+ assert.ok(hero.includes('src="'+src+'"'));
+ assert.ok(hero.includes('loading="eager"'));
+ assert.ok(!hero.includes('rel="preload"'));
+ assert.ok(!hero.includes('/_next/image'));
+ assert.ok(render(false).includes('loading="lazy"'));
+});
 test('registered map retains exact URL, native colours and a permanent external fallback',()=>{const {StoreMapEmbed}=load('src/components/public/StoreMapEmbed.tsx');const url='https://maps.google.com/maps?q=synthetic&output=embed';const h=renderToStaticMarkup(React.createElement(StoreMapEmbed,{url,title:'架空地図'}));assert.ok(h.includes('output=embed'));assert.ok(h.includes('filter:none'));assert.ok(h.includes('opacity:1'));assert.ok(h.includes('Googleマップで開く'));assert.ok(h.includes('地図を再読み込み'));assert.ok(!h.includes('表示成功'));});
 test('map rejects untrusted hosts and schemes without a request',()=>{const {StoreMapEmbed}=load('src/components/public/StoreMapEmbed.tsx');for(const url of ['javascript:alert(1)','https://maps.google.com.evil.invalid/maps','http://maps.google.com/maps'])assert.ok(!renderToStaticMarkup(React.createElement(StoreMapEmbed,{url,title:'地図'})).includes('<iframe'));});
 test('inline JPEG hero renders eagerly without an optimization request',()=>{const {FlexibleImageFill}=load('src/components/ui/FlexibleImageFill.tsx');const html=renderToStaticMarkup(React.createElement(FlexibleImageFill,{src:'data:image/jpeg;base64,/9j/2Q==',alt:'登録画像',priority:true}));assert.ok(html.includes('loading="eager"'));assert.ok(html.includes('fetchPriority="high"'));assert.ok(!html.includes('/_next/image'));});
