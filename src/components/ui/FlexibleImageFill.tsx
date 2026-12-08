@@ -38,7 +38,7 @@ export function FlexibleImageFill({
   if (direct || shouldUseNativeImg(resolved)) {
     const image = (
       // eslint-disable-next-line @next/next/no-img-element
-      <img loading={publishedEditorImage&&!priority?"lazy":"eager"} fetchPriority={priority?"high":"auto"} decoding={priority?"sync":"auto"} data-store-image="true" data-image-fallback={isPlaceholder?"true":undefined} onError={handleError} src={resolved} alt={displayAlt} style={style} className={`absolute inset-0 h-full w-full ${className}`} />
+      <img loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"auto"} decoding={priority?"sync":"auto"} data-store-image="true" data-image-fallback={isPlaceholder?"true":undefined} onError={handleError} src={resolved} alt={displayAlt} style={style} className={`absolute inset-0 h-full w-full ${className}`} />
     );
     return publishedEditorImage ? (
       <picture>

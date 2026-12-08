@@ -168,3 +168,50 @@ test('operator list scores the compact PostgREST menu and gallery placeholders',
  assert.equal(sites[0].publishQuality.score,50);
  assert.equal(sites[0].content,undefined);
 });
+
+test('image restore replays an unconfirmed page and finalization without advancing counts',async()=>{
+ const h=hookHarness(),requests=[];
+ const sha='a'.repeat(64);
+ const replies=[
+  {state:'verified',count:16,nextAfter:'cursor-a'},
+  {state:'verified',count:2,nextAfter:null},
+  {state:'staged',verified:16,next:{offset:16,manifestSha256:sha}},
+  new Error('staged page response lost'),
+  {state:'staged',verified:2,next:null},
+  new Error('finalization response lost'),
+  {state:'restored',verified:18,excluded:0,publicationAuthorized:false},
+ ];
+ const original=globalThis.fetch;
+ globalThis.fetch=async(_url,options)=>{
+  requests.push(JSON.parse(options.body));
+  const reply=replies.shift();
+  if(reply instanceof Error)throw reply;
+  return Response.json({...reply,testOnly:true});
+ };
+ try{
+  const {ImageBackupControl}=load('src/components/admin/ImageBackupControl.tsx',{react:h.react});
+  const render=()=>{h.reset();return ImageBackupControl();};
+  const html=()=>renderToStaticMarkup(render());
+  async function click(label){
+   const button=find(render(),n=>n.type==='button'&&n.props.children===label);
+   assert.ok(button&&!button.props.disabled);
+   button.props.onClick();
+   await new Promise(setImmediate);
+  }
+  find(render(),n=>n.type==='input').props.onChange({target:{value:'qa-replay-fixture'}});
+  await click('バックアップを照合');
+  await click('復元用の画像を照合');
+  assert.match(html(),/復元画像照合 16件/);
+  assert.match(html(),/結果を確認できませんでした/);
+  await click('復元用の画像を照合');
+  assert.deepEqual(requests[3],requests[4]);
+  assert.deepEqual(requests[4],{action:'stage',generation:'qa-replay-fixture',offset:16,manifestSha256:sha});
+  await click('隔離台帳を確定');
+  assert.match(html(),/復元画像照合 18件/);
+  assert.doesNotMatch(html(),/隔離台帳確定済み/);
+  await click('隔離台帳を確定');
+  assert.deepEqual(requests[5],requests[6]);
+  assert.match(html(),/復元画像照合 18件・隔離台帳確定済み/);
+  assert.equal(replies.length,0);
+ }finally{globalThis.fetch=original;}
+});

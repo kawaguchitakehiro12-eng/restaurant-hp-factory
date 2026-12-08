@@ -29,7 +29,6 @@ export function About({ store, aboutImage }: AboutProps) {
                 alt={`${store.name}の店内`}
                 className="luxury-image-fill atm-photo"
                 sizes="(max-width: 768px) 100vw, 55vw"
-                priority
               />
             </div>
             <div className="luxury-about-photo-accent atm-photo-frame atm-photo-frame--soft" aria-hidden>
