@@ -1,4 +1,5 @@
 "use client";
+import {galleryInDisplayOrder,moveGalleryPhoto} from '@/lib/stores/gallery-order';
 import {ConfirmDeleteButton} from "@/components/ui/ConfirmDeleteButton";
 
 import { useMemo } from "react";
@@ -53,6 +54,8 @@ export function DemoPhotosEditor({
     () => photosToAssignment(photos, importedPhotos),
     [photos, importedPhotos]
   );
+
+  const orderedGallery=galleryInDisplayOrder(photos.gallery);
 
   const emit = (next: PhotoEditorPayload) => onChange(next);
 
@@ -112,7 +115,7 @@ export function DemoPhotosEditor({
     emit({
       photos: {
         ...photos,
-        gallery: [...photos.gallery, createEmptyGalleryPhoto(photos.gallery.length + 1)],
+        gallery: [...orderedGallery.map((photo,sortOrder)=>({...photo,sortOrder})), createEmptyGalleryPhoto(orderedGallery.length)],
       },
       importedPhotos,
     });
@@ -162,11 +165,11 @@ export function DemoPhotosEditor({
       <div className="mt-6">
         <h3 className="admin-edit-subheading">ギャラリー写真</h3>
         <div className="admin-edit-list">
-          {photos.gallery.map((photo) => (
+          {orderedGallery.map((photo,index) => (
             <div key={photo.id} className="admin-edit-list-item">
               <ImageUploadField library={importedPhotos}
 
-                label={`ギャラリー ${photo.sortOrder}`}
+                label={`ギャラリー ${index+1}`}
                 value={photo.url}
                 onChange={(value) => updateGalleryPhoto(photo.id, { url: value })}
               />
@@ -192,6 +195,8 @@ export function DemoPhotosEditor({
                   />
                 </div>
               </div>
+              <button type="button" className="admin-btn" disabled={index===0} onClick={()=>patchPhotos({gallery:moveGalleryPhoto(orderedGallery,index,-1)})}>写真を上へ</button>
+              <button type="button" className="admin-btn" disabled={index===orderedGallery.length-1} onClick={()=>patchPhotos({gallery:moveGalleryPhoto(orderedGallery,index,1)})}>写真を下へ</button>
               <ConfirmDeleteButton className="admin-btn admin-btn--ghost admin-btn--danger-text mt-2" onConfirm={()=>removeGalleryPhoto(photo.id)}>ギャラリーから削除</ConfirmDeleteButton>
             </div>
           ))}

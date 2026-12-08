@@ -215,3 +215,69 @@ test('image restore replays an unconfirmed page and finalization without advanci
   assert.equal(replies.length,0);
  }finally{globalThis.fetch=original;}
 });
+
+test('template QA measures the authenticated iframe navigation and reports redirects as unavailable',()=>{
+ const h=hookHarness(),src='/qa/templates/synthetic-product?width=375&frame=1';
+ const {TemplateQaTiming}=load('src/components/public/TemplateQaTiming.tsx',{react:{...h.react,useCallback:callback=>callback}});
+ const render=()=>{h.reset();return TemplateQaTiming({src,width:375});};
+ const iframe=()=>find(render(),node=>node.type==='iframe');
+ const descriptor=Object.getOwnPropertyDescriptor(globalThis,'window');
+ let observed,disconnected=false;
+ class Observer {
+  static supportedEntryTypes=['largest-contentful-paint'];
+  constructor(listener){this.listener=listener;}
+  observe(options){
+   observed=options;
+   this.listener({getEntries:()=>[{startTime:560},{startTime:890}]});
+  }
+  disconnect(){disconnected=true;}
+ }
+ Object.defineProperty(globalThis,'window',{configurable:true,value:{location:{href:'https://qa.invalid'+src}}});
+ try{
+  const child={
+   location:{pathname:'/qa/templates/synthetic-product'},
+   performance:{getEntriesByType:type=>type==='navigation'?[{startTime:0,responseStart:125}]:[]},
+   PerformanceObserver:Observer,
+  };
+  iframe().props.ref.current={contentWindow:child};
+  iframe().props.onLoad();
+  assert.deepEqual(observed,{type:'largest-contentful-paint',buffered:true});
+  assert.match(renderToStaticMarkup(render()),/TTFB: 125 ms ／ LCP: 890 ms/);
+  child.location.pathname='/login';
+  iframe().props.onLoad();
+  assert.ok(disconnected);
+  assert.match(renderToStaticMarkup(render()),/TTFB: 未取得 ／ LCP: 取得不可/);
+ }finally{
+  if(descriptor)Object.defineProperty(globalThis,'window',descriptor);
+  else delete globalThis.window;
+ }
+});
+
+test('gallery order is editable in both portals and persists as ordered references',()=>{
+ const site=initial();
+ const first={id:'first',url:'/first.webp',alt:'最初',caption:'最初',sortOrder:5};
+ const second={id:'second',url:'/second.webp',alt:'次',caption:'次',sortOrder:10};
+ site.content.photos.gallery=[second,first];
+ const h=hookHarness();
+ const {CustomerSiteEditor}=load('src/components/customer/CustomerSiteEditor.tsx',{react:h.react});
+ h.reset();
+ const view=CustomerSiteEditor({initial:site,initialTab:'photos'});
+ find(view,node=>node.type==='button'&&node.props.children==='写真を下へ'&&!node.props.disabled).props.onClick();
+ const reordered=[{...second,sortOrder:0},{...first,sortOrder:1}];
+ const {parseCustomerContent}=load('src/lib/customer/validation.ts');
+ assert.deepEqual(parseCustomerContent(h.states[1]).photos.gallery,reordered);
+
+ let operatorChange;
+ const {DemoPhotosEditor}=load('src/components/admin/DemoPhotosEditor.tsx',{react:{...React,useMemo:make=>make()}});
+ const operator=DemoPhotosEditor({photos:site.content.photos,importedPhotos:[],onChange:value=>{operatorChange=value;}});
+ find(operator,node=>node.type==='button'&&node.props.children==='写真を下へ'&&!node.props.disabled).props.onClick();
+ assert.deepEqual(operatorChange.photos.gallery,reordered);
+ const {HpProductProvider,ProductSlot}=load('src/components/public/HpProductPresentation.tsx');
+ const {emptyHpProduct}=load('src/types/hp-product.ts');
+ const product=emptyHpProduct();
+ product.visibility.gallery=true;
+ const published={...site.content,product,photos:{...site.content.photos,gallery:reordered}};
+ const html=renderToStaticMarkup(React.createElement(HpProductProvider,{value:{name:site.name,content:published}},React.createElement(ProductSlot,{name:'gallery'})));
+ assert.ok(html.includes('src="/second.webp"') && html.indexOf('src="/second.webp"') < html.indexOf('src="/first.webp"'));
+ assert.deepEqual(site.content.photos.gallery,[second,first]);
+});

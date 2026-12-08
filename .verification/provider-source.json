@@ -963,7 +963,7 @@
     },
     {
       "path": "src/components/admin/DemoPhotosEditor.tsx",
-      "sha256": "761db7ab8c7f08ed929885df7e052dc266129e7e090c90c26e9d5c227c839738"
+      "sha256": "5e6c4b2678a1b457bbfd02b2e75378a460035fc4741d01ec052489df7aa38b81"
     },
     {
       "path": "src/components/admin/DirtyForm.tsx",
@@ -1247,7 +1247,7 @@
     },
     {
       "path": "src/components/customer/CustomerSiteEditor.tsx",
-      "sha256": "9367a3973cf68570ec1f729eeff121d7a455129d6fefffb2ebaf8052edb2d53f"
+      "sha256": "0822123dd23bcc22d289e7dbd539db2d0c534f2b4919a732baba76349671fa52"
     },
     {
       "path": "src/components/customer/CustomerSiteNavigation.tsx",
@@ -3136,6 +3136,10 @@
     {
       "path": "src/components/public/TemplateQaTiming.tsx",
       "sha256": "60b8c396476403a5991b83a5e8475e0678af5acf615209a657d2f671ac9d2995"
+    },
+    {
+      "path": "src/lib/stores/gallery-order.ts",
+      "sha256": "2b935d2fbccac26ae4f4ef3c16c3452ea83ed62b8c7d95cad8e0a589a786c952"
     }
   ]
 }
