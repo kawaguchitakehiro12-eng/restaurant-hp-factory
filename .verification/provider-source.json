@@ -547,7 +547,7 @@
     },
     {
       "path": "src/app/api/customer/sites/[slug]/route.ts",
-      "sha256": "1467749d00960206df15162c48c9b62d797031858829d5d79e374d178438f26c"
+      "sha256": "99ae4a7a824b1bc19b701b47a0363b99bf1663af1e17275c4afafcb6f4c0a491"
     },
     {
       "path": "src/app/api/customers/[id]/route.ts",

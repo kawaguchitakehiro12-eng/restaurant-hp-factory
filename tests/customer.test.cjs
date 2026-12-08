@@ -2,11 +2,11 @@ const {test}=require('node:test');const assert=require('node:assert/strict');
 const {load}=require('./load-ts.cjs');
 const {NextResponse}=require('next/server');
 const content=()=>load('src/types/demo-content.ts').createEmptyDemoContent();
-function setup({userId='user-a',rpcError=null}={}){
+function setup({userId='user-a',rpcError=null,deltaReadback=null}={}){
  const calls=[];
  const row={id:'site-a',store_slug:'store-a',store_name:'Test Store',publish_status:'published',site_contract_status:'contracted',monthly_fee:2980,contract_start_date:'2026-11-01',minimum_term_end_date:'2027-04-30',next_billing_date:'2026-12-01',billing_status:'pending',customer:{auth_user_id:'user-a'},sales_memo:'internal-only',initial_password:'never-return-this',store_content:{content:content(),updated_at:'2026-11-08T01:00:00Z'}};
- const db={from(table){const filters=[];const chain={select(){calls.push({table,action:'select'});return chain;},eq(k,v){filters.push([k,v]);return chain;},neq(k,v){filters.push([k,v,true]);return chain;},order(){return chain;},maybeSingle(){return Promise.resolve({data:matches()?row:null,error:null});},then(resolve,reject){return Promise.resolve({data:matches()?[row]:[],error:null}).then(resolve,reject);}};function matches(){return filters.every(([key,value,negate])=>{const actual=key==='customer.auth_user_id'?row.customer.auth_user_id:row[key];return negate?actual!==value:actual===value;});}return chain;},async rpc(name,args){calls.push({name,args});return {error:rpcError};}};
- const mocks={'@/lib/supabase/server':{createServerSupabaseClient:async()=>({auth:{getUser:async()=>({data:{user:userId?{id:userId}:null},error:null})}})},'@/lib/supabase/admin':{createAdminDbClient:()=>db},'next/server':{NextResponse}};
+ const db={from(table){const filters=[];const chain={select(){calls.push({table,action:'select'});return chain;},eq(k,v){filters.push([k,v]);return chain;},neq(k,v){filters.push([k,v,true]);return chain;},order(){return chain;},maybeSingle(){return Promise.resolve({data:matches()?row:null,error:null});},then(resolve,reject){return Promise.resolve({data:matches()?[row]:[],error:null}).then(resolve,reject);}};function matches(){return filters.every(([key,value,negate])=>{const actual=key==='customer.auth_user_id'?row.customer.auth_user_id:row[key];return negate?actual!==value:actual===value;});}return chain;},async rpc(name,args){calls.push({name,args});if(deltaReadback){row.store_content.updated_at=deltaReadback.readRevision;return {data:{revision:deltaReadback.writtenRevision},error:rpcError};}return {error:rpcError};}};
+ const mocks={'@/lib/supabase/server':{createServerSupabaseClient:async()=>({auth:{getUser:async()=>({data:{user:userId?{id:userId}:null},error:null})}})},'@/lib/supabase/admin':{createAdminDbClient:()=>db},'next/server':{NextResponse},...(deltaReadback?{'@/lib/service-ledger/config':{...load('src/lib/service-ledger/config.ts'),customerPublicationPreviewEnabled:()=>true,publishedVersionPreviewEnabled:()=>true,hpContentV3Enabled:()=>true}}:{})};
  return {row,calls,server:load('src/lib/customer/server.ts',mocks),route:load('src/app/api/customer/sites/[slug]/route.ts',mocks),images:load('src/app/api/customer/sites/[slug]/images/route.ts',{...mocks,'@/lib/media/development-service':{mediaDevelopmentEnabled:()=>true,developmentMedia:()=>({workflow:{upload:async()=>{calls.push({upload:true});return{id:'synthetic-image',bytes:1,format:'webp',width:1,height:1}}}})},'@/lib/media/authorized-display':{authorizedPreviewMap:async()=>({})}})};
 }
 test('customer A can only read own contracted stores; output excludes private data',async()=>{
@@ -72,3 +72,14 @@ test('ended stores retain account reads but reject content writes before any RPC
 test('contract, publication and billing axes do not grant one another access',()=>{const {customerAccess:a}=load('src/lib/customer/access.ts');for(const status of ['unpaid','paid','failed']){assert.equal(a({contractStatus:'contracted',publishStatus:'suspended',billingStatus:status}).edit,true);assert.equal(a({contractStatus:'suspended',publishStatus:'published',billingStatus:status}).external,false)}assert.equal(a({publishStatus:'published'}).edit,false)});
 
 test('ended image upload and signed preview refuse access before storage; foreign account stays denied',async()=>{let e=setup();e.row.site_contract_status='suspended';const r=()=>new Request('https://test.invalid/api/customer/sites/store-a/images',{method:'POST',headers:{origin:'https://test.invalid','content-type':'image/png'},body:new Uint8Array([0])});assert.equal((await e.images.POST(r(),ctx())).status,403);assert.equal((await e.images.GET(new Request('https://test.invalid/api/customer/sites/store-a/images'),ctx())).status,403);assert.equal(e.calls.filter(x=>x.upload).length,0);e=setup({userId:'user-b'});assert.equal((await e.images.POST(r(),ctx())).status,404);assert.equal(e.calls.filter(x=>x.upload).length,0);});
+
+test('delta save confirms only the revision returned by the atomic write',async()=>{
+ const writtenRevision='2026-11-08T01:01:00.123456+00:00';
+ for(const readRevision of [writtenRevision,'2026-11-08T01:01:00.123457+00:00']){
+  const {route,calls}=setup({deltaReadback:{writtenRevision,readRevision}});
+  const response=await route.PATCH(request({content:content(),revision:'2026-11-08T01:00:00Z'}),ctx());
+  assert.equal(response.status,readRevision===writtenRevision?200:503);
+  assert.equal(response.headers.get('X-SAKUPAGE-Save-Result'),null);
+  assert.equal(calls.filter(call=>call.name==='save_hp_content_delta_v3').length,1);
+ }
+});

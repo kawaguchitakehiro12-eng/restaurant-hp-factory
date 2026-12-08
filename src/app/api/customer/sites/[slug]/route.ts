@@ -63,7 +63,8 @@ export async function PATCH(request:Request,{params}:Context) {
   writeStarted=true;
   const db=createAdminDbClient();
   const writeStart=performance.now();
-  const {error}=(useVersions||hpContentV3Enabled())?await db.rpc('save_hp_content_delta_v3',{p_actor:user.id,p_id:current.id,p_expected_updated_at:save.revision,p_site_patch:{},p_content_patch:(compactCustomerBody(save.content,current) as {contentPatch?:unknown}).contentPatch??{}}):await db.rpc("save_customer_site_content",{p_user_id:user.id,p_slug:slug,p_content:save.content,p_expected_updated_at:save.revision});
+  const usesDelta=useVersions||hpContentV3Enabled();
+  const {data,error}=usesDelta?await db.rpc('save_hp_content_delta_v3',{p_actor:user.id,p_id:current.id,p_expected_updated_at:save.revision,p_site_patch:{},p_content_patch:(compactCustomerBody(save.content,current) as {contentPatch?:unknown}).contentPatch??{}}):await db.rpc("save_customer_site_content",{p_user_id:user.id,p_slug:slug,p_content:save.content,p_expected_updated_at:save.revision});
   const writeEnd=performance.now();
   if(error){
     if(error.code==='PT423')return editHeld();
@@ -75,6 +76,8 @@ export async function PATCH(request:Request,{params}:Context) {
   if(mediaDevelopmentEnabled())await syncDevelopmentPolicy(user.id,current.id,slug);
   const readbackStart=performance.now();
   const saved=await getCustomerSite(user.id,slug);
+  // Another writer may have committed between this request's write and readback.
+  if(usesDelta&&(typeof data?.revision!=='string'||data.revision!==saved.revision))throw new CustomerAccessError(503);
   const responseHeaders=process.env.NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY==='true'?{
     ...headers,'Server-Timing':`write;dur=${(writeEnd-writeStart).toFixed(1)}, readback;dur=${(performance.now()-readbackStart).toFixed(1)}`,
   }:headers;
