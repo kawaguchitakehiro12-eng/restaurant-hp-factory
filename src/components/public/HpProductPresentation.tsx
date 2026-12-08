@@ -13,7 +13,13 @@ const Context=createContext<ProductPresentation|null>(null);
 const Playback=createContext({index:0,paused:false,setIndex:(i:number)=>{void i},toggle:()=>{}});
 export function HpProductProvider({value,children}:{value?:ProductPresentation;children:ReactNode}){const[index,setIndex]=useState(0),[paused,setPaused]=useState(false),count=value?.content.product?.heroPhotos.filter(p=>p.url).length??0;useEffect(()=>{if(count<2||paused||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const timer=setInterval(()=>setIndex(i=>(i+1)%count),6000);return()=>clearInterval(timer)},[count,paused]);return <Context.Provider value={value??null}><Playback.Provider value={{index,paused,setIndex,toggle:()=>setPaused(v=>!v)}}>{children}</Playback.Provider></Context.Provider>}
 export function useProductMode(){return Boolean(useContext(Context));}
-export function useProductHero(fallback:string){const v=useContext(Context),play=useContext(Playback),photos=v?.content.product?.heroPhotos.filter(p=>p.url)??[];return v?(photos.length?photos[play.index%photos.length].url:''):fallback;}
+export function useProductHero(fallback:string){
+ const presentation=useContext(Context);
+ const {index}=useContext(Playback);
+ const photos=presentation?.content.product?.heroPhotos.filter(photo=>photo.url)??[];
+ const photo=photos.length?photos[index%photos.length]:undefined;
+ return {url:presentation?(photo?.url??''):fallback,position:photo?.position};
+}
 function Photo({url,alt,position='50% 50%'}:{url:string;alt:string;position?:string}){return url?<ResilientImage src={url} alt={alt} loading="lazy" style={{objectPosition:position}}/>:null;}
 const anchors:[OptionalSection,string,string][]=[['concept','about','お店について'],['menu','hp-menu','メニュー'],['chef','hp-chef','店長・シェフ'],['space','hp-space','店内'],['gallery','hp-gallery','写真'],['news','hp-news','お知らせ']];
 function Nav(){const v=useContext(Context);if(!v)return null;const {content:c}=v,p=c.product!;return <nav aria-label="ページ内ナビゲーション">{p.recommendedIds.some(id=>c.menus.some(m=>m.id===id&&m.visible&&m.name.trim()))&&<a href="#hp-recommended">おすすめ</a>}{anchors.filter(([k])=>p.visibility[k]&&sectionFilled(k,c)).map(([,id,label])=><a key={id} href={'#'+id}>{label}</a>)}<a href="#access">アクセス</a></nav>}

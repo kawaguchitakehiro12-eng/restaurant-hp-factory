@@ -8,6 +8,7 @@ type IzakayaFillImageProps = {
   priority?: boolean;
   background?: boolean;
   direct?: boolean;
+  objectPosition?: string;
 };
 
 /**
@@ -22,6 +23,7 @@ export function IzakayaFillImage({
   priority = false,
   background = false,
   direct = false,
+  objectPosition,
 }: IzakayaFillImageProps) {
   return (
     <div className="izk-fill-abs" style={{ position: "absolute", inset: 0 }}>
@@ -33,6 +35,7 @@ export function IzakayaFillImage({
         priority={priority}
         background={background}
         direct={direct}
+        objectPosition={objectPosition}
       />
     </div>
   );

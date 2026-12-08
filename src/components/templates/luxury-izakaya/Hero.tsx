@@ -24,7 +24,7 @@ export function Hero({ data }: HeroProps) {
     return (<section className="luxury-hero relative z-0 h-[100svh] w-full overflow-hidden">
       <div className="absolute inset-0">
         <div className="relative h-full w-full">
-          <FlexibleImageFill background direct src={activeHero} alt={`${store.name}の店内`} priority className={`luxury-hero-image ${fitClass} ${positionClass}${heroFit === "contain" ? " bg-ink" : ""}`} sizes="100vw"/>
+          <FlexibleImageFill background direct src={activeHero.url} objectPosition={activeHero.position} alt={`${store.name}の店内`} priority className={`luxury-hero-image ${fitClass} ${positionClass}${heroFit === "contain" ? " bg-ink" : ""}`} sizes="100vw"/>
           {heroImageIsSample ? (<SampleLabel className="demo-sample-label--image demo-sample-label--hero"/>) : null}
         </div>
       </div>

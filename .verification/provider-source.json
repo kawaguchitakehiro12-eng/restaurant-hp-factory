@@ -1395,7 +1395,7 @@
     },
     {
       "path": "src/components/public/HpProductPresentation.tsx",
-      "sha256": "af55102069cb3f3b32776a5c5e9438308d0f72dd869dfd67d626c15e48efe3ab"
+      "sha256": "187ee7a5784a72398c313572b974b75a85c071d3848603e6ddaa5c2df4d4021d"
     },
     {
       "path": "src/components/public/managed-content.css",
@@ -1483,7 +1483,7 @@
     },
     {
       "path": "src/components/templates/bal/Hero.tsx",
-      "sha256": "6b438285cd8cbf65a9d94e2288a23753ea626f1e2346a1f0789c0d936abe3462"
+      "sha256": "4749c5244daf8ad8361bb73e889651b1cfe14b055e294b027d78a32a731dd404"
     },
     {
       "path": "src/components/templates/bal/MobileCta.tsx",
@@ -1511,7 +1511,7 @@
     },
     {
       "path": "src/components/templates/bal/ui/BalFillImage.tsx",
-      "sha256": "90ed711f832335b6f02a4dcd05104cb8e13612d1d0d84531a0402e7f96401451"
+      "sha256": "5747a574d8ce9b2a8f865e786c542ee9f8c12eaf2132ea1eb3cef9019ef45966"
     },
     {
       "path": "src/components/templates/bal/ui/BalSectionHead.tsx",
@@ -1555,7 +1555,7 @@
     },
     {
       "path": "src/components/templates/bar/Hero.tsx",
-      "sha256": "c527b0d30f678cde53a67ed356b3b3f4673be45b8b7578ef29869546d5b2685b"
+      "sha256": "e6ea96f8dd1f8492a10bdd86510e1a2f6cb8ca35ca1e1accbd22a2a7c2db579f"
     },
     {
       "path": "src/components/templates/bar/MobileCta.tsx",
@@ -1615,7 +1615,7 @@
     },
     {
       "path": "src/components/templates/cafe/Hero.tsx",
-      "sha256": "5294cc9e227eedffbbea4c8ceb5f5961776a1d121b595d906c9e3aef40aaa51c"
+      "sha256": "248b47fad59cceb23f8bd1a14f62fb5f150de7f4802d345db4f4ac63ef46432d"
     },
     {
       "path": "src/components/templates/cafe/Map.tsx",
@@ -1679,7 +1679,7 @@
     },
     {
       "path": "src/components/templates/izakaya-casual/Hero.tsx",
-      "sha256": "5f96024f8e89e5aba26187b73c07003e0ee2ca9694259fa7741bd048e9f63560"
+      "sha256": "ad7946f1e8bac37f4bb1bfb1ecdff35196563caa1df9cdc8524a05ea2143736c"
     },
     {
       "path": "src/components/templates/izakaya-casual/izakaya-casual.css",
@@ -1723,7 +1723,7 @@
     },
     {
       "path": "src/components/templates/izakaya-casual/ui/IzakayaFillImage.tsx",
-      "sha256": "2a8569f81b512108ee6c1ad93e0ed27ed63946cd3916d28dc6e8ac5455138fff"
+      "sha256": "cbcfa7aac84f19325dd06be3dc13519b0f7bc8767890eeec5f5e528acd0b8e0c"
     },
     {
       "path": "src/components/templates/izakaya-casual/ui/IzakayaLink.tsx",
@@ -1775,7 +1775,7 @@
     },
     {
       "path": "src/components/templates/luxury-izakaya/Hero.tsx",
-      "sha256": "6c12af2640719bb6158b60a5829e722f0e6c17328790e7856cded70818506b83"
+      "sha256": "264d59ba256e162a8d614b19fe467d149043963cfddb9b8c416ec11fc2826512"
     },
     {
       "path": "src/components/templates/luxury-izakaya/luxury-izakaya.css",
@@ -1839,7 +1839,7 @@
     },
     {
       "path": "src/components/ui/FlexibleImageFill.tsx",
-      "sha256": "233db6227c0b29247a3abf7392e6fceeccec9cf11599509362d836d577d88a96"
+      "sha256": "7260bb50de3231d530fd94e37f5f4730830127227af801a7736190ba5d1f9ff7"
     },
     {
       "path": "src/components/ui/ParallaxImage.tsx",
@@ -3015,7 +3015,7 @@
     },
     {
       "path": "tests/hp-product.test.cjs",
-      "sha256": "e5060ca46e5be555dd87548445ccde36a67414cc88d88ef35524ff89253e37ce"
+      "sha256": "6fcaa9781a831a4fa057361cd64b6e2b2787a0362ec0d7b883447ac12d48878c"
     },
     {
       "path": "tests/image-recovery-status.test.cjs",

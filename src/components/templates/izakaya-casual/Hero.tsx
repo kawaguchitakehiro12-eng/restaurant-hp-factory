@@ -37,7 +37,7 @@ export function Hero({ data }: HeroProps) {
     const open = openShort(store.hours.dinner);
     return (<section className="izk-hero">
       <div className="izk-hero-media" style={{ position: "absolute", inset: 0 }}>
-        <IzakayaFillImage background direct src={activeHero} alt={`${store.name}の料理`} priority className={`izk-image-fill izk-image-fill--hero ${fitClass} ${positionClass}`} sizes="100vw"/>
+        <IzakayaFillImage background direct src={activeHero.url} objectPosition={activeHero.position} alt={`${store.name}の料理`} priority className={`izk-image-fill izk-image-fill--hero ${fitClass} ${positionClass}`} sizes="100vw"/>
         {heroImageIsSample ? (<SampleLabel className="demo-sample-label--image demo-sample-label--hero"/>) : null}
         <div className="izk-hero-media-grade" aria-hidden/>
         <div className="izk-hero-media-grain" aria-hidden/>

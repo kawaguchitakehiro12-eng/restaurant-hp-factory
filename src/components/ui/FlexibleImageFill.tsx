@@ -12,6 +12,7 @@ type FlexibleImageFillProps = {
   priority?: boolean;
   background?: boolean;
   direct?: boolean;
+  objectPosition?: string;
 };
 
 /** data URL / 未許可ドメイン / 許可済みリモート URL に対応した fill 画像 */
@@ -23,19 +24,21 @@ export function FlexibleImageFill({
   priority = false,
   background = false,
   direct = false,
+  objectPosition,
 }: FlexibleImageFillProps) {
   const [failedSource,setFailedSource]=useState<string|null>(null);
   const fallback=background?"/branding/hero-placeholder.svg":"/branding/photo-unavailable.svg";
   const isPlaceholder=!src||failedSource===src||(background&&src==="/branding/site-placeholder.svg");
   const resolved=isPlaceholder?fallback:src;
   const displayAlt=background&&isPlaceholder?"":isSharedHero(resolved)?sharedHeroCaption:alt;
+  const style = !isPlaceholder && objectPosition ? {objectPosition} : undefined;
   const handleError=()=>setFailedSource(src);
 
   const publishedEditorImage = isPublishedEditorImage(resolved);
   if (direct || shouldUseNativeImg(resolved)) {
     const image = (
       // eslint-disable-next-line @next/next/no-img-element
-      <img loading={publishedEditorImage&&!priority?"lazy":"eager"} fetchPriority={priority?"high":"auto"} decoding={priority?"sync":"auto"} data-store-image="true" data-image-fallback={isPlaceholder?"true":undefined} onError={handleError} src={resolved} alt={displayAlt} className={`absolute inset-0 h-full w-full ${className}`} />
+      <img loading={publishedEditorImage&&!priority?"lazy":"eager"} fetchPriority={priority?"high":"auto"} decoding={priority?"sync":"auto"} data-store-image="true" data-image-fallback={isPlaceholder?"true":undefined} onError={handleError} src={resolved} alt={displayAlt} style={style} className={`absolute inset-0 h-full w-full ${className}`} />
     );
     return publishedEditorImage ? (
       <picture>
@@ -51,6 +54,7 @@ export function FlexibleImageFill({
       onError={handleError}
       src={resolved}
       alt={displayAlt}
+      style={style}
       fill
       priority={priority}
       className={className}
