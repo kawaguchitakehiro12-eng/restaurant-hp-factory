@@ -40,7 +40,7 @@ export function schedulerRecoveryEnabled(env:NodeJS.ProcessEnv=process.env){
 }
 export function isolatedHpEditorEnabled(siteId:string){
  return siteId==="synthetic-muse-qa-20261206" && process.env.VERCEL_ENV==="preview" &&
-  process.env.VERCEL_GIT_COMMIT_REF==="verify/mail-delivery-20261204" &&
+  ["verify/mail-delivery-20261204","verify/integrated-service-20261206"].some(branch=>process.env.VERCEL_GIT_COMMIT_REF===branch) &&
   process.env.NEXT_PUBLIC_SUPABASE_URL==="https://mesexqltlpybptifwsox.supabase.co";
 }
 export function hpContentV3Enabled(siteId?:string){

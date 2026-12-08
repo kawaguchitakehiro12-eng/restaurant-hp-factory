@@ -1095,7 +1095,7 @@
     },
     {
       "path": "src/components/admin/operator/DemoEditPageClient.tsx",
-      "sha256": "81f6e09a79ef488b7db5f9ee5de0066f00662c1bfdc126bf05c7d5791a44ce79"
+      "sha256": "12f19ca065bf21e86703bf36c83b94222d26bae9543d2875845444f8d9db6b2c"
     },
     {
       "path": "src/components/admin/operator/DemoImportReviewPanel.tsx",
@@ -1679,7 +1679,7 @@
     },
     {
       "path": "src/components/templates/izakaya-casual/Hero.tsx",
-      "sha256": "e4afd47037c5568497402b6d7d360b4730f4d1056e68b607594c38c9e21bb8ad"
+      "sha256": "c6867063ec5536f9ebb25b2ef4f638e9b057f52d1c6e5a1583fde10bd892b97e"
     },
     {
       "path": "src/components/templates/izakaya-casual/izakaya-casual.css",
@@ -2547,7 +2547,7 @@
     },
     {
       "path": "src/lib/service-ledger/config.ts",
-      "sha256": "701a69299b446dbbabdf6bbd57fe0ba64cb905723bf98542cb8d9079045feefe"
+      "sha256": "b33024f6d57a8a94e810d272a6d43405d9ba0200f38f853b7c77b236fd19fea8"
     },
     {
       "path": "src/lib/service-ledger/content-retention-v1.ts",
@@ -3015,7 +3015,7 @@
     },
     {
       "path": "tests/hp-product.test.cjs",
-      "sha256": "00cface4de36826d82c2e8413df50a1b136edce3d5607f7b03c96b6ee00d01c7"
+      "sha256": "ff87c7c66311fc04444a139bb6da4e4bfce9d37badcc5815b1514d2d93453523"
     },
     {
       "path": "tests/image-recovery-status.test.cjs",

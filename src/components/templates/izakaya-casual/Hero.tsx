@@ -86,7 +86,7 @@ export function Hero({ data }: HeroProps) {
 
           <div className="izk-hero-actions">
             <IzakayaLink href={store.reservationUrl} variant="lantern" label="席を予約する"/>
-            <IzakayaLink href={productMode?"#hp-recommended":"#specialty"} variant="hero" label={productMode?"おすすめを見る":"名物を見る"}/>
+            {(productMode||specialtyDishes.length>0)&&<IzakayaLink href={productMode?"#hp-recommended":"#specialty"} variant="hero" label={productMode?"おすすめを見る":"名物を見る"}/>}
           </div>
         </div>
       </div>

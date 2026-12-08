@@ -89,6 +89,9 @@ test('persistent product QA requires the exact store, branch, project and Previe
  try{
   Object.assign(process.env,values);
   assert.equal(isolatedHpEditorEnabled(id),true);
+  process.env.VERCEL_GIT_COMMIT_REF='verify/integrated-service-20261206';
+  assert.equal(isolatedHpEditorEnabled(id),true);
+  Object.assign(process.env,values);
   assert.equal(isolatedHpEditorEnabled('synthetic-other'),false);
   for(const key of Object.keys(values)){
    process.env[key]='different';

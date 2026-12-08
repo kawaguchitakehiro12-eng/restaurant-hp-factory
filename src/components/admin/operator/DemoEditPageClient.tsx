@@ -22,7 +22,7 @@ import { ImageUploadField } from "@/components/admin/ImageUploadField";
 import { useAdminUi } from "@/components/admin/AdminUiProvider";
 import { useOperatorAdmin } from "@/components/admin/operator/OperatorAdminProvider";
 import { SALES_STATUS_OPTIONS } from "@/lib/admin/demo-labels";
-import { buildOperatorPreviewUrl } from "@/lib/admin/demo-create";
+
 import { normalizeSlug, todayIso } from "@/lib/admin/form-utils";
 import { CONTRACT_TEMPLATE_OPTIONS, getTemplateLabel } from "@/lib/admin/contract-templates";
 import { changeDemoTemplate } from "@/lib/admin/demo-template-change";
@@ -110,7 +110,7 @@ export function DemoEditPageClient({isolatedProductEditor}:{isolatedProductEdito
 
   const content = ensureDemoContent(draft.content);
   const isCafe = draft.templateType === "cafe";
-  const demoUrl = buildOperatorPreviewUrl(draft.storeSlug);
+  const demoUrl = "/admin/demo/"+encodeURIComponent(draft.storeSlug)+"/preview";
 
   const patchContent = (patch: Partial<DemoSiteContent>) => {
     setDirty(true);
