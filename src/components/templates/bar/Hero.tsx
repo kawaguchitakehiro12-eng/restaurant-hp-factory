@@ -46,7 +46,7 @@ export function Hero({ data }: HeroProps) {
 
       <div className="bar-hero-media-wrap">
         <div className="bar-hero-media">
-          <FlexibleImageFill direct src={activeHero.url} objectPosition={activeHero.position} alt={`${store.name}のバー`} priority className={`bar-image-fill bar-image-fill--hero ${fitClass} ${positionClass}${heroFit === "contain" ? " bg-[var(--bar-brown)]" : ""}`} sizes="(max-width: 1024px) 100vw, 58vw"/>
+          <FlexibleImageFill direct src={activeHero.url} objectPosition={activeHero.position} alt={activeHero.alt || `${store.name}のバー`} priority className={`bar-image-fill bar-image-fill--hero ${fitClass} ${positionClass}${heroFit === "contain" ? " bg-[var(--bar-brown)]" : ""}`} sizes="(max-width: 1024px) 100vw, 58vw"/>
           {heroImageIsSample ? (<SampleLabel className="demo-sample-label--image demo-sample-label--hero"/>) : null}
           <div className="bar-hero-media-grade" aria-hidden/>
           <div className="bar-hero-media-grain" aria-hidden/>

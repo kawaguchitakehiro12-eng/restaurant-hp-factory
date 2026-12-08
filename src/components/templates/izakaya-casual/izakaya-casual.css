@@ -275,6 +275,11 @@
   color: var(--izk-red-deep);
 }
 
+/* Leave room for the fixed header when following an in-page link. */
+.izakaya-casual-template main [id] {
+  scroll-margin-top: 5rem;
+}
+
 /* ── Header ── */
 .izakaya-casual-template .izk-header {
   position: fixed;

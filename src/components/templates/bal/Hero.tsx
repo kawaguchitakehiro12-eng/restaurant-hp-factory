@@ -45,7 +45,7 @@ export function Hero({ data }: HeroProps) {
           <div className="bal-hero-arch-frame" style={{ position: "absolute", inset: 0 }}>
             <BalFillImage
               direct src={activeHero.url} objectPosition={activeHero.position}
-              alt={`${store.name}のテーブル`}
+              alt={activeHero.alt || `${store.name}のテーブル`}
               priority
               className={`bal-photo ${fitClass} ${positionClass}`}
               sizes="(min-width: 1024px) 26vw, 100vw"
