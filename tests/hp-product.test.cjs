@@ -1,6 +1,35 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),{load}=require('./load-ts.cjs'),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 const {emptyHpProduct}=load('src/types/hp-product.ts'),{createEmptyDemoContent}=load('src/types/demo-content.ts'),{parseCustomerContent}=load('src/lib/customer/validation.ts'),p=load('src/lib/stores/hp-product.ts');
 function fixture(){const c=createEmptyDemoContent();c.menus=[{id:'m',name:'登録料理',price:'1200',description:'登録説明',imageUrl:'',visible:true,sortOrder:0}];c.product=emptyHpProduct();c.product.recommendedIds=['m'];return c;}
+test('public metadata uses the same concept visibility as the rendered site',async()=>{
+ const c=fixture();
+ c.basicInfo.concept='非表示にできる紹介文';
+ c.basicInfo.catchCopy='公開キャッチコピー';
+ const site=load('src/lib/admin/demo-create.ts').createDemoSiteFromForm({
+  storeName:'架空店舗',storeSlug:'metadata-qa',businessType:'other',sourceUrl:'',address:'',
+  templateId:'cafe',prospectName:'',contactPersonName:'',phone:'',email:'',
+  salesStatus:'not_approached',salesMemo:'',content:c,
+ }).demoSite;
+ const mocks={
+  react:{...React,cache:fn=>fn},
+  'next/headers':{headers:async()=>new Headers({host:'metadata-qa.com'})},
+  '@/lib/repositories':{getDemoSiteRepository:()=>({findBySlug:async()=>site})},
+  '@/lib/stores/public-contract-gate':{readPublicSite:async()=>site},
+  '@/lib/stores/domain-connection-preview':{
+   domainHostAllowsSite:async()=>true,
+   domainConnectionPreviewEnabled:()=>true,
+   previewComDomain:()=>true,
+   verifiedDomainRoute:async()=>({slug:site.storeSlug,siteId:site.id}),
+  },
+ };
+ const {generateMetadata:temporary}=load('src/app/[slug]/page.tsx',mocks);
+ const {generateMetadata:custom}=load('src/app/page.tsx',mocks);
+ const descriptions=async()=>[(await temporary({params:Promise.resolve({slug:site.storeSlug})})).description,(await custom()).description];
+ site.content.product.visibility.concept=false;
+ assert.deepEqual(await descriptions(),['公開キャッチコピー','公開キャッチコピー']);
+ site.content.product.visibility.concept=true;
+ assert.deepEqual(await descriptions(),['非表示にできる紹介文','非表示にできる紹介文']);
+});
 test('publication accepts only the confirmed required fields; address can provide map directions',()=>{
  const c=fixture(),{sharedHeroChoices,isSharedHero}=load('src/lib/stores/shared-hero.ts');
  const templates=['luxury-japanese','cafe','bar','bal','izakaya-casual'];

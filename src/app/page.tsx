@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import {headers} from "next/headers";
+import {cache} from "react";
 import {notFound,redirect} from "next/navigation";
 import { StaticStorePage } from "@/components/public/StaticStorePage";
 import { getStoreBySlug } from "@/data/stores";
@@ -9,8 +10,10 @@ import {readPublicSite} from "@/lib/stores/public-contract-gate";
 import {getDemoSiteRepository} from "@/lib/repositories";
 import {PublicStoreView} from "@/components/public/PublicStoreView";
 import {resolveDemoStore} from "@/lib/stores/demo-content-resolver";
+import {publicEditingMediaLinks} from "@/lib/media/public-editor-media";
 import {
   buildStoreSeoMetadata,
+  buildStoreMetaDescription,
   DEFAULT_PUBLIC_METADATA,
   resolveSiteBaseUrl,
   storeRecordToSeoInput,
@@ -21,7 +24,7 @@ function isProviderPreview(){
  return process.env.VERCEL_ENV==="preview" &&
   ["verify/stripe-payments-sandbox-20261202","verify/mail-delivery-20261204","verify/integrated-service-20261206"].includes(process.env.VERCEL_GIT_COMMIT_REF??"");
 }
-async function customDomainSite(){
+const customDomainSite=cache(async ()=>{
  if(!domainConnectionPreviewEnabled())return null;
  const host=(await headers()).get('host');
  if(!previewComDomain(host))return null;
@@ -34,11 +37,14 @@ async function customDomainSite(){
  const published=await readPublicSite(site);
  if(!published)notFound();
  return published;
-}
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const custom=await customDomainSite();
-  if(custom)return {title:custom.storeName,robots:{index:false,follow:false}};
+  if(custom){
+    const {store}=resolveDemoStore(custom);
+    return {title:store.name,description:buildStoreMetaDescription(storeRecordToSeoInput(store)),robots:{index:false,follow:false}};
+  }
   if(isProviderPreview())return {title:"SAKUPAGE 運営",robots:{index:false,follow:false}};
   const store = getStoreBySlug(SLUG);
   if (!store || !isPublished(store)) return DEFAULT_PUBLIC_METADATA;
@@ -52,7 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Home() {
   const custom=await customDomainSite();
-  if(custom)return <PublicStoreView isDemo={false} resolution={{status:"found",...resolveDemoStore(custom)}} canonicalPath="/" />;
+  if(custom)return <PublicStoreView isDemo={false} resolution={publicEditingMediaLinks({status:"found" as const,...resolveDemoStore(custom)},custom.id,custom.storeSlug)} canonicalPath="/" />;
   if(isProviderPreview())redirect("/admin");
   return <StaticStorePage slug={SLUG} />;
 }

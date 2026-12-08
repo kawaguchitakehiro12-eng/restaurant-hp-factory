@@ -8,13 +8,18 @@ import { readPublicSite } from "@/lib/stores/public-contract-gate";
 import { resolveDemoStore } from "@/lib/stores/demo-content-resolver";
 import { PublicStoreView } from "@/components/public/PublicStoreView";
 import { domainHostAllowsSite,verifiedDomainRoute } from "@/lib/stores/domain-connection-preview";
+import { buildStoreMetaDescription, storeRecordToSeoInput } from "@/lib/stores/store-seo";
 export const dynamic="force-dynamic";
 type Props={params:Promise<{slug:string}>};
 const visibleSite=cache(async (slug:string)=>{const site=await getDemoSiteRepository().findBySlug(slug,{preferPublishedVersion:true});const published=site&&await readPublicSite(site);if(!published||!await domainHostAllowsSite((await headers()).get('host'),published))notFound();return published;});
-export async function generateMetadata({params}:Props):Promise<Metadata>{const site=await visibleSite((await params).slug);return {title:site.storeName,description:site.content?.basicInfo.concept,robots:{index:true,follow:true}};}
+const visibleResolution=cache(async (slug:string)=>resolveDemoStore(await visibleSite(slug)));
+export async function generateMetadata({params}:Props):Promise<Metadata>{
+ const {store}=await visibleResolution((await params).slug);
+ return {title:store.name,description:buildStoreMetaDescription(storeRecordToSeoInput(store)),robots:{index:true,follow:true}};
+}
 export default async function Page({params}:Props){
  const {slug}=await params,site=await visibleSite(slug);
  const connection=await verifiedDomainRoute({siteId:site.id}).catch(()=>null);
  if(connection?.slug===site.storeSlug&&(await headers()).get('host')!==connection.domain)redirect('https://'+connection.domain+'/');
- return <PublicStoreView isDemo={false} resolution={publicEditingMediaLinks({status:"found" as const,...resolveDemoStore(site)},site.id,site.storeSlug)} canonicalPath={'/'+encodeURIComponent(slug)} />;
+ return <PublicStoreView isDemo={false} resolution={publicEditingMediaLinks({status:"found" as const,...await visibleResolution(slug)},site.id,site.storeSlug)} canonicalPath={'/'+encodeURIComponent(slug)} />;
 }

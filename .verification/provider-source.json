@@ -303,7 +303,7 @@
     },
     {
       "path": "src/app/[slug]/page.tsx",
-      "sha256": "caf44de73277f28d7f51edb1bcd856b500bcd21e2b551f6a9fb993df4ce24e32"
+      "sha256": "853c90b39e8a7be4af80e798f3c50675e609ca2ea7ad23f666e4e977e87fc25e"
     },
     {
       "path": "src/app/admin/admin.css",
@@ -911,7 +911,7 @@
     },
     {
       "path": "src/app/page.tsx",
-      "sha256": "120a321afadcd493a5a1d4b63238445f28b67970a1bc62414acabac6de343e61"
+      "sha256": "09b5a1a2e4e61e9e64aad121a935916ab48900afab2333c2f3d666472f004fc8"
     },
     {
       "path": "src/app/qa/product-spec/page.tsx",
@@ -3015,7 +3015,7 @@
     },
     {
       "path": "tests/hp-product.test.cjs",
-      "sha256": "90fbcaf5210a32ec5be2cd189ecc187552ae574229f50d2bf449c3155f417dd8"
+      "sha256": "e5060ca46e5be555dd87548445ccde36a67414cc88d88ef35524ff89253e37ce"
     },
     {
       "path": "tests/image-recovery-status.test.cjs",
