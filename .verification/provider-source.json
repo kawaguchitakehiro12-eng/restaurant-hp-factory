@@ -919,7 +919,7 @@
     },
     {
       "path": "src/app/qa/templates/[slug]/page.tsx",
-      "sha256": "402ebf6e8a51c353be3987c7bfb881d78cd3aa00c41f7c8e4a0e9fc695378a09"
+      "sha256": "c07ed13b732a02844a0fff6c0c335b4c42a8dcf11793d927a245a0b5363ab7b6"
     },
     {
       "path": "src/app/share/[token]/page.tsx",
@@ -3132,6 +3132,10 @@
     {
       "path": "workers/stripe-sandbox/wrangler.example.jsonc",
       "sha256": "fc5884042fbc66ffa3e107e8364157bf849a6dfeaa4562707895e56d51a0d15e"
+    },
+    {
+      "path": "src/components/public/TemplateQaTiming.tsx",
+      "sha256": "60b8c396476403a5991b83a5e8475e0678af5acf615209a657d2f671ac9d2995"
     }
   ]
 }
