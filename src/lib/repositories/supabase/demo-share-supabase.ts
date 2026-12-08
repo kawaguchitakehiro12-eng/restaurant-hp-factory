@@ -109,18 +109,21 @@ export function createSupabaseDemoShareRepository(): DemoShareRepository {
 
     async regenerate(demoSiteId, expiryOption) {
       const id = generateId("share");
+      const token = generateShareToken();
       const { data, error } = await db().rpc("regenerate_demo_share_v1", {
         p_site: demoSiteId,
         p_share_id: id,
-        p_token: generateShareToken(),
+        p_token: token,
         p_expires_at: computeShareExpiresAt(expiryOption),
       }).single();
       if (error) throw error;
       const row = data as DemoShareRow | null;
-      if (!row || row.id !== id || row.demo_site_id !== demoSiteId || !row.is_active) {
+      if (!row || row.id !== id || row.demo_site_id !== demoSiteId || row.share_token !== token) {
         throw new Error("共有URLの再発行結果を確認できません。");
       }
-      return rowToDemoShare(row);
+      const share = rowToDemoShare(row);
+      if (!isDemoShareValid(share)) throw new Error("再発行した共有URLは有効ではありません。");
+      return share;
     },
 
     async revoke(id) {

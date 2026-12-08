@@ -1,4 +1,28 @@
 const{test}=require('node:test'),assert=require('node:assert/strict'),{load}=require('./load-ts.cjs');
+test('share regeneration requires the exact active receipt from a single database call',async()=>{
+ const calls=[];
+ let result='matching';
+ const {createSupabaseDemoShareRepository}=load('src/lib/repositories/supabase/demo-share-supabase.ts',{
+  '@/lib/supabase/admin':{createAdminDbClient:()=>({rpc(name,args){
+   calls.push(name);
+   return {single:async()=>{
+    if(result==='error')return {data:null,error:Error('database failure')};
+    return {data:{id:args.p_share_id,demo_site_id:args.p_site,
+     share_token:result==='wrong-token'?'different-token':args.p_token,
+     is_active:result!=='inactive',expires_at:args.p_expires_at,created_at:new Date().toISOString()},error:null};
+   }};
+  }})},
+ });
+ const repo=createSupabaseDemoShareRepository();
+ assert.equal((await repo.regenerate('synthetic-fixture','7d')).demoSiteId,'synthetic-fixture');
+ result='wrong-token';
+ await assert.rejects(repo.regenerate('synthetic-fixture','7d'),/再発行結果/);
+ result='inactive';
+ await assert.rejects(repo.regenerate('synthetic-fixture','7d'),/有効ではありません/);
+ result='error';
+ await assert.rejects(repo.regenerate('synthetic-fixture','7d'),/database failure/);
+ assert.deepEqual(calls,Array(4).fill('regenerate_demo_share_v1'));
+});
 test('Preview share links retain the current protected host and original token',()=>{
  const flags={NEXT_PUBLIC_SAKUPAGE_PREVIEW_ONLY:'true',NEXT_PUBLIC_APP_URL:'https://branch.example.invalid'};
  const previous=Object.fromEntries(Object.keys(flags).map(key=>[key,process.env[key]]));
