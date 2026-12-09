@@ -3172,6 +3172,10 @@
     {
       "path": "supabase/proposals/service-customer-email-change-v1-preview.sql",
       "sha256": "1912f0da38d763cf83167b6896f2674068d95e1fafffcee37d61fa58fdacfb39"
+    },
+    {
+      "path": "supabase/proposals/service-offer-site-scope-stage3-preview.sql",
+      "sha256": "c1bdaa0211affeddfa2b1cace195627ac900e5697aeab25c859d10e22b36540b"
     }
   ]
 }
