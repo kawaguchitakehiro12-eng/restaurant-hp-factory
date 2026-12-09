@@ -5,6 +5,12 @@ export const STRIPE_SANDBOX_PREVIEW_BRANCH='verify/stripe-payments-sandbox-20261
 export const isStripeTestServerKey=(key:string)=>/^(?:sk|rk)_test_[A-Za-z0-9]+$/.test(key);
 export const isStripeSandboxFixture=(siteId:unknown)=>typeof siteId==='string'&&/^synthetic-stripe-[a-z0-9-]{1,80}$/.test(siteId);
 
+export function isStripeApplicationFixture(siteId:unknown,env:NodeJS.ProcessEnv=process.env){
+ return env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'
+  ?siteId==='synthetic-stripe-notice-qa-20261207'
+  :isStripeSandboxFixture(siteId);
+}
+
 // Receipt import does not need the payment, dispatch, or reconciliation switches.
 export function readStripeInboxImportConfig(env:NodeJS.ProcessEnv=process.env){
  if(env.STRIPE_SANDBOX_INBOX_IMPORT_ENABLED!=='true'||

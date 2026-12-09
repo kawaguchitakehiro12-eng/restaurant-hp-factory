@@ -3,7 +3,7 @@ import {completeTestApplicationV5} from './application-completion-v4';
 import {SetupCoordinatorV4} from './setup-coordinator-v4';
 import {createSetupRepositoryV4} from './setup-repository-v4';
 import {supportUuid} from './support-v1';
-import {isStripeSandboxFixture} from './stripe-sandbox-config';
+import {isStripeApplicationFixture} from './stripe-sandbox-config';
 import {CONTRACT_CONSENT_KEYS,type ContractConsents} from './contract-consents';
 
 type Db=Parameters<typeof completeTestApplicationV5>[0];
@@ -32,7 +32,7 @@ export async function runStripeApplicationFlowV1(db:Db,stripe:Stripe,actor:Actor
   return{state:'contract_completed' as const,contractId:r.contractId,testOnly:true as const};
  }
  const consent=current?.consent,d=consent?.document,offer=current?.offer,sessionId=current?.setup?.id;
- if(!current||!isStripeSandboxFixture(current.siteId)||current.email?.toLowerCase()!==actor.email.toLowerCase()||!supportUuid(sessionId)||!d||
+ if(!current||!isStripeApplicationFixture(current.siteId)||current.email?.toLowerCase()!==actor.email.toLowerCase()||!supportUuid(sessionId)||!d||
   consent.id!==command.consentId||d.actorId!==actor.id||d.applicationId!==current.applicationId||d.setupSessionId!==sessionId||
   offer?.testOnly!==true||d.offerId!==offer.id||d.draftRevision!==current.draftRevision||
   d.termsHash!==offer.terms?.sha256||d.privacyHash!==offer.privacy?.sha256||

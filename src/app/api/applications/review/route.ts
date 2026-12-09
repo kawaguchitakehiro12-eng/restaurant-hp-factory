@@ -4,7 +4,7 @@ import {createAdminDbClient} from '@/lib/supabase/admin';
 import {readOperatorJson,OperatorInputError} from '@/lib/api/operator-input';
 import {applicationPreconsentEnabled,ledgerPreviewEnabled} from '@/lib/service-ledger/config';
 import {projectApplicationReviewV4} from '@/lib/service-ledger/application-review-v4';
-import {isStripeSandboxFixture,readStripeSandboxApplicationConfig} from '@/lib/service-ledger/stripe-sandbox-config';
+import {isStripeApplicationFixture,readStripeSandboxApplicationConfig} from '@/lib/service-ledger/stripe-sandbox-config';
 import {supportUuid} from '@/lib/service-ledger/support-v1';
 const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'};
 export async function POST(request:Request){
@@ -14,13 +14,13 @@ export async function POST(request:Request){
   const applicationConfigured=Boolean(readStripeSandboxApplicationConfig());
   const {data,error}=await createAdminDbClient().rpc(applicationConfigured?'sales_application_context_v5':'sales_application_context_v4',{p_actor:user.id,p_hash:createHash('sha256').update(body.token).digest('hex'),p_request:null});
   if(error)throw new CustomerAccessError(error.code==='42501'?403:503);
-  const applicationEnabled=applicationConfigured&&isStripeSandboxFixture(data?.siteId);
+  const applicationEnabled=applicationConfigured&&isStripeApplicationFixture(data?.siteId);
   const review=projectApplicationReviewV4(data),consent=data?.consent,document=consent?.document;
   const resumeConsentId=applicationEnabled&&review.offer&&supportUuid(consent?.id)&&document?.actorId===user.id
    &&document.applicationId===data.applicationId&&supportUuid(data.setup?.id)&&document.setupSessionId===data.setup.id
    &&document.offerId===review.offer.id&&document.draftRevision===review.draftRevision
    &&document.termsHash===review.offer.terms.sha256&&document.privacyHash===review.offer.privacy.sha256?consent.id:null;
-  return Response.json({data:review,preconsentEnabled:applicationPreconsentEnabled(),
+  return Response.json({data:review,preconsentEnabled:applicationPreconsentEnabled()&&(process.env.VERCEL_GIT_COMMIT_REF!=='verify/integrated-service-20261206'||applicationEnabled),
    cardRegistrationEnabled:applicationEnabled,completionEnabled:applicationEnabled,resumeConsentId},{headers});
  }catch(error){const status=error instanceof CustomerAccessError?error.status:error instanceof OperatorInputError?error.status:503;return Response.json({error:status===403?'申込宛先・認証状態・URLの有効期限を確認してください。':'契約条件を確認できません。登録内容・契約状態は変更していません。'},{status,headers});}
 }

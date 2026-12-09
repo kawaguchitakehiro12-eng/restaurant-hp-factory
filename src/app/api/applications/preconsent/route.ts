@@ -4,7 +4,7 @@ import {readOperatorJson,OperatorInputError} from '@/lib/api/operator-input';
 import {CustomerAccessError,requireCustomerUser} from '@/lib/customer/server';
 import {reserveConsentedSetupV5,type PreconsentInputV5} from '@/lib/service-ledger/application-preconsent-v5';
 import {applicationPreconsentEnabled} from '@/lib/service-ledger/config';
-import {isStripeSandboxFixture,STRIPE_SANDBOX_PREVIEW_BRANCH} from '@/lib/service-ledger/stripe-sandbox-config';
+import {isStripeApplicationFixture,STRIPE_SANDBOX_PREVIEW_BRANCH} from '@/lib/service-ledger/stripe-sandbox-config';
 import {createAdminDbClient} from '@/lib/supabase/admin';
 
 const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'};
@@ -29,7 +29,7 @@ export async function POST(request:Request){
   if(!isIP(ip)||!userAgent.trim())return reply({error:'接続情報を確認できません。'},503);
   const result=await reserveConsentedSetupV5(createAdminDbClient(),{id:user.id,email:user.email},
    createHash('sha256').update(token).digest('hex'),input as PreconsentInputV5,{ip,userAgent},
-   process.env.VERCEL_GIT_COMMIT_REF===STRIPE_SANDBOX_PREVIEW_BRANCH?isStripeSandboxFixture:undefined);
+   [STRIPE_SANDBOX_PREVIEW_BRANCH,'verify/integrated-service-20261206'].includes(process.env.VERCEL_GIT_COMMIT_REF??'')?isStripeApplicationFixture:undefined);
   if(result.outcome==='unknown')return reply({outcome:'unknown'},503);
   return reply({outcome:'saved',consentId:result.consentId},200);
  }catch(error){
