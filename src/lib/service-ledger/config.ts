@@ -8,14 +8,20 @@ export function applicationPreconsentEnabled(env:NodeJS.ProcessEnv=process.env){
 export function domainResubmissionEnabled(site:string,env:NodeJS.ProcessEnv=process.env){
  return ledgerPreviewEnabled(env)&&env.SALES_DOMAIN_RESUBMISSION_ENABLED==='true'&&/^synthetic-[a-zA-Z0-9_-]{1,90}$/.test(site);
 }
+function isIntegratedContractPublicationFixture(site:string,env:NodeJS.ProcessEnv){
+ return env.VERCEL_GIT_COMMIT_REF==="verify/integrated-service-20261206"&&
+  env.SAKUPAGE_INTEGRATED_STAGE==="editor-media-stripe"&&env.STRIPE_SANDBOX_INTEGRATED_ENABLED==="true"&&
+  site==="synthetic-stripe-notice-qa-20261207";
+}
 export function customerPublicationPreviewEnabled(site:string,env:NodeJS.ProcessEnv=process.env){
- if(env.VERCEL_GIT_COMMIT_REF==="verify/integrated-service-20261206"&&site!=="synthetic-hp-customer-qa-20261206")return false;
+ if(env.VERCEL_GIT_COMMIT_REF==="verify/integrated-service-20261206"&&site!=="synthetic-hp-customer-qa-20261206"&&
+  !isIntegratedContractPublicationFixture(site,env))return false;
  return ledgerPreviewEnabled(env)&&env.SALES_PUBLIC_CONTRACT_GATE_ENABLED==='true'&&
   env.SALES_CUSTOMER_PUBLICATION_ENABLED==='true'&&/^synthetic-[a-zA-Z0-9_-]{1,90}$/.test(site);
 }
 export function publishedVersionPreviewEnabled(site:string,env:NodeJS.ProcessEnv=process.env){
  const enabled=customerPublicationPreviewEnabled(site,env)&&env.SALES_PUBLISHED_VERSIONS_ENABLED==="true"&&
-  env.SALES_PUBLISHED_VERSIONS_SITE_ID===site;
+  (env.SALES_PUBLISHED_VERSIONS_SITE_ID===site||isIntegratedContractPublicationFixture(site,env));
  if(enabled&&env.MEDIA_STORAGE_MODE&&env.MEDIA_STORAGE_MODE!=="disabled")throw Error("PUBLISHED_VERSION_MEDIA_CONFIGURATION");
  return enabled;
 }

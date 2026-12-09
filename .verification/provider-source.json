@@ -2547,7 +2547,7 @@
     },
     {
       "path": "src/lib/service-ledger/config.ts",
-      "sha256": "b33024f6d57a8a94e810d272a6d43405d9ba0200f38f853b7c77b236fd19fea8"
+      "sha256": "d62b3549e95bd0c602bf3a1a3ef77043b2750a972420bf4572493104b46508ec"
     },
     {
       "path": "src/lib/service-ledger/content-retention-v1.ts",
