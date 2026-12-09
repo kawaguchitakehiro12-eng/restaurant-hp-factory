@@ -23,7 +23,7 @@ export default async function Page({params}:{params:Promise<{slug:string;section
   {canonical&&a.preview&&<CustomerDomainProgress actor={user.id} site={site.id} slug={site.slug} published={a.external}/>}
   {a.edit&&!canonical&&<CustomerCommerceSection key={site.id} siteId={site.id} section="website"/>}</>;
  }
- if(section==='account')return <><h1>アカウント設定</h1><section className="admin-card"><p>ログイン情報は管理するすべての店舗で共通です。</p><Link href="/customer/password">パスワードを変更</Link><p>カード番号・セキュリティコードをお問い合わせに入力しないでください。</p></section></>;
+ if(section==='account')return <><h1>アカウント設定</h1><section className="admin-card"><p>ログイン情報は管理するすべての店舗で共通です。</p><Link href="/customer/password">パスワードを変更</Link>{ledgerPreviewEnabled()&&process.env.CUSTOMER_EMAIL_CHANGE_PREVIEW_ENABLED==='true'&&process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&<p><Link href="/customer/account/email">ログイン用メールアドレスを変更</Link></p>}<p>カード番号・セキュリティコードをお問い合わせに入力しないでください。</p></section></>;
  if(section==='help')return <><h1>ヘルプ</h1><p><Link href="/customer/help">操作マニュアルとよくあるご質問</Link></p>
   <Link href={customerSitePath(slug,'support')}>この店舗のお問い合わせ</Link></>;
  if(section==='support'&&ledgerPreviewEnabled())return <ServiceSupport key={site.id} siteId={site.id}/>;

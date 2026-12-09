@@ -203,7 +203,7 @@
     },
     {
       "path": "scripts/preview/integrated-profile.cjs",
-      "sha256": "15ea29a80e1b561baca86b49ffd69504d85cfa268472f4fb8232e8884f2555ce"
+      "sha256": "2b33879761c57f3152a5ba8970f948e350700d646fcc911b59ca8e9720b81520"
     },
     {
       "path": "scripts/preview/mail-qa-fixture.sql",
@@ -767,7 +767,7 @@
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/[section]/page.tsx",
-      "sha256": "92bceff1b37170d594c66003a291b60a531b23a2025c05661f519ac28586ab3d"
+      "sha256": "63b51be605d2e4f72635238287595d3c14037f312caf4fc595affaf378d021c7"
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/layout.tsx",
@@ -787,7 +787,7 @@
     },
     {
       "path": "src/app/customer/auth/callback/route.ts",
-      "sha256": "29689628b01ce44ab28a42cd941e4e906ec7e1067a3a04de1ce6f137b056dd8c"
+      "sha256": "0f3040e3fecdf1b33c51ecd34e92ef91061897e115cfce4cef8c47b483eeb770"
     },
     {
       "path": "src/app/customer/customer.css",
@@ -3156,6 +3156,22 @@
     {
       "path": "workers/documents/wrangler.example.jsonc",
       "sha256": "6939215d0e4f3c353a2ff4b3bed1fde87b6c00d44f066672a989f441a61f3654"
+    },
+    {
+      "path": "src/app/api/customer/account/email/route.ts",
+      "sha256": "b1035e6f73a3b506888a2d147c831461c832465660e5887f7af5193dcad7f423"
+    },
+    {
+      "path": "src/app/customer/(portal)/account/email/page.tsx",
+      "sha256": "31f4940dd01f728ef9eef1a89dd83fbec10844969f2d92421f33b1757825e013"
+    },
+    {
+      "path": "src/components/customer/CustomerEmailChange.tsx",
+      "sha256": "754fcb98cee691ddcf3854ced0934c753f2f53a286c38d650223d4084ab83bd2"
+    },
+    {
+      "path": "supabase/proposals/service-customer-email-change-v1-preview.sql",
+      "sha256": "1912f0da38d763cf83167b6896f2674068d95e1fafffcee37d61fa58fdacfb39"
     }
   ]
 }

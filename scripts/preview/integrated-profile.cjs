@@ -28,7 +28,8 @@ function verifyIntegratedProfile(env){
  if(env.VERCEL_ENV!=='preview'||env.VERCEL_GIT_COMMIT_REF!==branch||
   Object.entries(required).some(([key,value])=>env[key]!==value)||
   initialDisabled.some(key=>!permitted.has(key)&&env[key]&&env[key]!=='false')||
-  (!stripe&&env.STRIPE_TEST_SECRET_KEY)||env.RESEND_API_KEY||env.MEDIA_CONTROL_SECRET){
+  (!stripe&&env.STRIPE_TEST_SECRET_KEY)||env.RESEND_API_KEY||env.MEDIA_CONTROL_SECRET||
+  (env.CUSTOMER_EMAIL_CHANGE_PREVIEW_SEND_ENABLED&&env.CUSTOMER_EMAIL_CHANGE_PREVIEW_SEND_ENABLED!=='false')){
   throw Error('VERIFY_INTEGRATED_PREVIEW_CONFIGURATION');
  }
  if(stripe&&([...permitted].some(key=>env[key]!=='true')||
