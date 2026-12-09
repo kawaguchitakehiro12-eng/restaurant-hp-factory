@@ -2591,7 +2591,7 @@
     },
     {
       "path": "src/lib/service-ledger/http-document-objects-v1.ts",
-      "sha256": "4cad5667a3a7a6b3422b58d601d30624f3d42fde70c2d97168cd44f46b2f4a9c"
+      "sha256": "af4d136680daa2115903b0a48aa3bcc98ae3655efe9a94537b1fd35d4e861af9"
     },
     {
       "path": "src/lib/service-ledger/invoice-period-v4.ts",
