@@ -2,21 +2,26 @@ import {createHash} from 'node:crypto';
 import {requireLedgerHpAccess} from '@/lib/service-ledger/server';
 import {requireFreshLedgerOwner} from '@/lib/service-ledger/owner-server';
 import {ledgerPreviewEnabled} from '@/lib/service-ledger/config';
+import {isStripeApplicationFixture} from '@/lib/service-ledger/stripe-sandbox-config';
 import {CustomerAccessError} from '@/lib/customer/server';
 import {readOperatorJson,OperatorInputError} from '@/lib/api/operator-input';
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'},uuid=(v:unknown):v is string=>typeof v==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v);
 type Context={params:Promise<{siteId:string}>};
+function requireOfferFixture(siteId:string){
+ if(process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&
+  (process.env.SAKUPAGE_INTEGRATED_STAGE!=='editor-media-stripe'||!isStripeApplicationFixture(siteId)))throw new CustomerAccessError(403);
+}
 function legal(value:unknown){const v=value as Record<string,unknown>|null;if(!v||Array.isArray(v)||Object.keys(v).some(k=>!['version','text'].includes(k))||typeof v.version!=='string'||!v.version.trim()||v.version.length>100||typeof v.text!=='string'||!v.text.trim()||Buffer.byteLength(v.text)>200000)throw new OperatorInputError('規約の版と全文を確認してください。');return{version:v.version.trim(),text:v.text,sha256:createHash('sha256').update(v.text).digest('hex')};}
 export async function GET(request:Request,{params}:Context){
  if(!ledgerPreviewEnabled())return Response.json({error:'未有効です。'},{status:503,headers});
- try{const {siteId}=await params,{user,db,role}=await requireLedgerHpAccess(siteId);if(role!=='owner')throw new CustomerAccessError(403);
+ try{const {siteId}=await params;requireOfferFixture(siteId);const {user,db,role}=await requireLedgerHpAccess(siteId);if(role!=='owner')throw new CustomerAccessError(403);
   const query=new URL(request.url).searchParams,id=query.get('id');if([...query.keys()].some(k=>k!=='id')||id&&!uuid(id))throw new OperatorInputError('取得条件を確認してください。');
   const {data,error}=await db.rpc('sales_offer_read_v4',{p_actor:user.id,p_site:siteId,p_offer:id});if(error)throw new CustomerAccessError(error.code==='42501'?403:503);return Response.json({data,testOnly:true},{headers});
  }catch(error){return Response.json({error:'テスト用契約条件を取得できません。'},{status:error instanceof CustomerAccessError?error.status:error instanceof OperatorInputError?error.status:503,headers});}
 }
 export async function POST(request:Request,{params}:Context){
  if(!ledgerPreviewEnabled())return Response.json({error:'未有効です。'},{status:503,headers});
- try{const {siteId}=await params,access=await requireLedgerHpAccess(siteId);if(access.role!=='owner')throw new CustomerAccessError(403);const fresh=await requireFreshLedgerOwner();if(fresh.user.id!==access.user.id)throw new CustomerAccessError(403);
+ try{const {siteId}=await params;requireOfferFixture(siteId);const access=await requireLedgerHpAccess(siteId);if(access.role!=='owner')throw new CustomerAccessError(403);const fresh=await requireFreshLedgerOwner();if(fresh.user.id!==access.user.id)throw new CustomerAccessError(403);
   const body=await readOperatorJson(request,450000),approve=body.action==='approve',keys=approve?['action','offerId','version','price','terms','privacy','reason','requestId','testOnly']:['action','offerId','reason','requestId','testOnly'];
   if(Object.keys(body).some(k=>!keys.includes(k))||!['approve','revoke'].includes(String(body.action))||!uuid(body.offerId)||!uuid(body.requestId)||body.testOnly!==true||typeof body.reason!=='string'||!body.reason.trim()||body.reason.length>2000||approve&&(typeof body.version!=='string'||!body.version.trim()||body.version.length>100))throw new OperatorInputError('テスト条件・対象ID・理由を確認してください。');
   if(approve){const p=body.price as Record<string,unknown>|null;if(!p||Array.isArray(p)||Object.keys(p).some(k=>!['netYen','taxYen','taxBps','grossYen','version'].includes(k))||p.netYen!==2980||p.taxYen!==298||p.taxBps!==1000||p.grossYen!==3278||typeof p.version!=='string'||!p.version.trim()||p.version.length>100)throw new OperatorInputError('確定済み料金の設定を確認してください。');}
