@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import Script from 'next/script';
 import {useEffect,useRef,useState} from 'react';
 
@@ -105,5 +106,6 @@ export function SandboxCardRegistration({token,consentId}:{token:string;consentI
   </button>}
   {ready&&<button className="admin-btn" type="button" disabled={busy||!loaded||finishing} onClick={()=>void run(true)}>テストカードを認証</button>}
   {status&&<p role="status">{status}</p>}
+  {completed&&<Link href="/customer">店舗管理で契約情報・契約確認書を確認する</Link>}
  </section>;
 }

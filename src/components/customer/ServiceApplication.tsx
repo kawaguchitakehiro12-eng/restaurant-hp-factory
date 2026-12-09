@@ -18,12 +18,12 @@ export function ServiceApplication(){
  return token?<ApplicationForm key={token} token={token}/>:<main className="admin-root" style={{padding:24}}>有効な専用申込URLから開いてください。</main>;
 }
 function ApplicationForm({token}:{token:string}){
- const [snapshot,setSnapshot]=useState<Snapshot|null>(null),[profile,setProfile]=useState<ApplicationProfile|null>(null),[message,setMessage]=useState('申込情報を確認しています。'),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false),[blocked,setBlocked]=useState(false),[loginRequired,setLoginRequired]=useState(false);
+ const [snapshot,setSnapshot]=useState<Snapshot|null>(null),[profile,setProfile]=useState<ApplicationProfile|null>(null),[message,setMessage]=useState('申込情報を確認しています。'),[busy,setBusy]=useState(false),[dirty,setDirty]=useState(false),[blocked,setBlocked]=useState(false),[loginRequired,setLoginRequired]=useState(false),[showPortalLink,setShowPortalLink]=useState(false);
  const flight=useRef(false),pending=useRef<ApplicationProfile|null>(null);
  useEffect(()=>installUnsavedChangesGuard(()=>dirty||flight.current),[dirty]);
  useEffect(()=>{let active=true;const value=token;
   if(!value)return;
-  void exchange(value,'read').then(({response,body})=>{if(!active)return;if(!response.ok){setLoginRequired(response.status===401);setMessage(body.error??'申込情報を取得できません。');return;}const s=body.data as Snapshot;const p=parseApplicationProfile(s.draft,s.email);setSnapshot(s);setProfile(p);setMessage('入力途中の情報は下書き保存できます。この段階では契約は成立しません。');}).catch(()=>{if(active)setMessage('接続できません。URLを保ったまま時間をおいて開き直してください。');});
+  void exchange(value,'read').then(({response,body})=>{if(!active)return;if(!response.ok){setLoginRequired(response.status===401);setShowPortalLink(response.status===403);setMessage(body.error??'申込情報を取得できません。');return;}const s=body.data as Snapshot;const p=parseApplicationProfile(s.draft,s.email);setSnapshot(s);setProfile(p);setMessage('入力途中の情報は下書き保存できます。この段階では契約は成立しません。');}).catch(()=>{if(active)setMessage('接続できません。URLを保ったまま時間をおいて開き直してください。');});
   return()=>{active=false;};
  },[token]);
  async function save(complete:boolean){if(!token||!snapshot||!profile||flight.current||blocked)return;
@@ -47,6 +47,7 @@ function ApplicationForm({token}:{token:string}){
  return <main className="admin-root" style={{padding:24}}><section className="admin-card" style={{maxWidth:760,margin:'0 auto',padding:24}}>
   <h1>SAKUPAGE 専用申込</h1><p>Preview検証用です。この画面で実契約・実課金は発生しません。</p><p role="status" aria-live="polite">{token?message:'有効な専用申込URLから開いてください。'}</p>
   {loginRequired&&token&&<Link className="admin-btn admin-btn--primary" href={'/customer/login#application='+token}>認証済みの顧客アカウントでログイン</Link>}
+  {showPortalLink&&<p>申込済みの場合は、<Link href="/customer">店舗管理から契約情報を確認</Link>できます。</p>}
   {snapshot&&profile&&<><h2>{snapshot.storeName}</h2><p>このURLの有効期限：{new Date(snapshot.expiresAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}（日本時間）</p>
   <form onSubmit={event=>{event.preventDefault();void save(false);}} style={{display:'grid',gap:16}}>
    <label>契約者区分<select className="admin-form-select" value={profile.kind} disabled={busy||blocked} onChange={e=>{setProfile({...profile,kind:e.target.value});setDirty(true);}}><option value="">選択してください</option><option value="sole">個人事業主</option><option value="corporation">法人</option></select></label>

@@ -1327,11 +1327,11 @@
     },
     {
       "path": "src/components/customer/SandboxCardRegistration.tsx",
-      "sha256": "b03a11ab3fa0141a0142c8122aedecaf8073d8cee943be15c869c133309e46d3"
+      "sha256": "68c73be4d6cf3ffeb6d5f942a97dd37c37ab6d1042782c6ed57617da98f90ccf"
     },
     {
       "path": "src/components/customer/ServiceApplication.tsx",
-      "sha256": "9b58016574183400b4f21e112969464368f1f9d87ef98e93aab1a350cab501e2"
+      "sha256": "4211ef49bdc26b092c935c077f55a25f3bde9553230281d7bdede65aadc87e55"
     },
     {
       "path": "src/components/customer/ServiceSupport.tsx",
