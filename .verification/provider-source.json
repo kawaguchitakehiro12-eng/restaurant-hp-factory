@@ -431,7 +431,7 @@
     },
     {
       "path": "src/app/api/admin/document-archive-status/route.ts",
-      "sha256": "feb942f7ee887e2b9ac411583913aa0fb0ce0eeda0b75a4b8b0dabd518de8f43"
+      "sha256": "6ff20f0153a5d360d419866945cc5aa912bfb2815c6976c78e534bbc361d296c"
     },
     {
       "path": "src/app/api/admin/document-backup/route.ts",
@@ -2563,7 +2563,7 @@
     },
     {
       "path": "src/lib/service-ledger/document-archive-jobs-v1.ts",
-      "sha256": "a9de9bbc6c087d493b85fd4090cfa94f6cbf69df295a3e5684f77c740a3b7ea6"
+      "sha256": "34ae3aced810bb5f1e61126e80ce5b00c2091c7ab9c6a808a58579700d585a38"
     },
     {
       "path": "src/lib/service-ledger/document-archive-v1.ts",
@@ -3176,6 +3176,10 @@
     {
       "path": "supabase/proposals/service-offer-site-scope-stage3-preview.sql",
       "sha256": "c1bdaa0211affeddfa2b1cace195627ac900e5697aeab25c859d10e22b36540b"
+    },
+    {
+      "path": "supabase/proposals/service-document-archive-stage3-claim-preview.sql",
+      "sha256": "4975ff26737962060829b05eea08d3c337c87e0de765c17eb47f479cc7bebe02"
     }
   ]
 }
