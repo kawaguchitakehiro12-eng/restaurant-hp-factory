@@ -34,7 +34,8 @@ async function main(){
   (p.DEMO_DELIVERY_MODE&&p.DEMO_DELIVERY_MODE!=='disabled')||
   (p.SAKUPAGE_COMMERCE_MODE&&p.SAKUPAGE_COMMERCE_MODE!=='disabled')))throw Error('VERIFY_PROVIDER_DISABLED_FLAGS');
  await verifyProviderConnection(p);
- if(stripeProfile||p.SAKUPAGE_INTEGRATED_STAGE==='editor-media-stripe')await verifyStripeApplicationAccount(p);
+ const contractBuild=Boolean(stripeProfile)||p.SAKUPAGE_INTEGRATED_STAGE==='editor-media-stripe';
+ if(contractBuild)await verifyStripeApplicationAccount(p);
  console.log('PASS: dedicated Preview connection proof');
  const env={};
  for(const key of ['PATH','HOME','TMPDIR','TEMP','TMP','CI','VERCEL','VERCEL_ENV','VERCEL_GIT_COMMIT_REF','VERCEL_GIT_COMMIT_SHA']){
@@ -46,7 +47,8 @@ async function main(){
   SAKUPAGE_COMMERCE_MODE:'disabled',OPERATOR_MFA_REQUIRED:'true',
   NODE_OPTIONS:'--require '+JSON.stringify(path.join(root,'.verification/network-guard.cjs'))});
  if(profile)Object.assign(env,profile);
- const result=spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build'],
+ if(contractBuild)env.SAKUPAGE_CONTRACT_PREVIEW_BUILD='true';
+ const result=spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build',...(contractBuild?['--webpack']:[])],
   {cwd:root,env,stdio:'inherit',windowsHide:true});
  if(result.status!==0)throw Error('VERIFY_PROVIDER_BUILD_FAILED');
  for(const key of ['SUPABASE_SERVICE_ROLE_KEY','STRIPE_TEST_SECRET_KEY','STRIPE_INBOX_READ_SECRET','RESEND_API_KEY','MEDIA_EDITOR_CONTROL_SECRET']){

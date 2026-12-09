@@ -14,6 +14,8 @@ const devAllowedOrigins = getDevAllowedOrigins();
 
 const nextConfig: NextConfig = {
   distDir: process.env.SAKUPAGE_ISOLATED_BUILD === "true" ? ".next-sales" : ".next",
+  // PDFKit reads Unicode data from native Node file URLs in the contract Preview.
+  ...(process.env.SAKUPAGE_CONTRACT_PREVIEW_BUILD === "true" ? { serverExternalPackages: ["pdfkit"] } : {}),
   // Keep both the app's Sharp and Next's nested native runtime in server functions.
   outputFileTracingIncludes: {
     "/*": [

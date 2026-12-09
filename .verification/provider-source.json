@@ -7,7 +7,7 @@
     },
     {
       "path": "next.config.ts",
-      "sha256": "1f7ad498e13f888b665cc7a92d6789a480a47c667820c459e13acfc7da9d08e7"
+      "sha256": "7f82b489276f7d8f7b9f4d1ba74b338c1598a5b09a88ea9c02df6d4727646d25"
     },
     {
       "path": "package-lock.json",
@@ -215,7 +215,7 @@
     },
     {
       "path": "scripts/preview/provider-build.cjs",
-      "sha256": "a91fdaef74ca405f8c74022329374371edbf2ba9784f44c52386f24b9832eae4"
+      "sha256": "0432e76da247c976d5a3db3acf74ca309f74642ae21f317904b6f2dcb616b783"
     },
     {
       "path": "scripts/preview/provider-connection-proof.cjs",
