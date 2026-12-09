@@ -34,7 +34,7 @@ async function main(){
   (p.DEMO_DELIVERY_MODE&&p.DEMO_DELIVERY_MODE!=='disabled')||
   (p.SAKUPAGE_COMMERCE_MODE&&p.SAKUPAGE_COMMERCE_MODE!=='disabled')))throw Error('VERIFY_PROVIDER_DISABLED_FLAGS');
  await verifyProviderConnection(p);
- if(stripeProfile)await verifyStripeApplicationAccount(p);
+ if(stripeProfile||p.SAKUPAGE_INTEGRATED_STAGE==='editor-media-stripe')await verifyStripeApplicationAccount(p);
  console.log('PASS: dedicated Preview connection proof');
  const env={};
  for(const key of ['PATH','HOME','TMPDIR','TEMP','TMP','CI','VERCEL','VERCEL_ENV','VERCEL_GIT_COMMIT_REF','VERCEL_GIT_COMMIT_SHA']){

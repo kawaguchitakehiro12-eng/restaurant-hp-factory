@@ -1,5 +1,7 @@
 'use strict';
 
+const {verifyIntegratedProfile}=require('./integrated-profile.cjs');
+
 const branch='verify/stripe-payments-sandbox-20261202';
 const disabled=[
  'STRIPE_SANDBOX_AUTOPAY_ENABLED','STRIPE_SANDBOX_DISPATCH_ENABLED','STRIPE_SANDBOX_WEBHOOK_ENABLED',
@@ -23,7 +25,8 @@ function stripeApplicationProfile(env){
 }
 
 async function verifyStripeApplicationAccount(env,send=fetch){
- if(!stripeApplicationProfile(env))throw Error('VERIFY_STRIPE_APPLICATION_CONFIGURATION');
+ if(env.SAKUPAGE_INTEGRATED_STAGE==='editor-media-stripe')verifyIntegratedProfile(env);
+ else if(!stripeApplicationProfile(env))throw Error('VERIFY_STRIPE_APPLICATION_CONFIGURATION');
  async function read(path){
   try{
    const response=await send('https://api.stripe.com'+path,{headers:{Authorization:'Bearer '+env.STRIPE_TEST_SECRET_KEY,

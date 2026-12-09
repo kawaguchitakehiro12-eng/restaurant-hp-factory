@@ -215,7 +215,7 @@
     },
     {
       "path": "scripts/preview/provider-build.cjs",
-      "sha256": "55fe8851ac3216de0c305fd00708f4f597d6f1f70806ecafc56b826f7d1e9258"
+      "sha256": "a91fdaef74ca405f8c74022329374371edbf2ba9784f44c52386f24b9832eae4"
     },
     {
       "path": "scripts/preview/provider-connection-proof.cjs",
@@ -227,7 +227,7 @@
     },
     {
       "path": "scripts/preview/stripe-application-profile.cjs",
-      "sha256": "6f2402334b6e46c1647ee03c5606d22d154a0f24d56537f285d0ae60718c2a57"
+      "sha256": "8ebd24249e2336292d3adfaa7b223cda422909bbb8391c88eea74fbc99e568dd"
     },
     {
       "path": "scripts/preview/stripe-source-pin.cjs",
