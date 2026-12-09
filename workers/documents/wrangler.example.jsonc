@@ -6,7 +6,6 @@
   "workers_dev": false,
   "vars": {"DOCUMENTS_DEPLOYMENT_APPROVED": "disabled", "DOCUMENT_BACKUPS_APPROVED": "disabled"},
   "r2_buckets": [
-    {"binding": "DOCUMENTS", "bucket_name": "REPLACE_WITH_PRIVATE_FINANCIAL_FIXTURE_BUCKET"},
-    {"binding": "DOCUMENT_BACKUPS", "bucket_name": "REPLACE_WITH_SEPARATE_ENCRYPTED_FIXTURE_BUCKET"}
+    {"binding": "DOCUMENTS", "bucket_name": "sakupage-qa-documents-20261204"}
   ]
 }

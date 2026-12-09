@@ -3155,7 +3155,7 @@
     },
     {
       "path": "workers/documents/wrangler.example.jsonc",
-      "sha256": "6939215d0e4f3c353a2ff4b3bed1fde87b6c00d44f066672a989f441a61f3654"
+      "sha256": "f0168f5c9dda78b88c879d03b99c9da363b433c96d659811409889757096ab5a"
     },
     {
       "path": "src/app/api/customer/account/email/route.ts",
