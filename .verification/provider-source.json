@@ -215,7 +215,7 @@
     },
     {
       "path": "scripts/preview/provider-build.cjs",
-      "sha256": "0432e76da247c976d5a3db3acf74ca309f74642ae21f317904b6f2dcb616b783"
+      "sha256": "76deb5dca0561340349d0bd7b2513ef57eb677240f68781d22473ab3977a3fe5"
     },
     {
       "path": "scripts/preview/provider-connection-proof.cjs",
