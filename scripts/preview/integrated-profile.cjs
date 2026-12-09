@@ -24,7 +24,7 @@ function verifyIntegratedProfile(env){
  const stripe=stage==='editor-media-stripe';
  const initialDisabled=[...disabled,'STRIPE_SANDBOX_INTEGRATED_ENABLED','STRIPE_SANDBOX_CARD_CHANGE_ENABLED',
   'STRIPE_SANDBOX_WEBHOOK_ENABLED','STRIPE_SANDBOX_CUSTOMER_PAYMENT_ENABLED','STRIPE_SANDBOX_RECONCILE_WORKER_ENABLED'];
- const permitted=new Set(stripe?['STRIPE_SANDBOX_ENABLED','STRIPE_SANDBOX_INTEGRATED_ENABLED','STRIPE_SANDBOX_APPLICATION_ENABLED','STRIPE_SANDBOX_CARD_CHANGE_ENABLED']:[]);
+ const permitted=new Set(stripe?['STRIPE_SANDBOX_ENABLED','STRIPE_SANDBOX_INTEGRATED_ENABLED','STRIPE_SANDBOX_APPLICATION_ENABLED']:[]);
  if(env.VERCEL_ENV!=='preview'||env.VERCEL_GIT_COMMIT_REF!==branch||
   Object.entries(required).some(([key,value])=>env[key]!==value)||
   initialDisabled.some(key=>!permitted.has(key)&&env[key]&&env[key]!=='false')||

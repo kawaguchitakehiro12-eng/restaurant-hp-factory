@@ -21,6 +21,10 @@ export function readStripeSandboxConfig(env:NodeJS.ProcessEnv=process.env){
  if(!ledgerPreviewEnabled(env)||env.VERCEL_GIT_COMMIT_REF!==STRIPE_SANDBOX_PREVIEW_BRANCH){
   throw Error('STRIPE_SANDBOX_TARGET_DENIED');
  }
+ return readStripeTestCredentials(env);
+}
+
+function readStripeTestCredentials(env:NodeJS.ProcessEnv){
  const {STRIPE_TEST_SECRET_KEY:key,STRIPE_TEST_ACCOUNT_ID:accountId,NEXT_PUBLIC_STRIPE_TEST_PUBLISHABLE_KEY:publishableKey}=env;
  if(!key||!isStripeTestServerKey(key)||!accountId||!/^acct_[A-Za-z0-9]+$/.test(accountId)
   ||!publishableKey||!/^pk_test_[A-Za-z0-9]+$/.test(publishableKey))throw Error('STRIPE_SANDBOX_CONFIGURATION');
@@ -37,6 +41,11 @@ export function readStripeSandboxWebhookSecret(env:NodeJS.ProcessEnv=process.env
 
 export function readStripeSandboxApplicationConfig(env:NodeJS.ProcessEnv=process.env){
  if(env.STRIPE_SANDBOX_APPLICATION_ENABLED!=='true'||!applicationPreconsentEnabled(env))return null;
+ if(env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'){
+  if(env.SAKUPAGE_INTEGRATED_STAGE!=='editor-media-stripe'||env.STRIPE_SANDBOX_INTEGRATED_ENABLED!=='true'||
+   env.STRIPE_SANDBOX_ENABLED!=='true')return null;
+  return readStripeTestCredentials(env);
+ }
  return readStripeSandboxConfig(env);
 }
 

@@ -203,7 +203,7 @@
     },
     {
       "path": "scripts/preview/integrated-profile.cjs",
-      "sha256": "9101c7071adebdc6f99a0cc052d5bff8b182f06f84e3d303c0fae3db233dea8d"
+      "sha256": "15ea29a80e1b561baca86b49ffd69504d85cfa268472f4fb8232e8884f2555ce"
     },
     {
       "path": "scripts/preview/mail-qa-fixture.sql",
@@ -2711,7 +2711,7 @@
     },
     {
       "path": "src/lib/service-ledger/stripe-sandbox-config.ts",
-      "sha256": "7c09250544018a8a32a62046a655004aab137f480abe41e75c53e24dfda0c648"
+      "sha256": "e44c960d0b8f2657c085018afa9262cbca0f6437d52e82672ccd1d2c8b7cdfee"
     },
     {
       "path": "src/lib/service-ledger/stripe-sandbox-events.ts",
