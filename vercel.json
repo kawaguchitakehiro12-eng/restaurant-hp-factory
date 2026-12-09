@@ -1,1 +1,1 @@
-{"buildCommand":"node scripts/preview/provider-build.cjs","git":{"deploymentEnabled":{"verify/integrated-service-20261206":false}},"framework":"nextjs","installCommand":"npm ci"}
+{"buildCommand":"node scripts/preview/provider-build.cjs","git":{"deploymentEnabled":{"verify/integrated-service-20261206":false}},"framework":"nextjs","installCommand":"npm ci","regions":["hnd1"]}

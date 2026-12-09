@@ -3095,7 +3095,7 @@
     },
     {
       "path": "vercel.json",
-      "sha256": "6b227f9e9056c8d1e62294e59f5e5248c80b98bcd08bb8f4ecb15e019a598b1b"
+      "sha256": "06ae187a53890fdde7ee2c9a2ddc3c04d166102199e9778f135072d3195cbaa9"
     },
     {
       "path": "workers/media/qa-editor.ts",
