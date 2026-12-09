@@ -1,5 +1,6 @@
 import {requireLedgerHpAccess} from '@/lib/service-ledger/server';
 import {ledgerPreviewEnabled} from '@/lib/service-ledger/config';
+import {isStripeApplicationFixture} from '@/lib/service-ledger/stripe-sandbox-config';
 import {CustomerAccessError} from '@/lib/customer/server';
 import {renderDocumentPdfV1,type DocumentRecord} from '@/lib/service-ledger/document-pdf-v1';
 import {renderContractPdfV2} from '@/lib/service-ledger/contract-pdf-v2';
@@ -20,6 +21,10 @@ async function document(request:Request,{params}:Context,mode:'archive'|'verifie
    if(request.body)throw new OperatorInputError('証憑の取得条件を確認してください。');
   }
   const {user,db}=await requireLedgerHpAccess(siteId);
+  if(!original&&process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&
+   process.env.SAKUPAGE_INTEGRATED_STAGE==='editor-media-stripe'&&isStripeApplicationFixture(siteId)){
+   return Response.json({error:'契約確認書の原本保管を確認できません。時間をおいてご確認ください。'},{status:503,headers});
+  }
   if(original){
    const store=new HttpDocumentObjectsV1(process.env.SALES_DOCUMENT_ORIGINALS_ORIGIN??'',process.env.SALES_DOCUMENT_ORIGINALS_CONTROL_SECRET??'');
    return pdf(await readOriginalLedgerPdfV1(db,user.id,siteId,id,store,mode),id);
