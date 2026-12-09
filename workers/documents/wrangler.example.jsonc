@@ -1,0 +1,12 @@
+// Template only. This Worker uses a dedicated private bucket and never serves store images.
+{
+  "name": "sakupage-documents-development-only",
+  "main": "index.ts",
+  "compatibility_date": "2026-11-20",
+  "workers_dev": false,
+  "vars": {"DOCUMENTS_DEPLOYMENT_APPROVED": "disabled", "DOCUMENT_BACKUPS_APPROVED": "disabled"},
+  "r2_buckets": [
+    {"binding": "DOCUMENTS", "bucket_name": "REPLACE_WITH_PRIVATE_FINANCIAL_FIXTURE_BUCKET"},
+    {"binding": "DOCUMENT_BACKUPS", "bucket_name": "REPLACE_WITH_SEPARATE_ENCRYPTED_FIXTURE_BUCKET"}
+  ]
+}

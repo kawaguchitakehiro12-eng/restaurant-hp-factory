@@ -3140,6 +3140,22 @@
     {
       "path": "src/lib/stores/gallery-order.ts",
       "sha256": "b8f8239396384c8bad23d391821b6148bb1882fd8f22608f8b9b01771f04678c"
+    },
+    {
+      "path": "supabase/proposals/service-document-access-v1-preview.sql",
+      "sha256": "9f85b8df4406f45fcad28b7d4c3d751ade84f41cb350ee3ea8097cac5166ca33"
+    },
+    {
+      "path": "supabase/proposals/service-document-archive-jobs-v1-preview.sql",
+      "sha256": "2cfa77c94eb3eda8e00e57f97ed85d2012f75173e1c1f15b580b02678a4a7565"
+    },
+    {
+      "path": "workers/documents/index.ts",
+      "sha256": "67748c59eb1ef0306b5743cc065d7c27dc02a7e656f6e3b980a762a19eb8366c"
+    },
+    {
+      "path": "workers/documents/wrangler.example.jsonc",
+      "sha256": "6939215d0e4f3c353a2ff4b3bed1fde87b6c00d44f066672a989f441a61f3654"
     }
   ]
 }
