@@ -25,6 +25,10 @@ async function verifyProviderConnection(env,fetcher=fetch,clock=Date.now){
   verifyIntegratedProfile(env);
   const stage=env.SAKUPAGE_INTEGRATED_STAGE;
   if(stage==='editor-media'||stage==='editor-media-stripe')await verifyEditorMedia(env,fetcher,clock);
+  if(env.SALES_DOCUMENT_ORIGINALS_ENABLED==='true'){
+   if(stage!=='editor-media-stripe'||env.SALES_DOCUMENT_ORIGINALS_BRANCH!==integrated)throw Error('PREVIEW_DOCUMENT_CONFIGURATION');
+   await verifyDocumentOriginals(env,fetcher,clock);
+  }
   return;
  }
  if(branch===mail){
@@ -45,6 +49,19 @@ async function verifyEditorMedia(env,fetcher,clock){
   throw Error('PREVIEW_EDITOR_MEDIA_CONFIGURATION');
  }
  const path='/internal/sites/synthetic-hp-customer-qa-20261206/00000000-0000-4000-8000-000000000000.webp';
+ await verifySignedMissingRead(origin,path,secret,fetcher,clock,'PREVIEW_EDITOR_MEDIA_PROOF');
+}
+
+async function verifyDocumentOriginals(env,fetcher,clock){
+ const origin=env.SALES_DOCUMENT_ORIGINALS_ORIGIN,secret=env.SALES_DOCUMENT_ORIGINALS_CONTROL_SECRET;
+ if(!/^https:\/\/sakupage-documents-stage3-qa\.[a-z0-9-]+\.workers\.dev$/.test(origin??'')||!secret||secret.length<32){
+  throw Error('PREVIEW_DOCUMENT_CONFIGURATION');
+ }
+ const path='/internal/private-documents/'+'0'.repeat(64)+'/00000000-0000-4000-8000-000000000000/'+'0'.repeat(64)+'.pdf';
+ await verifySignedMissingRead(origin,path,secret,fetcher,clock,'PREVIEW_DOCUMENT_PROOF');
+}
+
+async function verifySignedMissingRead(origin,path,secret,fetcher,clock,failure){
  const time=String(clock());
  const signature=createHmac('sha256',secret).update(['GET',path,time,hash('')].join('\n')).digest('hex');
  async function status(headers){
@@ -54,9 +71,9 @@ async function verifyEditorMedia(env,fetcher,clock){
  }
  try{
   if(await status({})!==403||await status({'x-media-time':time,'x-media-signature':signature})!==404){
-   throw Error('PREVIEW_EDITOR_MEDIA_PROOF');
+   throw Error(failure);
   }
- }catch{throw Error('PREVIEW_EDITOR_MEDIA_PROOF');}
+ }catch{throw Error(failure);}
 }
 
 async function verifyInbox(secret,fetcher,clock){
@@ -93,4 +110,4 @@ if(require.main===module){
    process.exitCode=1;
   });
 }
-module.exports={verifyProviderConnection,verifyInbox,verifyEditorMedia};
+module.exports={verifyProviderConnection,verifyInbox,verifyEditorMedia,verifyDocumentOriginals};

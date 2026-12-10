@@ -219,7 +219,7 @@
     },
     {
       "path": "scripts/preview/provider-connection-proof.cjs",
-      "sha256": "0a2802d5d298e30f0a774ccd6fcb433104a7cb8355d65a527039a3d8a5d649c8"
+      "sha256": "97db931c001eafdafb9bba0d473e3fd32aaea44bfcafb3d760d349461549e65b"
     },
     {
       "path": "scripts/preview/scan-artifacts.cjs",
