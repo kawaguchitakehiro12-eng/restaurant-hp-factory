@@ -24,7 +24,7 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
    });
    if(error?.code==='42501')throw new CustomerAccessError(403);
    if(error?.code==='PT409')return NextResponse.json({error:'復元条件を満たしていないか、店舗情報が変わりました。一覧を再読み込みしてください。'},{status:409,headers});
-   if(error?.code==='PT422')return NextResponse.json({error:'公開前に必須項目を登録してください。'},{status:422,headers});
+   if(error?.code==='PT422')return NextResponse.json({error:'公開前に必須項目と、利用できない画像がないかを確認してください。'},{status:422,headers});
    if(error||data?.visible!==true)throw Error('RECONTRACT_PUBLICATION_RESULT_UNKNOWN');
    return NextResponse.json({site:await getDemoSiteRepository().findById(id)},{headers});
   }

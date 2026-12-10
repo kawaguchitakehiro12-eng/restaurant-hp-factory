@@ -2,7 +2,7 @@ import {hasPrivateEditorImage,isolatedPublicMediaEnabled} from '@/lib/media/publ
 import {editingMediaSite} from '@/lib/media/isolated-editor-service';
 import {OperatorInputError,readOperatorJson} from '@/lib/api/operator-input';
 import {CustomerAccessError} from '@/lib/customer/server';
-import {customerPublicationPreviewEnabled,publishedVersionPreviewEnabled} from '@/lib/service-ledger/config';
+import {customerPublicationPreviewEnabled,publishedVersionPreviewEnabled,stage3RecontractFixtureId} from '@/lib/service-ledger/config';
 import {requireLedgerHpAccess} from '@/lib/service-ledger/server';
 
 const reply=(body:unknown,status=200,timing?:string)=>Response.json(body,{status,headers:{
@@ -21,7 +21,7 @@ export async function POST(request:Request,{params}:{params:Promise<{siteId:stri
   const {user,role,db}=await requireLedgerHpAccess(siteId);
   const authEnd=performance.now();
   if(role!=='customer')return reply({error:'公開設定の権限を確認してください。'},403);
-  if(visible&&siteId===editingMediaSite&&!isolatedPublicMediaEnabled(siteId)){
+  if(visible&&(siteId===editingMediaSite||siteId===stage3RecontractFixtureId)&&!isolatedPublicMediaEnabled(siteId)){
    const {data:draft,error}=await db.from('store_content').select('content,updated_at').eq('site_id',siteId).maybeSingle();
    if(error)return reply({error:'保存済み内容を確認できません。'},503);
    if(!draft||Date.parse(draft.updated_at)!==Date.parse(String(revision)))return reply({error:'編集内容を再読み込みしてください。'},409);

@@ -8,12 +8,15 @@ test('sync endpoint rejects missing authorization and never extends lease on fai
 test('sync failure returns only safe status, not provider details',async()=>{const {POST}=load('src/app/api/media/sync/route.ts',{'@/lib/media/development-service':{mediaDevelopmentEnabled:()=>true,runDevelopmentMediaSync:async()=>{throw Error('SYNTHETIC_PRIVATE_DETAIL')}},'@/lib/auth/request-origin':{isSameOriginRequest:()=>true},'@/lib/auth/operator':{getOperatorAuth:async()=>({status:'ok'})}});const r=await POST(new Request('http://127.0.0.1/api',{method:'POST'}));assert.equal(r.status,503);assert.ok(!(await r.text()).includes('SYNTHETIC_PRIVATE_DETAIL'))});
 test('customer preview page verifies owned store before reading template or signing',async()=>{let reads=0;const {default:Page}=load('src/app/customer/(portal)/sites/[slug]/preview/page.tsx',{'@/lib/customer/server':{requireCustomerUser:async()=>({id:'owner'}),getCustomerSite:async()=>{throw Error('ACCESS_DENIED')}},'@/lib/repositories':{getDemoSiteRepository:()=>{reads++}}});await assert.rejects(()=>Page({params:Promise.resolve({slug:'other'})}),/ACCESS_DENIED/);assert.equal(reads,0)});
 
-test('isolated editor upload activation is scoped to one branch, project and fixture',()=>{
+test('isolated editor upload activation is scoped to approved branch, project and fixtures',()=>{
  const {isolatedEditingMediaEnabled:enabled}=load('src/lib/media/isolated-editor-service.ts');
  const fixture='synthetic-hp-customer-qa-20261206';
  const env={SAKUPAGE_INTEGRATED_STAGE:'editor-media',MEDIA_EDITOR_PREVIEW_ENABLED:'true',VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:'verify/integrated-service-20261206',NEXT_PUBLIC_SUPABASE_URL:'https://mesexqltlpybptifwsox.supabase.co',NEXT_PUBLIC_MEDIA_UPLOAD_ENABLED:'isolated-preview'};
  assert.equal(enabled(fixture,env),true);
- assert.equal(enabled('another-site',env),false);
+ const recontract='synthetic-stage3-recontract-qa-20261210';
+ assert.equal(enabled(recontract,env),false);
+ assert.equal(enabled(recontract,{...env,SAKUPAGE_INTEGRATED_STAGE:'editor-media-stripe'}),true);
+ assert.equal(enabled('another-site',{...env,SAKUPAGE_INTEGRATED_STAGE:'editor-media-stripe'}),false);
  assert.equal(enabled(fixture,{...env,VERCEL_ENV:'production'}),false);
  assert.equal(enabled(fixture,{...env,MEDIA_EDITOR_PREVIEW_ENABLED:'false'}),false);
  assert.equal(enabled(fixture,{...env,SAKUPAGE_INTEGRATED_STAGE:undefined}),false);

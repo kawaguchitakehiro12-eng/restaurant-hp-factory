@@ -1,6 +1,6 @@
 -- Requires re-contract eligibility and versioned publication. Preview only.
 begin;
-create function public.sales_owner_recontract_publish_v1(
+create or replace function public.sales_owner_recontract_publish_v1(
  p_actor uuid,p_site text,p_reauthenticated_at timestamptz,p_session uuid,p_content_revision timestamptz
 ) returns jsonb language plpgsql security invoker set search_path='' as $$
 declare
@@ -28,6 +28,18 @@ begin
  end if;
  if saku_ledger_private.hp_publication_complete_v1(s.store_name,draft.content) is distinct from true then
   raise sqlstate 'PT422';
+ end if;
+ begin
+  perform public.hp_content_validate_v3(p_site,draft.content);
+ exception when sqlstate '42501' or sqlstate '22023' then
+  raise sqlstate 'PT422' using message='Restored draft contains invalid image references';
+ end;
+ if exists(
+  select from public.hp_image_retirement_requests_v1 reservation
+  cross join lateral saku_ledger_private.hp_editor_media_refs_v1(draft.content,p_site) ref(id)
+  where reservation.site_id=p_site and ref.id=any(reservation.variant_ids)
+ ) then
+  raise sqlstate 'PT422' using message='Restored draft contains a reserved image';
  end if;
  insert into public.hp_published_versions(
   site_id,customer_id,store_name,template_id,template_type,content,source_revision

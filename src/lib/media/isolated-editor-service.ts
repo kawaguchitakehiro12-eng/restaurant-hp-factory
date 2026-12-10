@@ -6,6 +6,7 @@ import {DurableProductCatalog} from './product-catalog';
 import {ProductImageLibrary,type ProductLibraryState} from './product-library';
 import {createProductVariants,type VariantName} from './product-variants';
 import {mediaUrl} from './reference';
+import {stage3RecontractFixtureId} from '@/lib/service-ledger/config';
 
 export const editingMediaSite='synthetic-hp-customer-qa-20261206';
 
@@ -16,7 +17,7 @@ export function isolatedEditingMediaEnabled(site?:string,env:NodeJS.ProcessEnv=p
   env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&
   env.NEXT_PUBLIC_SUPABASE_URL==='https://mesexqltlpybptifwsox.supabase.co'&&
   env.NEXT_PUBLIC_MEDIA_UPLOAD_ENABLED==='isolated-preview'&&
-  (!site||site===editingMediaSite);
+  (!site||site===editingMediaSite||(stage==='editor-media-stripe'&&site===stage3RecontractFixtureId));
 }
 
 /** Call only after the route checks its actor and current storefront access. */

@@ -495,7 +495,7 @@
     },
     {
       "path": "src/app/api/admin/sites/[id]/visibility/route.ts",
-      "sha256": "d5815aa52ebcedc1e73e174e933a46af6f28021faed88a8818a5cfef1180af66"
+      "sha256": "3af923a6978d792791b8c97545bb88099ed5477feb97b31d5d2b319074eb3654"
     },
     {
       "path": "src/app/api/admin/stripe-sandbox/dispatch/route.ts",
@@ -687,7 +687,7 @@
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/publication/route.ts",
-      "sha256": "0f14621db5146a598da06862543634a34a8259723da967afbb847bc70c7b8b50"
+      "sha256": "10b0ebac1af2e5f67e6addce57520f0f21bf3e8ae8a359a7f695f8929dabe1c1"
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/retention/route.ts",
@@ -2291,7 +2291,7 @@
     },
     {
       "path": "src/lib/media/isolated-editor-service.ts",
-      "sha256": "cbf31e88768fd3e9063d9dff4a84603e8a991b9e8c800cfbbcf3963cf689f6c5"
+      "sha256": "610c736d15ec793f6c926598eee391127c6f52ac18994702e3dc3e2bb1d86347"
     },
     {
       "path": "src/lib/media/lease.ts",
@@ -3035,7 +3035,7 @@
     },
     {
       "path": "tests/media-routes.test.cjs",
-      "sha256": "6a118b089bd3376f2a533d183e426bcb3ccab3a061088d0aec0ce50a0680aba7"
+      "sha256": "afcb767668341cb0907da1a470e4faee06ca5a84821aaae7162be821bfc651cf"
     },
     {
       "path": "tests/product-media.test.cjs",
@@ -3099,7 +3099,7 @@
     },
     {
       "path": "workers/media/qa-editor.ts",
-      "sha256": "19f5fa920394b03f409a5aba1b2e286bf92b5640cd8d43d0f0efad41342c582f"
+      "sha256": "4d48830ad7569c1df1895bcd8fe84cdd3547a8e432c990371e4b9046dc4602b9"
     },
     {
       "path": "workers/media/qa-fixture-control.ts",
@@ -3187,7 +3187,7 @@
     },
     {
       "path": "supabase/proposals/service-owner-recontract-publication-v1-preview.sql",
-      "sha256": "eb8f12acedd2f34451627d8bb33702aad3542e72299d06eab8ff7a1f8246b6f6"
+      "sha256": "d7f4a203d5bed6896966b78a66ab98591003813f25e863a50faac354bb138a5b"
     }
   ]
 }
