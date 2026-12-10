@@ -203,7 +203,7 @@
     },
     {
       "path": "scripts/preview/integrated-profile.cjs",
-      "sha256": "2b33879761c57f3152a5ba8970f948e350700d646fcc911b59ca8e9720b81520"
+      "sha256": "07c661e75ac62e965a38fa96c233734864f02923033c292583166e1ae71fc793"
     },
     {
       "path": "scripts/preview/mail-qa-fixture.sql",
@@ -219,7 +219,7 @@
     },
     {
       "path": "scripts/preview/provider-connection-proof.cjs",
-      "sha256": "97db931c001eafdafb9bba0d473e3fd32aaea44bfcafb3d760d349461549e65b"
+      "sha256": "57748fa5834a32d22ecc84147f8feab438873f3f68d5f5ee30949a4a07b8e69e"
     },
     {
       "path": "scripts/preview/scan-artifacts.cjs",
@@ -319,7 +319,7 @@
     },
     {
       "path": "src/app/admin/billing/page.tsx",
-      "sha256": "93cf775869d7aa170e73faf5bd1934a890238c7a2298e383b7c4dd7e26febe71"
+      "sha256": "5a919ccf902be1f87c160a2ed5736edc3c9c9045b1495fd05a865401a7027aca"
     },
     {
       "path": "src/app/admin/customers/page.tsx",
@@ -499,7 +499,7 @@
     },
     {
       "path": "src/app/api/admin/stripe-sandbox/dispatch/route.ts",
-      "sha256": "76a0f411e0d41aa3153518612ffcd2a7300efa04b880570cb48dde8863a39f56"
+      "sha256": "3453a31c626c77e839b9f2869cb46d830b569e98a2d6ebacd43ef5bae98bfef5"
     },
     {
       "path": "src/app/api/admin/stripe-sandbox/import-inbox/route.ts",
@@ -507,7 +507,7 @@
     },
     {
       "path": "src/app/api/admin/stripe-sandbox/reconcile/route.ts",
-      "sha256": "3401b2908301be77462cb39c2ae3b697af7b2d86789ca16ab6a77043775b435d"
+      "sha256": "67d1c00843aedea259883900b8c45f1931fce0d0d103460cbc78119c82d7605d"
     },
     {
       "path": "src/app/api/applications/preconsent/route.ts",
@@ -639,7 +639,7 @@
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/card/change/route.ts",
-      "sha256": "2496fa73686924ab8de677dbfa59530c1a0c6018a921040d3cd04ae10971b6a6"
+      "sha256": "947304467497e0374bbe39abda0f361dbae1e45f57760aa12125aa6d106cb400"
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/card/route.ts",
@@ -699,7 +699,7 @@
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/stripe-payment/route.ts",
-      "sha256": "31e0365138d0b54b4b880e2eaf3059d2fcffa8d32733ff2973b9e3ea10457d69"
+      "sha256": "fc60f462403c4e6f0c03d964d82df8944e611c59f8735d0bcbc183748e99a8f5"
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/support/route.ts",
@@ -767,7 +767,7 @@
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/[section]/page.tsx",
-      "sha256": "63b51be605d2e4f72635238287595d3c14037f312caf4fc595affaf378d021c7"
+      "sha256": "d8c32fa918ac1633d4a00d66f864df6934528359fcc56ff1af75b52190173bad"
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/layout.tsx",
@@ -1119,7 +1119,7 @@
     },
     {
       "path": "src/components/admin/operator/DocumentArchiveStatus.tsx",
-      "sha256": "62bb13a62713e5af09df567677e4b7925e4f3a3dc365c929f695ce0fc2e494bb"
+      "sha256": "572dc28b04ab88c7c955cf76bbcf36e90f2c5c8a8cf4e0395d8777e2afeef54c"
     },
     {
       "path": "src/components/admin/operator/MediaMigrationPanel.tsx",
@@ -1155,7 +1155,7 @@
     },
     {
       "path": "src/components/admin/operator/StripeInboxImportControl.tsx",
-      "sha256": "be2f1f6fca4a08b0d9cd31795c9aa5d172c5fd0aa6fc35688c9ff6f22d3dde30"
+      "sha256": "5882c3fef34cc7f045f363e39693de120c92a99f9e659f34bbf4224f917f92e2"
     },
     {
       "path": "src/components/admin/PageHeader.tsx",
@@ -2687,7 +2687,7 @@
     },
     {
       "path": "src/lib/service-ledger/stripe-autopay-v1.ts",
-      "sha256": "773e4a2eb553d273f4ed3f0dad9b284bbeb046de3c5295e2f59cbd9439230b8b"
+      "sha256": "eec88fc6dec1a844bd01ab37174e05c3b2566c0459dfb3544382d8791eb8d855"
     },
     {
       "path": "src/lib/service-ledger/stripe-cost-import-v1.ts",
@@ -2707,11 +2707,11 @@
     },
     {
       "path": "src/lib/service-ledger/stripe-reconcile-worker-v1.ts",
-      "sha256": "9363a21c5455031803a7969898be0e0c4255fb07faec6512ae64d33592501021"
+      "sha256": "10f0418b4f1508f7f7557021310d3b0ac766838e10d42d75b4b3e00d4c9ae9e0"
     },
     {
       "path": "src/lib/service-ledger/stripe-sandbox-config.ts",
-      "sha256": "ed4ae1d232dc098d3fb3a90015db56c668ff20a5e6f3decf7e98cf3ab3e98e80"
+      "sha256": "2016036d59bdf90ac73dff1a607af63509f15f4cebb11b8756c04ba32bc04315"
     },
     {
       "path": "src/lib/service-ledger/stripe-sandbox-events.ts",
@@ -3188,6 +3188,18 @@
     {
       "path": "supabase/proposals/service-owner-recontract-publication-v1-preview.sql",
       "sha256": "d7f4a203d5bed6896966b78a66ab98591003813f25e863a50faac354bb138a5b"
+    },
+    {
+      "path": "src/components/admin/operator/Stage4StripeControls.tsx",
+      "sha256": "5a89efc66e6b8a7e487c9f375f5189c65271bfa3965103ff5d9dcf09dde0705b"
+    },
+    {
+      "path": "src/lib/service-ledger/stage4-stripe-reservation.ts",
+      "sha256": "2bab370ba8e28d8409b7b3b7b53b48e77a71792f73067144620144146ca019fe"
+    },
+    {
+      "path": "supabase/proposals/service-stripe-autopay-due-stage4-preview.sql",
+      "sha256": "a53a91296b10a284ac82d6ac9ea0271e7cca0172a6ce8026400bd643ea60e15e"
     }
   ]
 }

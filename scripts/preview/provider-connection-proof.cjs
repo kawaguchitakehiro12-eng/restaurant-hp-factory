@@ -24,6 +24,7 @@ async function verifyProviderConnection(env,fetcher=fetch,clock=Date.now){
  if(branch===integrated){
   verifyIntegratedProfile(env);
   const stage=env.SAKUPAGE_INTEGRATED_STAGE;
+  if(env.STRIPE_SANDBOX_INBOX_IMPORT_ENABLED==='true')await verifyInbox(env.STRIPE_INBOX_READ_SECRET,fetcher,clock);
   if(stage==='editor-media'||stage==='editor-media-stripe')await verifyEditorMedia(env,fetcher,clock);
   if(env.SALES_DOCUMENT_ORIGINALS_ENABLED==='true'){
    if(stage!=='editor-media-stripe'||env.SALES_DOCUMENT_ORIGINALS_BRANCH!==integrated)throw Error('PREVIEW_DOCUMENT_CONFIGURATION');

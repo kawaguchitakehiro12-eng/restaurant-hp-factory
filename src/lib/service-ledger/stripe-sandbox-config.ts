@@ -7,14 +7,16 @@ export const isStripeSandboxFixture=(siteId:unknown)=>typeof siteId==='string'&&
 
 export function isStripeApplicationFixture(siteId:unknown,env:NodeJS.ProcessEnv=process.env){
  return env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'
-  ?siteId==='synthetic-stripe-notice-qa-20261207'
+  ?siteId===integratedStage4StripeSite
   :isStripeSandboxFixture(siteId);
 }
 
 // Receipt import does not need the payment, dispatch, or reconciliation switches.
 export function readStripeInboxImportConfig(env:NodeJS.ProcessEnv=process.env){
  if(env.STRIPE_SANDBOX_INBOX_IMPORT_ENABLED!=='true'||
-  env.VERCEL_ENV!=='preview'||env.VERCEL_GIT_COMMIT_REF!==STRIPE_SANDBOX_PREVIEW_BRANCH||
+  env.VERCEL_ENV!=='preview'||(env.VERCEL_GIT_COMMIT_REF!==STRIPE_SANDBOX_PREVIEW_BRANCH&&
+   !(env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&env.STRIPE_SANDBOX_STAGE4_ENABLED==='true'&&
+    env.SAKUPAGE_INTEGRATED_STAGE==='editor-media-stripe'&&ledgerPreviewEnabled(env)))||
   env.NEXT_PUBLIC_SUPABASE_URL!=='https://mesexqltlpybptifwsox.supabase.co')return null;
  const accountId=env.STRIPE_TEST_ACCOUNT_ID,secret=env.STRIPE_INBOX_READ_SECRET;
  if(!accountId||!/^acct_[A-Za-z0-9]{1,95}$/.test(accountId)||!secret||secret.length<32)return null;
@@ -53,6 +55,37 @@ export function readStripeSandboxApplicationConfig(env:NodeJS.ProcessEnv=process
   return readStripeTestCredentials(env);
  }
  return readStripeSandboxConfig(env);
+}
+
+/** Stage 4 may operate only on the already-enrolled synthetic Stripe fixture. */
+function readStripeSandboxSiteConfig(siteId:string,env:NodeJS.ProcessEnv){
+ if(env.VERCEL_GIT_COMMIT_REF!=='verify/integrated-service-20261206')return readStripeSandboxConfig(env);
+ if(env.STRIPE_SANDBOX_STAGE4_ENABLED!=='true'||env.SAKUPAGE_INTEGRATED_STAGE!=='editor-media-stripe'||
+  env.STRIPE_SANDBOX_INTEGRATED_ENABLED!=='true'||env.STRIPE_SANDBOX_ENABLED!=='true'||
+  !ledgerPreviewEnabled(env)||!isStripeApplicationFixture(siteId,env))return null;
+ return readStripeTestCredentials(env);
+}
+
+export function readStripeSandboxCardChangeConfig(siteId:string,env:NodeJS.ProcessEnv=process.env){
+ if(env.STRIPE_SANDBOX_CARD_CHANGE_ENABLED!=='true'||!isStripeSandboxFixture(siteId))return null;
+ return readStripeSandboxSiteConfig(siteId,env);
+}
+
+export function readStripeSandboxCustomerPaymentConfig(siteId:string,env:NodeJS.ProcessEnv=process.env){
+ const resultPath=env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'
+  ?Boolean(readStripeInboxImportConfig(env))&&env.STRIPE_SANDBOX_RECONCILE_ENABLED==='true'
+  :env.STRIPE_SANDBOX_WEBHOOK_ENABLED==='true'&&env.STRIPE_SANDBOX_RECONCILE_WORKER_ENABLED==='true';
+ if(env.STRIPE_SANDBOX_CUSTOMER_PAYMENT_ENABLED!=='true'||!resultPath||env.STRIPE_SANDBOX_DISPATCH_ENABLED!=='true'||
+  !isStripeSandboxFixture(siteId))return null;
+ return readStripeSandboxSiteConfig(siteId,env);
+}
+
+export const integratedStage4StripeSite='synthetic-stripe-notice-qa-20261207';
+
+export function readStripeSandboxOwnerDispatchConfig(env:NodeJS.ProcessEnv=process.env){
+ if(env.VERCEL_GIT_COMMIT_REF!=='verify/integrated-service-20261206')return readStripeSandboxDispatchConfig(env);
+ if(env.STRIPE_SANDBOX_DISPATCH_ENABLED!=='true')return null;
+ return readStripeSandboxSiteConfig(integratedStage4StripeSite,env);
 }
 
 export function readStripeSandboxDispatchConfig(env:NodeJS.ProcessEnv=process.env){

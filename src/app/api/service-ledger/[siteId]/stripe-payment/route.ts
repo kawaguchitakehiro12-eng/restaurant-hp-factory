@@ -1,7 +1,7 @@
 import {OperatorInputError,readOperatorJson} from '@/lib/api/operator-input';
 import {CustomerAccessError} from '@/lib/customer/server';
 import {requireLedgerHpAccess} from '@/lib/service-ledger/server';
-import {readStripeSandboxDispatchConfig} from '@/lib/service-ledger/stripe-sandbox-config';
+import {readStripeSandboxCustomerPaymentConfig} from '@/lib/service-ledger/stripe-sandbox-config';
 import {StripeTestPayments} from '@/lib/service-ledger/stripe-test';
 import {createStripeTestHttpV1} from '@/lib/service-ledger/stripe-test-http-v1';
 import {STRIPE_TEST_API_VERSION} from '@/lib/service-ledger/stripe-test-http';
@@ -12,13 +12,10 @@ const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cach
 const providerStates=['requires_action','requires_confirmation','requires_payment_method','processing','succeeded'];
 
 export async function POST(request:Request,{params}:{params:Promise<{siteId:string}>}){
- if(process.env.STRIPE_SANDBOX_CUSTOMER_PAYMENT_ENABLED!=='true'||process.env.STRIPE_SANDBOX_WEBHOOK_ENABLED!=='true'||
-  process.env.STRIPE_SANDBOX_RECONCILE_WORKER_ENABLED!=='true')return reply({outcome:'disabled'},503);
  try{
-  const config=readStripeSandboxDispatchConfig();
-  if(!config)return reply({outcome:'disabled'},503);
   const {siteId}=await params;
-  if(!/^synthetic-stripe-[a-z0-9-]{1,80}$/.test(siteId))return reply({outcome:'disabled'},503);
+  const config=readStripeSandboxCustomerPaymentConfig(siteId);
+  if(!config)return reply({outcome:'disabled'},503);
   const {action,invoiceId,attemptId,revision,...extra}=await readOperatorJson(request,500);
   if(Object.keys(extra).length||!supportUuid(invoiceId)||
    !(action==='start'&&supportUuid(attemptId)&&typeof revision==='number'&&Number.isSafeInteger(revision)&&revision>0||

@@ -11,6 +11,7 @@ import {customerPublicationPreviewEnabled,ledgerPreviewEnabled,publishedVersionP
 import {CustomerTemporaryPublication} from '@/components/customer/CustomerTemporaryPublication';
 import {CustomerDomainProgress} from '@/components/customer/CustomerDomainProgress';
 import {productPublicationIssues} from '@/lib/stores/hp-product';
+import {readStripeSandboxCardChangeConfig,readStripeSandboxCustomerPaymentConfig} from '@/lib/service-ledger/stripe-sandbox-config';
 export default async function Page({params}:{params:Promise<{slug:string;section:string}>}){
  const user=await requireCustomerUser(),{slug,section}=await params,site=await getCustomerSite(user.id,slug),a=customerAccess(site);
  const canManagePublication=a.edit&&!a.paused&&customerPublicationPreviewEnabled(site.id);
@@ -28,8 +29,8 @@ export default async function Page({params}:{params:Promise<{slug:string;section
   <Link href={customerSitePath(slug,'support')}>この店舗のお問い合わせ</Link></>;
  if(section==='support'&&ledgerPreviewEnabled())return <ServiceSupport key={site.id} siteId={site.id}/>;
  if((section==='contract'||section==='payments')&&ledgerPreviewEnabled()){
-  const sandboxArrears=process.env.STRIPE_SANDBOX_CUSTOMER_PAYMENT_ENABLED==='true'&&/^synthetic-stripe-[a-z0-9-]{1,80}$/.test(site.id);
-  const sandboxCardChange=process.env.STRIPE_SANDBOX_CARD_CHANGE_ENABLED==='true'&&/^synthetic-stripe-[a-z0-9-]{1,80}$/.test(site.id);
+  const sandboxArrears=Boolean(readStripeSandboxCustomerPaymentConfig(site.id));
+  const sandboxCardChange=Boolean(readStripeSandboxCardChangeConfig(site.id));
   return <>{section==='payments'&&sandboxArrears&&<PaymentMaintenanceNotice operation="新規支払い"/>}
    <CustomerLedger key={site.id+section} siteId={site.id} title={site.name} section={section} sandboxArrears={sandboxArrears} sandboxCardChange={sandboxCardChange}/></>;
  }

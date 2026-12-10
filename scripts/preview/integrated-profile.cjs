@@ -22,9 +22,16 @@ const disabled=[
 function verifyIntegratedProfile(env){
  const stage=env.SAKUPAGE_INTEGRATED_STAGE;
  const stripe=stage==='editor-media-stripe';
+ const stage4=stripe&&env.STRIPE_SANDBOX_STAGE4_ENABLED==='true';
  const initialDisabled=[...disabled,'STRIPE_SANDBOX_INTEGRATED_ENABLED','STRIPE_SANDBOX_CARD_CHANGE_ENABLED',
-  'STRIPE_SANDBOX_WEBHOOK_ENABLED','STRIPE_SANDBOX_CUSTOMER_PAYMENT_ENABLED','STRIPE_SANDBOX_RECONCILE_WORKER_ENABLED'];
+  'STRIPE_SANDBOX_WEBHOOK_ENABLED','STRIPE_SANDBOX_RECONCILE_ENABLED','STRIPE_SANDBOX_CUSTOMER_PAYMENT_ENABLED','STRIPE_SANDBOX_RECONCILE_WORKER_ENABLED','STRIPE_SANDBOX_STAGE4_ENABLED'];
  const permitted=new Set(stripe?['STRIPE_SANDBOX_ENABLED','STRIPE_SANDBOX_INTEGRATED_ENABLED','STRIPE_SANDBOX_APPLICATION_ENABLED']:[]);
+ if(stage4){
+  permitted.add('STRIPE_SANDBOX_STAGE4_ENABLED');
+  permitted.add('STRIPE_SANDBOX_CARD_CHANGE_ENABLED');
+  for(const key of ['STRIPE_SANDBOX_INBOX_IMPORT_ENABLED','STRIPE_SANDBOX_DISPATCH_ENABLED',
+   'STRIPE_SANDBOX_RECONCILE_ENABLED','STRIPE_SANDBOX_CUSTOMER_PAYMENT_ENABLED'])permitted.add(key);
+ }
  if(env.VERCEL_ENV!=='preview'||env.VERCEL_GIT_COMMIT_REF!==branch||
   Object.entries(required).some(([key,value])=>env[key]!==value)||
   initialDisabled.some(key=>!permitted.has(key)&&env[key]&&env[key]!=='false')||
@@ -32,11 +39,16 @@ function verifyIntegratedProfile(env){
   (env.CUSTOMER_EMAIL_CHANGE_PREVIEW_SEND_ENABLED&&env.CUSTOMER_EMAIL_CHANGE_PREVIEW_SEND_ENABLED!=='false')){
   throw Error('VERIFY_INTEGRATED_PREVIEW_CONFIGURATION');
  }
- if(stripe&&([...permitted].some(key=>env[key]!=='true')||
+ if(stripe&&(['STRIPE_SANDBOX_ENABLED','STRIPE_SANDBOX_INTEGRATED_ENABLED','STRIPE_SANDBOX_APPLICATION_ENABLED'].some(key=>env[key]!=='true')||
   env.SALES_APPLICATION_PRECONSENT_ENABLED!=='true'||
   !/^(sk|rk)_test_[A-Za-z0-9]+$/.test(env.STRIPE_TEST_SECRET_KEY??'')||
   !/^pk_test_[A-Za-z0-9]+$/.test(env.NEXT_PUBLIC_STRIPE_TEST_PUBLISHABLE_KEY??'')||
   !/^acct_[A-Za-z0-9]+$/.test(env.STRIPE_TEST_ACCOUNT_ID??'')))throw Error('VERIFY_INTEGRATED_STRIPE_CONFIGURATION');
+ if(stage4&&env.STRIPE_SANDBOX_INBOX_IMPORT_ENABLED==='true'&&
+  (env.STRIPE_INBOX_READ_SECRET??'').length<32)throw Error('VERIFY_INTEGRATED_STRIPE_CONFIGURATION');
+ if(stage4&&['STRIPE_SANDBOX_DISPATCH_ENABLED','STRIPE_SANDBOX_RECONCILE_ENABLED','STRIPE_SANDBOX_CUSTOMER_PAYMENT_ENABLED']
+  .some(key=>env[key]==='true')&&['STRIPE_SANDBOX_INBOX_IMPORT_ENABLED','STRIPE_SANDBOX_DISPATCH_ENABLED',
+   'STRIPE_SANDBOX_RECONCILE_ENABLED'].some(key=>env[key]!=='true'))throw Error('VERIFY_INTEGRATED_STRIPE_CONFIGURATION');
  const imageOperations=env.MEDIA_EDITOR_BACKUP_ENABLED==='true'||env.MEDIA_EDITOR_RETIREMENT_ENABLED==='true';
  if(stage===undefined){
   if(imageOperations||env.MEDIA_EDITOR_PREVIEW_ENABLED==='true'||env.MEDIA_EDITOR_PUBLIC_ENABLED==='true'||

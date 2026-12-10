@@ -15,10 +15,10 @@ function reservationId(job:Job){
 }
 
 /** Bounded test-only scheduling; financial results are applied separately from dispatch. */
-export async function runStripeAutopayV1(db:Db,actorId:string,dispatch:(id:string)=>Promise<{outcome:string}>){
+export async function runStripeAutopayV1(db:Db,actorId:string,dispatch:(id:string)=>Promise<{outcome:string}>,stage4Fixture=false){
  if(!supportUuid(actorId))throw Error('STRIPE_AUTOPAY_ACTOR');
  const counts={submitted:0,blocked:0,review:0};
- const {data,error}=await db.rpc('sales_stripe_autopay_due_v1',{p_actor:actorId});
+ const {data,error}=await db.rpc(stage4Fixture?'sales_stripe_autopay_due_stage4_v1':'sales_stripe_autopay_due_v1',{p_actor:actorId});
  if(error||!Array.isArray(data)||data.length>5||!data.every(isJob)||new Set(data.map(row=>row.invoiceId)).size!==data.length){
   throw Error('STRIPE_AUTOPAY_DISCOVERY');
  }

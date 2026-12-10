@@ -4,7 +4,7 @@ import {CardChangeCoordinator} from '@/lib/service-ledger/card-change-coordinato
 import {createCardChangeRepository} from '@/lib/service-ledger/card-change-repository';
 import {maintenanceStartBlocked} from '@/lib/service-ledger/maintenance-v1';
 import {requireLedgerHpAccess} from '@/lib/service-ledger/server';
-import {isStripeSandboxFixture,readStripeSandboxConfig} from '@/lib/service-ledger/stripe-sandbox-config';
+import {readStripeSandboxCardChangeConfig} from '@/lib/service-ledger/stripe-sandbox-config';
 import {StripeTestPayments} from '@/lib/service-ledger/stripe-test';
 import {STRIPE_TEST_API_VERSION} from '@/lib/service-ledger/stripe-test-http';
 import {createStripeTestHttpV1} from '@/lib/service-ledger/stripe-test-http-v1';
@@ -17,8 +17,7 @@ const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{
 export async function POST(request:Request,{params}:{params:Promise<{siteId:string}>}){
  try{
   const {siteId}=await params;
-  if(process.env.STRIPE_SANDBOX_CARD_CHANGE_ENABLED!=='true'||!isStripeSandboxFixture(siteId))return reply({state:'disabled'},503);
-  const config=readStripeSandboxConfig();
+  const config=readStripeSandboxCardChangeConfig(siteId);
   if(!config)return reply({state:'disabled'},503);
   const {action,requestId,...extra}=await readOperatorJson(request,256);
   if(Object.keys(extra).length||!supportUuid(requestId)||(action!=='start'&&action!=='resume'&&action!=='verify')){

@@ -7,13 +7,18 @@ type Provider=Parameters<typeof reconcileStripePaymentSuccessV1>[1]&Parameters<t
 type Scope={actorId:string;accountId:string};
 export const stripeEventIdV1=(value:unknown):value is string=>typeof value==='string'&&/^evt_[A-Za-z0-9]{1,96}$/.test(value);
 
-export async function reconcileStripeInboxEventV1(db:Db,stripe:Provider,scope:Scope,eventId:string){
+export async function reconcileStripeInboxEventV1(db:Db,stripe:Provider,scope:Scope,eventId:string,approveBinding?:(operation:"payment"|"refund",id:string)=>Promise<boolean>){
  const {data,error}=await db.rpc('sales_stripe_reconcile_context_v1',{p_actor:scope.actorId,p_account:scope.accountId,p_event:eventId});
  if(error)throw Error('STRIPE_RECONCILE_CONTEXT_UNAVAILABLE');
  const context=data as {eventId:string;type:string;objectId:string;binding:
   (Omit<Parameters<typeof reconcileStripeRefundV1>[2],keyof Scope>&{operation:'refund'})|
   (Omit<Parameters<typeof reconcileStripePaymentSuccessV1>[2],keyof Scope>&{operation:'payment'})}|null;
  if(!context||context.eventId!==eventId||!context.binding)return {outcome:'unbound' as const};
+ if(approveBinding){
+  const binding=context.binding;
+  const id=binding.operation==='payment'?binding.attemptId:binding.operation==='refund'?binding.refundId:null;
+  if(!id||!await approveBinding(binding.operation,id))return {outcome:'unbound' as const};
+ }
  const event={eventId,type:context.type,objectId:context.objectId};
  if(context.binding.operation==='refund')return reconcileStripeRefundV1(db,stripe,{...context.binding,...scope},event);
  if(context.binding.operation!=='payment')return {outcome:'review' as const};
