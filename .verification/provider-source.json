@@ -311,7 +311,7 @@
     },
     {
       "path": "src/app/admin/applications/[siteId]/page.tsx",
-      "sha256": "1b4b0c84f1f347ff0afb14e2419deccaccadcb2704855abe83a91560cca278e5"
+      "sha256": "83bd2aa768b9ff1b98867052bd6b30a09eaaba2dbd2da9cea31745f96f30affd"
     },
     {
       "path": "src/app/admin/arrears/page.tsx",
@@ -1055,7 +1055,7 @@
     },
     {
       "path": "src/components/admin/operator/ApplicationLinks.tsx",
-      "sha256": "bac2b303e8d12da9e7f16d14a1aa6cd3c67cd7478baa4e92040e3db1686763b2"
+      "sha256": "383b0290ea6d601bffa770428d39d9abc7cea8b3aff33981238ba61c1557b3a9"
     },
     {
       "path": "src/components/admin/operator/BillingManager.tsx",
