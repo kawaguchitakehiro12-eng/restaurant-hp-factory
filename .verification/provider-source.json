@@ -371,7 +371,7 @@
     },
     {
       "path": "src/app/admin/sites/page.tsx",
-      "sha256": "6b7f393515f5079bda1568c5979a3df1da89a41e96aa9c0bb7ab622e1195bfae"
+      "sha256": "b7f8fd4871df6be82ec16c9ed5cf62d9901653ba37938f5d077872ea98b6accd"
     },
     {
       "path": "src/app/admin/stores/page.tsx",
@@ -495,7 +495,7 @@
     },
     {
       "path": "src/app/api/admin/sites/[id]/visibility/route.ts",
-      "sha256": "b8d9c0c30dbbff75ced98b5c1f0f9c11d3d63a5f96f54aff3a2585c481dbfaab"
+      "sha256": "d5815aa52ebcedc1e73e174e933a46af6f28021faed88a8818a5cfef1180af66"
     },
     {
       "path": "src/app/api/admin/stripe-sandbox/dispatch/route.ts",
@@ -2547,7 +2547,7 @@
     },
     {
       "path": "src/lib/service-ledger/config.ts",
-      "sha256": "d62b3549e95bd0c602bf3a1a3ef77043b2750a972420bf4572493104b46508ec"
+      "sha256": "18ccf6fdb86f533ec6d41342bba8398116d2611fd242f05c48fa2b74be300276"
     },
     {
       "path": "src/lib/service-ledger/content-retention-v1.ts",

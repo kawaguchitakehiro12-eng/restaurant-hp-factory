@@ -7,7 +7,7 @@ import { getDemoSiteRepository } from "@/lib/repositories";
 import { createAdminDbClient } from "@/lib/supabase/admin";
 import { parseCustomerContent } from "@/lib/customer/validation";
 import { ensureDemoContent } from "@/types/demo-content";
-import { arrearsOperationsPreviewEnabled,publishedVersionPreviewEnabled } from "@/lib/service-ledger/config";
+import { arrearsOperationsPreviewEnabled,publishedVersionPreviewEnabled,stage3RecontractFixtureId } from "@/lib/service-ledger/config";
 const headers={"Cache-Control":"private, no-store"};
 export async function POST(request:Request,{params}:{params:Promise<{id:string}>}){
  const denied=await requireOperatorApi();if(denied)return denied;
@@ -15,7 +15,7 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
   const body=await readOperatorJson(request,2048);
   if(body.action==='restore-recontract'){
    const {id}=await params;
-   if(id!=='synthetic-stripe-notice-qa-20261207'||!publishedVersionPreviewEnabled(id))return NextResponse.json({error:'この店舗では復元操作を利用できません。'},{status:403,headers});
+   if(id!==stage3RecontractFixtureId||!publishedVersionPreviewEnabled(id))return NextResponse.json({error:'この店舗では復元操作を利用できません。'},{status:403,headers});
    if(Object.keys(body).some(k=>!['action','contentRevision'].includes(k))||typeof body.contentRevision!=='string'||!/^\d{4}-\d{2}-\d{2}T/.test(body.contentRevision)||!Number.isFinite(Date.parse(body.contentRevision)))throw new OperatorInputError('保存済みの内容を確認してから操作してください。');
    const fresh=await requireFreshLedgerOwner();
    const {data,error}=await fresh.db.rpc('sales_owner_recontract_publish_v1',{
