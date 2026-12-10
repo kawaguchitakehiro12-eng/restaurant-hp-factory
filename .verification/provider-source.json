@@ -495,7 +495,7 @@
     },
     {
       "path": "src/app/api/admin/sites/[id]/visibility/route.ts",
-      "sha256": "8baae4ae20d6a6a279d4f93b394730849b77125f7772c83d2278ad659e2d1020"
+      "sha256": "5e5f52bfaffd5abd73274f630e59faf08de7daa7ac3aecf5a1fc3967c0386391"
     },
     {
       "path": "src/app/api/admin/stripe-sandbox/dispatch/route.ts",
