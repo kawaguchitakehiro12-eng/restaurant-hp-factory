@@ -571,7 +571,7 @@
     },
     {
       "path": "src/app/api/demo-sites/route.ts",
-      "sha256": "b19516e5ae62052e152e5dcbeb6bfcb89828a535c847a4a590382cc78a4e0836"
+      "sha256": "d60aee31d1543758349aa58b368c6540fbea8a570cbdfb32a38ca670ac944be3"
     },
     {
       "path": "src/app/api/guest-support/route.ts",

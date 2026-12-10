@@ -8,19 +8,20 @@ import { requireSupabaseAdmin } from "@/lib/api/supabase-route";
 import { requireOperatorApi } from "@/lib/auth/operator";
 import { getDemoSiteRepository } from "@/lib/repositories";
 
-export async function GET(request?:Request) {
+export async function GET(request:Request) {
   const denied = await requireOperatorApi();
   if (denied) return denied;
   const blocked = requireSupabaseAdmin();
   if (blocked) return blocked;
 
   try {
-    const offset=request?new URL(request.url).searchParams.get('offset'):null;
+    const query=new URL(request.url).searchParams;
+    const offset=query.get('offset');
     const repository=getDemoSiteRepository();
     if(offset!==null){
       if(!/^(0|[1-9][0-9]{0,5})$/.test(offset))return NextResponse.json({error:'一覧ページが不正です。'},{status:400});
       if(!repository.listPage)return NextResponse.json({error:'一覧の分割取得を利用できません。'},{status:503});
-      return NextResponse.json(await repository.listPage(Number(offset),request?new URL(request.url).searchParams.get('summary')==='1':false),{headers:{'Cache-Control':'no-store'}});
+      return NextResponse.json(await repository.listPage(Number(offset),query.get('summary')==='1'),{headers:{'Cache-Control':'no-store'}});
     }
     const sites = await repository.list();
     return NextResponse.json(sites);
