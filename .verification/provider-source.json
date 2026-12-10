@@ -371,7 +371,7 @@
     },
     {
       "path": "src/app/admin/sites/page.tsx",
-      "sha256": "5b611fa1df82763a98b75699d0c11312c55c506bb165be8aaa1956f6764dffca"
+      "sha256": "6b7f393515f5079bda1568c5979a3df1da89a41e96aa9c0bb7ab622e1195bfae"
     },
     {
       "path": "src/app/admin/stores/page.tsx",
@@ -495,7 +495,7 @@
     },
     {
       "path": "src/app/api/admin/sites/[id]/visibility/route.ts",
-      "sha256": "5e5f52bfaffd5abd73274f630e59faf08de7daa7ac3aecf5a1fc3967c0386391"
+      "sha256": "b8d9c0c30dbbff75ced98b5c1f0f9c11d3d63a5f96f54aff3a2585c481dbfaab"
     },
     {
       "path": "src/app/api/admin/stripe-sandbox/dispatch/route.ts",
@@ -1151,7 +1151,7 @@
     },
     {
       "path": "src/components/admin/operator/SiteVisibilityManager.tsx",
-      "sha256": "cee2ca8b5012f904d0234e366ec610faed6a2d54c9c921d4947c9f0dce04bd0c"
+      "sha256": "0bf50c874712005e741cd528d130176acd4242791f453ec70de38288db3589a7"
     },
     {
       "path": "src/components/admin/operator/StripeInboxImportControl.tsx",
@@ -3180,6 +3180,14 @@
     {
       "path": "supabase/proposals/service-document-archive-stage3-claim-preview.sql",
       "sha256": "4975ff26737962060829b05eea08d3c337c87e0de765c17eb47f479cc7bebe02"
+    },
+    {
+      "path": "supabase/proposals/service-recontract-restore-eligibility-v1-preview.sql",
+      "sha256": "62eb8653c39993e3de23bfcd66c4f785dada8f9fb8dae95d3f5f228bdbdbd38b"
+    },
+    {
+      "path": "supabase/proposals/service-owner-recontract-publication-v1-preview.sql",
+      "sha256": "eb8f12acedd2f34451627d8bb33702aad3542e72299d06eab8ff7a1f8246b6f6"
     }
   ]
 }
