@@ -54,3 +54,20 @@ test('new customer and scheduled payments refuse non-card methods before creatin
  await assert.rejects(client.charge(input),/CARD_NOT_VERIFIED/);
  assert.deepEqual(seen,Array.from({length:2},()=>({method:'GET',path:'/v1/payment_methods/'+input.method})));
 });
+
+test('a verified manual card authentication failure can be reconciled as retryable',async()=>{
+ const {reconcileStripePaymentFailureV1}=load('src/lib/service-ledger/stripe-payment-reconcile-v1.ts');
+ const calls=[];
+ const db={rpc:async(name,args)=>{calls.push({name,args});return {data:{saved:true},error:null};}};
+ const binding={...input,actorId:attemptId,accountId:'acct_fixture'};
+ const event={eventId:'evt_fixture1',type:'payment_intent.payment_failed',objectId:'pi_fixture'};
+ const failed={...bound,status:'requires_payment_method',amount_received:0,
+  last_payment_error:{type:'card_error',code:'payment_intent_authentication_failure'}};
+ const result=await reconcileStripePaymentFailureV1(db,{retrievePaymentIntent:async()=>failed},binding,event);
+ assert.equal(result.outcome,'saved');
+ assert.equal(calls[0].name,'sales_apply_stripe_payment_failure_v1');
+ assert.equal(calls[0].args.p_retryable,true);
+ const unverified=await reconcileStripePaymentFailureV1(db,{retrievePaymentIntent:async()=>({...failed,confirmation_method:'automatic'})},binding,event);
+ assert.equal(unverified.outcome,'review');
+ assert.equal(calls.length,1);
+});

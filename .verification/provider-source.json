@@ -699,7 +699,7 @@
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/stripe-payment/route.ts",
-      "sha256": "fc60f462403c4e6f0c03d964d82df8944e611c59f8735d0bcbc183748e99a8f5"
+      "sha256": "70e815f17aa8723e777f0b72dd8136f106de23b5a9fb2466ab8b3628be372375"
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/support/route.ts",
@@ -1319,7 +1319,7 @@
     },
     {
       "path": "src/components/customer/SandboxArrearsPayment.tsx",
-      "sha256": "e58f4557fccc9c6a8edb2dbb69b3b88cbe6da878e5b7b9b8e163eec7d17b9aa5"
+      "sha256": "cca59ff786c998c569f2bd89c9d779860dfe8e4f2afdf2c255a0b1c7ed089225"
     },
     {
       "path": "src/components/customer/SandboxCardChange.tsx",
@@ -2703,7 +2703,7 @@
     },
     {
       "path": "src/lib/service-ledger/stripe-payment-reconcile-v1.ts",
-      "sha256": "7ca506b393b97a06871590e97f3eee7b55e71c1ead4ecb37c813bbecc467b841"
+      "sha256": "f86465cda215c4a2e3c7e012d89714550a3fa277b4ca1a4591913287d35db947"
     },
     {
       "path": "src/lib/service-ledger/stripe-reconcile-worker-v1.ts",
@@ -3067,7 +3067,7 @@
     },
     {
       "path": "tests/stripe-customer-payment-v1.test.cjs",
-      "sha256": "3cada76f3dc4e83c14b614199fbea9911b0047e27bdceee08174d3d32ad5add1"
+      "sha256": "f456699716a3180a5a540658fe6c85af25236644e181b9d65510049fcdc2cfa7"
     },
     {
       "path": "tests/stripe-inbox-import-route.test.cjs",

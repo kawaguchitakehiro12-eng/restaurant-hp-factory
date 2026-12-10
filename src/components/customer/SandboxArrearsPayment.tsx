@@ -35,7 +35,7 @@ export function SandboxArrearsPayment({siteId,invoice,refresh}:{siteId:string;in
     const stripe=(window as Window&{Stripe?:(key:string)=>BrowserStripe|null}).Stripe?.(result.publishableKey);
     if(!stripe)throw Error();
     const action=await stripe.handleCardAction(result.clientSecret);
-    if(action.error){setMessage('本人認証を完了できませんでした。結果確認から同じお支払いを再開できます。');return;}
+    if(action.error){setMessage('本人認証を完了できませんでした。支払い結果を確認してください。認証を続けられる場合は、同じ支払いを再開します。');return;}
     result=await send({action:'resume',attemptId:result.attemptId});
    }
    await refresh().catch(()=>{});
@@ -43,6 +43,10 @@ export function SandboxArrearsPayment({siteId,invoice,refresh}:{siteId:string;in
    if(result.outcome==='failed'||result.outcome==='blocked'||result.outcome==='none'||result.outcome==='conflict'){
     setAttempt(null);
     setMessage('支払い状況または登録カードを確認してください。');
+    return;
+   }
+   if(result.outcome==='awaiting_failure_reconciliation'){
+    setMessage('決済を完了できませんでした。重複を防ぐため、結果の反映後にお支払いをやり直せます。');
     return;
    }
    setMessage(result.outcome==='disabled'?'支払い機能は準備中です。':'支払い結果を確認中です。時間をおいて結果を確認してください。');

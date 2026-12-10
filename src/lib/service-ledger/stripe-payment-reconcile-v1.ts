@@ -31,11 +31,12 @@ export async function reconcileStripePaymentFailureV1(db:Db,stripe:Pick<StripeTe
   if(intent.status!=='requires_payment_method'||intent.amount_received!==0||error?.type!=='card_error'){
    return{outcome:'review' as const};
   }
-  const code=error.decline_code??error.code;
-  if(typeof code!=='string'||(!retryableDeclines.has(code)&&!nonRetryableDeclines.has(code)))return{outcome:'review' as const};
+  const authenticationFailed=intent.confirmation_method==='manual'&&error.code==='payment_intent_authentication_failure';
+  const code=authenticationFailed?'payment_intent_authentication_failure':error.decline_code??error.code;
+  if(typeof code!=='string'||(!authenticationFailed&&!retryableDeclines.has(code)&&!nonRetryableDeclines.has(code)))return{outcome:'review' as const};
   const result=await db.rpc('sales_apply_stripe_payment_failure_v1',{
    p_actor:binding.actorId,p_account:binding.accountId,p_event:event.eventId,p_attempt:binding.attemptId,p_intent:event.objectId,
-   p_customer:binding.customer,p_amount:binding.amountYen,p_retryable:retryableDeclines.has(code),
+   p_customer:binding.customer,p_amount:binding.amountYen,p_retryable:authenticationFailed||retryableDeclines.has(code),
   });
   return outcomeFromReceipt(result);
  }catch{return{outcome:'unknown' as const};}

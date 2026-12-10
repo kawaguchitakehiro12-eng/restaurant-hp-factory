@@ -47,7 +47,7 @@ export async function POST(request:Request,{params}:{params:Promise<{siteId:stri
   if(intent.status==='requires_action'&&typeof intent.client_secret==='string'&&intent.client_secret.startsWith(data.intentId+'_secret_')){
    return reply({outcome:'requires_action',attemptId:data.attemptId,clientSecret:intent.client_secret,publishableKey:config.publishableKey});
   }
-  return reply({outcome:'awaiting_ledger',attemptId:data.attemptId});
+  return reply({outcome:intent.status==='requires_payment_method'?'awaiting_failure_reconciliation':'awaiting_ledger',attemptId:data.attemptId});
  }catch(error){
   return reply({outcome:'unknown'},error instanceof CustomerAccessError||error instanceof OperatorInputError?error.status:503);
  }
