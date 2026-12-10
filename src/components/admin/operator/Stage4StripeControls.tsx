@@ -24,7 +24,7 @@ export function Stage4StripeControls(){
   setBusy(true);
   setResult('');
   try{
-   const input=action==='reconcile'?{eventId:eventId.trim()}:
+   const input=action==='reconcile'?{eventId:eventId.trim(),...(reservationId.trim()?{recoveryReservationId:reservationId.trim()}:{})}:
     action==='scheduled'?{operation:action}:{operation:action,id:reservationId.trim()};
    const response=await fetch('/api/admin/stripe-sandbox/'+(action==='reconcile'?'reconcile':'dispatch'),{
     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input),

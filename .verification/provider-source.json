@@ -507,7 +507,7 @@
     },
     {
       "path": "src/app/api/admin/stripe-sandbox/reconcile/route.ts",
-      "sha256": "67d1c00843aedea259883900b8c45f1931fce0d0d103460cbc78119c82d7605d"
+      "sha256": "113413f983485f8f8b12e448e3d97f64a012b99c3774923cc3aae9b843cfc70c"
     },
     {
       "path": "src/app/api/applications/preconsent/route.ts",
@@ -2707,7 +2707,7 @@
     },
     {
       "path": "src/lib/service-ledger/stripe-reconcile-worker-v1.ts",
-      "sha256": "10f0418b4f1508f7f7557021310d3b0ac766838e10d42d75b4b3e00d4c9ae9e0"
+      "sha256": "635e0f879a4b93a1e220a242411d8f50749e28b848922b54f861aae01e209faf"
     },
     {
       "path": "src/lib/service-ledger/stripe-sandbox-config.ts",
@@ -3191,7 +3191,7 @@
     },
     {
       "path": "src/components/admin/operator/Stage4StripeControls.tsx",
-      "sha256": "5a89efc66e6b8a7e487c9f375f5189c65271bfa3965103ff5d9dcf09dde0705b"
+      "sha256": "58aaf4a7e05fddb4fa27cca6ba1841346704b15f0833e878c74c4180e61a1d5e"
     },
     {
       "path": "src/lib/service-ledger/stage4-stripe-reservation.ts",
@@ -3200,6 +3200,10 @@
     {
       "path": "supabase/proposals/service-stripe-autopay-due-stage4-preview.sql",
       "sha256": "a53a91296b10a284ac82d6ac9ea0271e7cca0172a6ce8026400bd643ea60e15e"
+    },
+    {
+      "path": "supabase/proposals/service-stripe-reconcile-recovery-stage4-preview.sql",
+      "sha256": "0f0bf6c808d4cb7cf85379202eef7bfd582f436b048c7fd4d85b8046bef4bd71"
     }
   ]
 }

@@ -16,14 +16,16 @@ export async function POST(request:Request){
   if(!config||process.env.STRIPE_SANDBOX_RECONCILE_ENABLED!=='true')return reply({error:'台帳照合は準備中です。'},503);
   const integrated=process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206';
   if(integrated&&!readStripeInboxImportConfig())return reply({error:'署名付き受信記録を確認してください。'},503);
-  const {eventId,...extra}=await readOperatorJson(request,500);
-  if(Object.keys(extra).length||!stripeEventIdV1(eventId)){
+  const {eventId,recoveryReservationId,...extra}=await readOperatorJson(request,500);
+  if(Object.keys(extra).length||!stripeEventIdV1(eventId)||
+   (recoveryReservationId!==undefined&&(!integrated||typeof recoveryReservationId!=='string'||
+    !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(recoveryReservationId)))){
    throw new OperatorInputError('照合対象を確認してください。');
   }
   const {user,db}=await requireFreshLedgerOwner();
   const provider=new StripeTestPayments(config.key,createStripeTestHttpV1({...config,apiVersion:STRIPE_TEST_API_VERSION},fetch));
   const result=await reconcileStripeInboxEventV1(db,provider,{actorId:user.id,accountId:config.accountId},eventId,
-   integrated?(operation,id)=>isStage4StripeReservation(db,operation,id):undefined);
+   integrated?(operation,id)=>isStage4StripeReservation(db,operation,id):undefined,recoveryReservationId);
   if(result.outcome==='unbound')return reply({outcome:'review'},409);
   return reply({...result,testOnly:true},result.outcome==='saved'?200:result.outcome==='review'?409:503);
  }catch(error){
