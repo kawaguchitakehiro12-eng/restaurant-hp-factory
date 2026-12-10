@@ -431,7 +431,7 @@
     },
     {
       "path": "src/app/api/admin/document-archive-status/route.ts",
-      "sha256": "6ff20f0153a5d360d419866945cc5aa912bfb2815c6976c78e534bbc361d296c"
+      "sha256": "588dd35d68758bd7923bc886ad6cb6bdd8ad122577888bef44e71f9b768f0868"
     },
     {
       "path": "src/app/api/admin/document-backup/route.ts",
@@ -1055,7 +1055,7 @@
     },
     {
       "path": "src/components/admin/operator/ApplicationLinks.tsx",
-      "sha256": "383b0290ea6d601bffa770428d39d9abc7cea8b3aff33981238ba61c1557b3a9"
+      "sha256": "2f0305d1cb3f0c7b7aa92ff474bc7b023df67ea07ff82d825623e74060729b5b"
     },
     {
       "path": "src/components/admin/operator/BillingManager.tsx",

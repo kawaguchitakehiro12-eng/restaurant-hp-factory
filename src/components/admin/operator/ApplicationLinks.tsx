@@ -32,7 +32,7 @@ function StageThreeContractControls({siteId,canArchive}:{siteId:string;canArchiv
   try{
    const base='/api/service-ledger/'+encodeURIComponent(siteId)+'/offers';
    const endpoint=action==='offer'?base:'/api/admin/document-archive-status';
-   const options:RequestInit={method:'POST',credentials:'same-origin',signal:AbortSignal.timeout(20000)};
+   const options:RequestInit={method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(20000)};
    if(action==='offer'){
     const current=await fetch(base,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(10000)});
     const info=await current.json();
@@ -42,7 +42,6 @@ function StageThreeContractControls({siteId,canArchive}:{siteId:string;canArchiv
     }
     const version='stage3-contract-qa-v1';
     const offerId=crypto.randomUUID();
-    options.headers={'Content-Type':'application/json'};
     options.body=JSON.stringify({action:'approve',offerId,requestId:crypto.randomUUID(),version,testOnly:true,
      price:{netYen:2980,taxYen:298,taxBps:1000,grossYen:3278,version},
      terms:{version,text:'SAKUPAGEの架空申込検証専用の利用条件です。表示する月額は2,980円（税別）です。カード登録にはStripe Sandboxを使用します。実際の契約・請求・送信は発生しません。'},

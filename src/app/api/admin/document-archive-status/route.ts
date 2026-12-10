@@ -1,7 +1,7 @@
 import {CustomerAccessError} from '@/lib/customer/server';
 import {requireFreshLedgerOwner} from '@/lib/service-ledger/owner-server';
 import {documentArchivePreviewEnabled,HttpDocumentObjectsV1} from '@/lib/service-ledger/http-document-objects-v1';
-import {checkOperatorMutation,OperatorInputError} from '@/lib/api/operator-input';
+import {readOperatorJson,OperatorInputError} from '@/lib/api/operator-input';
 import {runDocumentArchiveJobsV1} from '@/lib/service-ledger/document-archive-jobs-v1';
 import {readOriginalLedgerPdfV1} from '@/lib/service-ledger/original-document-v1';
 
@@ -24,8 +24,8 @@ export async function POST(request:Request){
   return reply({state:'disabled'},503);
  }
  try{
-  checkOperatorMutation(request);
-  if(request.body)throw new OperatorInputError('原本保存の実行条件を確認してください。');
+  const input=await readOperatorJson(request,32);
+  if(Object.keys(input).length!==0)throw new OperatorInputError('原本保存の実行条件を確認してください。');
   const {user,db}=await requireFreshLedgerOwner();
   const store=new HttpDocumentObjectsV1(process.env.SALES_DOCUMENT_ORIGINALS_ORIGIN??'',process.env.SALES_DOCUMENT_ORIGINALS_CONTROL_SECRET??'');
   const data=await runDocumentArchiveJobsV1(db,user.id,job=>readOriginalLedgerPdfV1(db,user.id,job.siteId,job.documentId,store),siteId);
