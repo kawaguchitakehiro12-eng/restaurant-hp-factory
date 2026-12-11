@@ -2535,7 +2535,7 @@
     },
     {
       "path": "src/lib/service-ledger/cloudflare-registrar-check-v1.ts",
-      "sha256": "8e00c28b08d873923c002f75b9f2daa45e2b1c753b458587a112095ffb481caf"
+      "sha256": "98559d9c176a9cc46899ed2fdc07df492a6b372db7b4352efe90ca9c58cfd1fe"
     },
     {
       "path": "src/lib/service-ledger/cohort-retention-v1.ts",

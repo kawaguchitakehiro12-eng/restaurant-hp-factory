@@ -26,3 +26,12 @@ test('verified custom domain routing rejects another store and failed lookup',as
   flags.forEach((key,index)=>{if(previous[index]===undefined)delete process.env[key];else process.env[key]=previous[index];});
  }
 });
+test('registrar policy restrictions do not count as unavailable candidates',async()=>{
+ const {checkApprovedRegistrarCandidatesV1}=load('src/lib/service-ledger/cloudflare-registrar-check-v1.ts');
+ const domains=['first-fixture.com','second-fixture.com','third-fixture.com'];
+ const fetcher=async()=>Response.json({success:true,result:{domains:domains.map((name,i)=>({
+  name,registrable:false,reason:['domain_unavailable','extension_not_supported_via_api','domain_premium'][i],
+ }))}});
+ const result=await checkApprovedRegistrarCandidatesV1('a'.repeat(32),'fixture-token',domains,fetcher);
+ assert.deepEqual(result.map(item=>item.status),['unavailable','review','review']);
+});

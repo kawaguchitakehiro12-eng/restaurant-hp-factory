@@ -34,7 +34,7 @@ export async function checkApprovedRegistrarCandidatesV1(accountId:string,token:
   const rate=item.pricing;
   const quoted=item.registrable&&item.tier==='standard'&&typeof rate?.currency==='string'&&/^[A-Z]{3}$/.test(rate.currency)&&
     decimal(rate.registration_cost)&&decimal(rate.renewal_cost);
-  quotes.set(item.name,{domain:item.name,status:quoted?'available':item.registrable?'review':'unavailable',
+  quotes.set(item.name,{domain:item.name,status:quoted?'available':!item.registrable&&item.reason==='domain_unavailable'?'unavailable':'review',
    currency:quoted?rate.currency:null,registration:quoted?rate.registration_cost:null,renewal:quoted?rate.renewal_cost:null});
  }
  return domains.map(domain=>quotes.get(domain)!);
