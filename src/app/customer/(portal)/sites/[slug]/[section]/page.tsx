@@ -1,3 +1,4 @@
+import {readCurrentMaintenanceWindow} from '@/lib/service-ledger/maintenance-server';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {requireCustomerUser,getCustomerSite} from '@/lib/customer/server';
@@ -31,7 +32,7 @@ export default async function Page({params}:{params:Promise<{slug:string;section
  if((section==='contract'||section==='payments')&&ledgerPreviewEnabled()){
   const sandboxArrears=Boolean(readStripeSandboxCustomerPaymentConfig(site.id));
   const sandboxCardChange=Boolean(readStripeSandboxCardChangeConfig(site.id));
-  return <>{section==='payments'&&sandboxArrears&&<PaymentMaintenanceNotice operation="新規支払い"/>}
+  return <>{section==='payments'&&sandboxArrears&&<PaymentMaintenanceNotice operation="新規支払い" maintenance={await readCurrentMaintenanceWindow()}/>}
    <CustomerLedger key={site.id+section} siteId={site.id} title={site.name} section={section} sandboxArrears={sandboxArrears} sandboxCardChange={sandboxCardChange}/></>;
  }
  if(section==='contract'||section==='payments'||section==='support')return <CustomerCommerceSection key={site.id+section} siteId={site.id} section={section}/>;

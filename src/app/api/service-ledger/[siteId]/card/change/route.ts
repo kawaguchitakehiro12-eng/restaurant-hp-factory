@@ -2,7 +2,7 @@ import {OperatorInputError,readOperatorJson} from '@/lib/api/operator-input';
 import {CustomerAccessError} from '@/lib/customer/server';
 import {CardChangeCoordinator} from '@/lib/service-ledger/card-change-coordinator';
 import {createCardChangeRepository} from '@/lib/service-ledger/card-change-repository';
-import {maintenanceStartBlocked} from '@/lib/service-ledger/maintenance-v1';
+import {currentMaintenanceStartBlocked} from '@/lib/service-ledger/maintenance-server';
 import {requireLedgerHpAccess} from '@/lib/service-ledger/server';
 import {readStripeSandboxCardChangeConfig} from '@/lib/service-ledger/stripe-sandbox-config';
 import {StripeTestPayments} from '@/lib/service-ledger/stripe-test';
@@ -25,7 +25,7 @@ export async function POST(request:Request,{params}:{params:Promise<{siteId:stri
   }
   const {user,db,role}=await requireLedgerHpAccess(siteId);
   if(role!=='customer')return reply({state:'denied'},403);
-  const maintenance=maintenanceStartBlocked();
+  const maintenance=action!=='verify'&&await currentMaintenanceStartBlocked();
   if(action==='start'&&maintenance)return reply({state:'maintenance'},503);
   const repository=createCardChangeRepository(db);
   const context=await repository.context(user.id,siteId,requestId,action==='start');

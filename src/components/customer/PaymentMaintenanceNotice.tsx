@@ -2,8 +2,8 @@ import {readMaintenanceWindow} from '@/lib/service-ledger/maintenance-v1';
 
 const jst=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'medium',timeStyle:'short'});
 
-export function PaymentMaintenanceNotice({operation}:{operation:string}){
- const window=readMaintenanceWindow();
+export function PaymentMaintenanceNotice({operation,maintenance}:{operation:string;maintenance?:ReturnType<typeof readMaintenanceWindow>}){
+ const window=maintenance??readMaintenanceWindow();
  if(window.state==='disabled'||window.state==='ended')return null;
  if(window.state==='invalid')return <p role="alert">現在、{operation}を一時停止しています。</p>;
  const period=<><time dateTime={window.start}>{jst.format(new Date(window.start))}</time>

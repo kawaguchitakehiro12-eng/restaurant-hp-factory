@@ -6,7 +6,7 @@ import {notFound} from 'next/navigation';
 import {operatorDirectoryPreviewEnabled,providerIdentityPreviewEnabled} from '@/lib/service-ledger/config';
 import {getOperatorAuth} from '@/lib/auth/operator';
 import {createAdminDbClient} from '@/lib/supabase/admin';
-import {readMaintenanceWindow} from '@/lib/service-ledger/maintenance-v1';
+import {readCurrentMaintenanceWindow} from '@/lib/service-ledger/maintenance-server';
 import {ImageRecoveryStatus} from '@/components/admin/ImageRecoveryStatus';
 
 const maintenanceLabels={disabled:'無効',invalid:'設定エラー・新規操作を停止',scheduled:'開始予定',active:'実施中',ended:'終了済み'};
@@ -18,7 +18,7 @@ export default async function Page(){
  if(auth.status!=='ok')notFound();
  const {data,error}=await createAdminDbClient().from('service_staff').select('role').eq('user_id',auth.user.id).eq('active',true).maybeSingle();
  if(error||data?.role!=='owner')notFound();
- const maintenance=readMaintenanceWindow();
+ const maintenance=await readCurrentMaintenanceWindow();
  return <section className="admin-card"><h1>運営設定</h1><ul>
   {providerIdentityPreviewEnabled()&&<li><Link href="/admin/settings/provider">サービス提供事業者</Link></li>}
   <li><Link href="/admin/security">二要素認証と再認証</Link></li>

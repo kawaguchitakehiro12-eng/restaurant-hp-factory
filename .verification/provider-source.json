@@ -363,7 +363,7 @@
     },
     {
       "path": "src/app/admin/settings/page.tsx",
-      "sha256": "985d89f485d6ea843fdb01cf58cb232914fc2fb49baa6e2074653feb779af570"
+      "sha256": "826e5041c69b7a4d31e53a218e2fec2a9275107f83515d1ce743ec1573bc7b93"
     },
     {
       "path": "src/app/admin/settings/provider/page.tsx",
@@ -523,7 +523,7 @@
     },
     {
       "path": "src/app/api/applications/stripe-sandbox/route.ts",
-      "sha256": "3d0e37decb7da0aaecee2ec1910b84891b66c944d181dd31c7ceaad7fcdcd4c6"
+      "sha256": "aba403958cc4fd7ea1bd0360e635c56587962db9ca55751827b898f919073a8c"
     },
     {
       "path": "src/app/api/commerce/claim/route.ts",
@@ -639,7 +639,7 @@
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/card/change/route.ts",
-      "sha256": "697ba05c3b46767cb617af9aed365736b792326c373956a7a4969d76bfb86b84"
+      "sha256": "caf7cc7c0e71c72cf67f15817fdeeb83d13aef603237f7f10a3c48a5058333c1"
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/card/route.ts",
@@ -699,7 +699,7 @@
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/stripe-payment/route.ts",
-      "sha256": "70e815f17aa8723e777f0b72dd8136f106de23b5a9fb2466ab8b3628be372375"
+      "sha256": "feb78d4fccfb89f1cace60167c46ff110ca9eaa8d20eaf2f4c884b2501ca791c"
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/support/route.ts",
@@ -707,7 +707,7 @@
     },
     {
       "path": "src/app/application/page.tsx",
-      "sha256": "df21f8f5422fb83f922e05d21d64281fb03cef5f07ca6fb1c6acbbef536ef888"
+      "sha256": "531235c6952368dcb59faba2f08a3beec65de1e74c026d01f0bb8a3d72876112"
     },
     {
       "path": "src/app/bal/bal.css",
@@ -767,7 +767,7 @@
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/[section]/page.tsx",
-      "sha256": "d8c32fa918ac1633d4a00d66f864df6934528359fcc56ff1af75b52190173bad"
+      "sha256": "d6b6b3fe9f7fdcef5a5fb2c7a3010c2a763a5ff9ebec0eb9ba1d0c126f1b9e39"
     },
     {
       "path": "src/app/customer/(portal)/sites/[slug]/layout.tsx",
@@ -1315,7 +1315,7 @@
     },
     {
       "path": "src/components/customer/PaymentMaintenanceNotice.tsx",
-      "sha256": "e1032a369e014b0f24e21d600aa0c32c650c25e1e4a322d62082baac15c2ca56"
+      "sha256": "c4650654e5d151a21bd6d4fa5225cf8301b28754b13fc333b409c8d821fd6739"
     },
     {
       "path": "src/components/customer/SandboxArrearsPayment.tsx",
@@ -3296,6 +3296,10 @@
     {
       "path": "supabase/proposals/service-scheduler-health-history-stage5-preview.sql",
       "sha256": "88c7b7ff363bc96cedee6adacdd7e91b7126aa0ca97a1bf86860891bb4f4e085"
+    },
+    {
+      "path": "src/lib/service-ledger/maintenance-server.ts",
+      "sha256": "5d8f6dba8c6e3a126e5e4b5bbf2021e603d754222b6faea1e7e348271102f02e"
     }
   ]
 }

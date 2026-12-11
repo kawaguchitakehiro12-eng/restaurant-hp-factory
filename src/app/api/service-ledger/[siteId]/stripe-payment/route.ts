@@ -6,7 +6,7 @@ import {StripeTestPayments} from '@/lib/service-ledger/stripe-test';
 import {createStripeTestHttpV1} from '@/lib/service-ledger/stripe-test-http-v1';
 import {STRIPE_TEST_API_VERSION} from '@/lib/service-ledger/stripe-test-http';
 import {supportUuid} from '@/lib/service-ledger/support-v1';
-import {maintenanceStartBlocked} from '@/lib/service-ledger/maintenance-v1';
+import {currentMaintenanceStartBlocked} from '@/lib/service-ledger/maintenance-server';
 
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 const providerStates=['requires_action','requires_confirmation','requires_payment_method','processing','succeeded'];
@@ -24,7 +24,7 @@ export async function POST(request:Request,{params}:{params:Promise<{siteId:stri
   }
   const {user,db,role}=await requireLedgerHpAccess(siteId);
   if(role!=='customer')return reply({outcome:'denied'},403);
-  if(action==='start'&&maintenanceStartBlocked())return reply({outcome:'maintenance'},503);
+  if(action==='start'&&await currentMaintenanceStartBlocked())return reply({outcome:'maintenance'},503);
   const args={p_actor:user.id,p_site:siteId,p_invoice:invoiceId,p_attempt:attemptId??null,p_revision:revision??null};
   const rpc=(fields:Record<string,unknown>)=>db.rpc('sales_stripe_customer_payment_v1',{...args,...fields});
   let {data,error}=await rpc({p_action:action});
