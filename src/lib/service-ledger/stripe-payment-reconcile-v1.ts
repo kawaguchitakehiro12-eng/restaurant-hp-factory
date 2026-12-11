@@ -28,10 +28,12 @@ export async function reconcileStripePaymentFailureV1(db:Db,stripe:Pick<StripeTe
  try{
   const intent=await stripe.retrievePaymentIntent(event.objectId,binding);
   const error=intent.last_payment_error as {type?:unknown;code?:unknown;decline_code?:unknown}|null;
-  if(intent.status!=='requires_payment_method'||intent.amount_received!==0||error?.type!=='card_error'){
+  if(intent.status!=='requires_payment_method'||intent.amount_received!==0||!error){
    return{outcome:'review' as const};
   }
-  const authenticationFailed=intent.confirmation_method==='manual'&&error.code==='payment_intent_authentication_failure';
+  const authenticationFailed=intent.confirmation_method==='manual'&&error.code==='payment_intent_authentication_failure'&&
+   (error.type==='card_error'||error.type==='invalid_request_error');
+  if(!authenticationFailed&&error.type!=='card_error')return{outcome:'review' as const};
   const code=authenticationFailed?'payment_intent_authentication_failure':error.decline_code??error.code;
   if(typeof code!=='string'||(!authenticationFailed&&!retryableDeclines.has(code)&&!nonRetryableDeclines.has(code)))return{outcome:'review' as const};
   const result=await db.rpc('sales_apply_stripe_payment_failure_v1',{

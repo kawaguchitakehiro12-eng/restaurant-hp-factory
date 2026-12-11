@@ -62,7 +62,7 @@ test('a verified manual card authentication failure can be reconciled as retryab
  const binding={...input,actorId:attemptId,accountId:'acct_fixture'};
  const event={eventId:'evt_fixture1',type:'payment_intent.payment_failed',objectId:'pi_fixture'};
  const failed={...bound,status:'requires_payment_method',amount_received:0,
-  last_payment_error:{type:'card_error',code:'payment_intent_authentication_failure'}};
+  last_payment_error:{type:'invalid_request_error',code:'payment_intent_authentication_failure'}};
  const result=await reconcileStripePaymentFailureV1(db,{retrievePaymentIntent:async()=>failed},binding,event);
  assert.equal(result.outcome,'saved');
  assert.equal(calls[0].name,'sales_apply_stripe_payment_failure_v1');
