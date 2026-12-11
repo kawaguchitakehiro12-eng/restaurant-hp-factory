@@ -1,3 +1,4 @@
+import {captureStage5Backup,stage5BackupEnabled} from '@/lib/service-ledger/stage5-backup-server';
 import {createAdminDbClient} from '@/lib/supabase/admin';
 import {backupVerifiedDocumentPageV1,encryptedDocumentBackupV1} from '@/lib/service-ledger/document-backup-v1';
 import {documentArchivePreviewEnabled,HttpDocumentBackupObjectsV1,HttpDocumentObjectsV1} from '@/lib/service-ledger/http-document-objects-v1';
@@ -44,6 +45,12 @@ export async function POST(request:Request){
   const originalSecret=process.env.SALES_DOCUMENT_ORIGINALS_CONTROL_SECRET??'';
   const backupSecret=process.env.SALES_DOCUMENT_BACKUP_CONTROL_SECRET??'';
   if(!supportUuid(owner)||originalSecret===backupSecret)return reply({state:'disabled'},503);
+  if(site&&stage5BackupEnabled()){
+   if(!scheduled)return reply({state:'invalid'},400);
+   const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+   const result=await captureStage5Backup(createAdminDbClient(),owner,'qa-daily-'+day);
+   return reply({...result,nextAfter:null,testOnly:true});
+  }
   const originals=new HttpDocumentObjectsV1(origin,originalSecret);
   const backup=encryptedDocumentBackupV1(new HttpDocumentBackupObjectsV1(origin,backupSecret),process.env.SALES_DOCUMENT_BACKUP_ENCRYPTION_KEY??'');
   const db=createAdminDbClient();

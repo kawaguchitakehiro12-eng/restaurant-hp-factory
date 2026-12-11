@@ -3223,7 +3223,7 @@
     },
     {
       "path": "src/app/api/internal/document-originals/backup/route.ts",
-      "sha256": "e03e82bf6c3b8556c2614be63bd9e2419975a33f86247825e2dcc741fb64ef67"
+      "sha256": "b2feb9a88ef9df746ad1a0850916c39f8d21462945bbc7a23da373c6cc6a6ef1"
     },
     {
       "path": "supabase/proposals/service-document-backup-cursor-v1-preview.sql",
@@ -3235,11 +3235,31 @@
     },
     {
       "path": "src/app/api/admin/service-backup/route.ts",
-      "sha256": "8393d582b045322f9c2267da7a543417b81ea6920d4c6b2a2df42012cda735fd"
+      "sha256": "8a34ad8aa346a7a31bf256d9ba8a9d7142042440047c83cb07b58598a7816ade"
     },
     {
       "path": "supabase/proposals/service-backup-capture-stage5-preview.sql",
       "sha256": "d30c03834b4d184c33dcdb3f4bd80058c658c32f9db927a8f6fea3fa8c25f539"
+    },
+    {
+      "path": "src/lib/service-ledger/stage5-backup-server.ts",
+      "sha256": "2f95204f1c30fc3b583917f3fb838976047336a36c8aff62f97d569057287346"
+    },
+    {
+      "path": "workers/service-health/index.ts",
+      "sha256": "fa65338b0695c2ab0adb0a08363b6d5ccbca748fffe2c17ed62b89d3922999de"
+    },
+    {
+      "path": "src/lib/service-ledger/stage5-backup-manifest.ts",
+      "sha256": "697f84265c340ae323a1c48f6521c1fee1b067b70125551815aa9c3d2b0be893"
+    },
+    {
+      "path": "src/lib/service-ledger/stage5-backup-restore.ts",
+      "sha256": "7e66ccc48d51dcc586d9757d970344c3adecc22539da4c1a2a98c04ca4a86227"
+    },
+    {
+      "path": "src/lib/service-ledger/stage5-backup-restore-local.ts",
+      "sha256": "0fa4e6afe49da5a095be3619f1339a78c5349546d1513b5e9366edb0afcb4ef4"
     }
   ]
 }

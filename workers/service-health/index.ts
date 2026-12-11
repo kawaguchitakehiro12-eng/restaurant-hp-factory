@@ -121,8 +121,13 @@ export async function runDocumentBackupTick(env:Env,send:typeof fetch=fetch){
    redirect:'error',signal:AbortSignal.timeout(25000),cache:'no-store',
   });
   if(response.status!==200||!response.headers.get('content-type')?.startsWith('application/json'))return 'unconfirmed';
-  const d=await response.json() as {testOnly?:boolean;verifiedCount?:number;nextAfter?:string|null}|null;
+  const d=await response.json() as {testOnly?:boolean;verifiedCount?:number;nextAfter?:string|null;generation?:string;manifestSha256?:string}|null;
   if(d?.testOnly!==true||typeof d.verifiedCount!=='number'||!Number.isInteger(d.verifiedCount))return 'unconfirmed';
+  if(d.generation!==undefined){
+   return /^qa-daily-20\d{2}-\d{2}-\d{2}$/.test(d.generation)&&
+    /^[0-9a-f]{64}$/.test(d.manifestSha256??'')&&d.nextAfter===null&&d.verifiedCount>=1&&d.verifiedCount<=100
+    ?'scan-completed':'unconfirmed';
+  }
   if(d.nextAfter===null&&d.verifiedCount>=0&&d.verifiedCount<16)return 'scan-completed';
   return d.verifiedCount===16&&typeof d.nextAfter==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(d.nextAfter)?'page-saved':'unconfirmed';
  }catch{return 'unconfirmed';}
