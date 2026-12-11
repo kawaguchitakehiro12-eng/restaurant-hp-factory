@@ -3235,7 +3235,7 @@
     },
     {
       "path": "src/app/api/admin/service-backup/route.ts",
-      "sha256": "3a34db347dfdd9aa2234fe200dc29ba917285c3b33344abfaa0bfcf0d90f07b5"
+      "sha256": "8393d582b045322f9c2267da7a543417b81ea6920d4c6b2a2df42012cda735fd"
     },
     {
       "path": "supabase/proposals/service-backup-capture-stage5-preview.sql",

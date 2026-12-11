@@ -23,8 +23,10 @@ export async function POST(request:Request){
   const originalKey=process.env.SALES_DOCUMENT_ORIGINALS_CONTROL_SECRET??'';
   const backupKey=process.env.SALES_DOCUMENT_BACKUP_CONTROL_SECRET??'';
   if(!/^https:\/\/sakupage-documents-stage3-qa\.[a-z0-9-]+\.workers\.dev$/.test(documentsOrigin)||originalKey===backupKey)return reply({state:'disabled'},503);
+  const mediaOrigin=process.env.NEXT_PUBLIC_MEDIA_ORIGIN??'';
+  if(!/^https:\/\/sakupage-media-editor-qa\.[a-z0-9-]+\.workers\.dev$/.test(mediaOrigin))return reply({state:'disabled'},503);
   const documents=new HttpDocumentObjectsV1(documentsOrigin,originalKey);
-  const images=new HttpObjects(process.env.NEXT_PUBLIC_MEDIA_ORIGIN??'',process.env.MEDIA_EDITOR_CONTROL_SECRET??'');
+  const images=new HttpObjects(mediaOrigin,process.env.MEDIA_EDITOR_CONTROL_SECRET??'');
   const backup=encryptedDocumentBackupV1(new HttpStage5BackupObjects(documentsOrigin,backupKey),process.env.SALES_DOCUMENT_BACKUP_ENCRYPTION_KEY??'');
   const {data,error}=await db.rpc('sales_stage5_backup_capture_v1',{p_actor:user.id,p_generation:generation});
   if(error||!data)return reply({state:'unconfirmed'},503);
