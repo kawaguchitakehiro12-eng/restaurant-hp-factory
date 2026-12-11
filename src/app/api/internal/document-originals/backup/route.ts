@@ -7,7 +7,8 @@ import {supportUuid} from '@/lib/service-ledger/support-v1';
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 
 export async function POST(request:Request){
- if(!documentArchivePreviewEnabled('synthetic-backup')||
+ const site=process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'?'synthetic-stripe-notice-qa-20261207':undefined;
+ if(!documentArchivePreviewEnabled(site??'synthetic-backup')||
   process.env.SALES_DOCUMENT_BACKUP_ENABLED!=='true'||process.env.SALES_DOCUMENT_BACKUP_JOBS_ENABLED!=='true'){
   return reply({state:'disabled'},503);
  }
@@ -47,16 +48,17 @@ export async function POST(request:Request){
   const backup=encryptedDocumentBackupV1(new HttpDocumentBackupObjectsV1(origin,backupSecret),process.env.SALES_DOCUMENT_BACKUP_ENCRYPTION_KEY??'');
   const db=createAdminDbClient();
   let revision:number|null=null;
+  const table=site?'sales_document_backup_stage5_cursor_v1':'sales_document_backup_cursor_v1';
   if(scheduled){
-   const {data,error}=await db.from('sales_document_backup_cursor_v1').select('after_document,revision').eq('id',true).single();
+   const {data,error}=await db.from(table).select('after_document,revision').eq('id',true).single();
    if(error||!data||!Number.isSafeInteger(data.revision)||data.revision<0||
     (data.after_document!==null&&!supportUuid(data.after_document)))return reply({state:'unconfirmed'},503);
    revision=data.revision;
    after=data.after_document;
   }
-  const {entries,nextAfter}=await backupVerifiedDocumentPageV1(db,owner,after,originals,backup);
+  const {entries,nextAfter}=await backupVerifiedDocumentPageV1(db,owner,after,originals,backup,site);
   if(revision!==null){
-   const {data,error}=await db.from('sales_document_backup_cursor_v1')
+   const {data,error}=await db.from(table)
     .update({after_document:nextAfter,revision:revision+1,updated_at:new Date().toISOString()})
     .eq('id',true).eq('revision',revision).select('revision,after_document').maybeSingle();
    if(error||data?.revision!==revision+1||data.after_document!==nextAfter)return reply({state:'unconfirmed'},503);

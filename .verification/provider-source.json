@@ -435,7 +435,7 @@
     },
     {
       "path": "src/app/api/admin/document-backup/route.ts",
-      "sha256": "adf59522c47e65e6903fcf9e61eeb75c43059ed6cbd26087a46883d15fc9bf82"
+      "sha256": "e01cb2950968eb433aeb8d596343560a5b60d9a25d2fd5386bec8d6b3ce6d8aa"
     },
     {
       "path": "src/app/api/admin/domain-annual-cost/route.ts",
@@ -2571,7 +2571,7 @@
     },
     {
       "path": "src/lib/service-ledger/document-backup-v1.ts",
-      "sha256": "c1943160b7d01864e23b6181a40a5cd754529d53ca3b4e4e3cc97ed7c04247c0"
+      "sha256": "12586ec5372068a5b60e9b57d7efa6b0a7f8373f6acb011e069cb116f1131927"
     },
     {
       "path": "src/lib/service-ledger/document-object-wire.ts",
@@ -3223,11 +3223,15 @@
     },
     {
       "path": "src/app/api/internal/document-originals/backup/route.ts",
-      "sha256": "2ace6e947a51d7bd6629255b48ec41b05b3645f1f5bbcaec6adb8e43f21b2c7e"
+      "sha256": "e03e82bf6c3b8556c2614be63bd9e2419975a33f86247825e2dcc741fb64ef67"
     },
     {
       "path": "supabase/proposals/service-document-backup-cursor-v1-preview.sql",
       "sha256": "06e7cfd769c83b06059e2082d245fd2ebf005f120ff5948bb900f4acd1bc72e8"
+    },
+    {
+      "path": "supabase/proposals/service-document-backup-stage5-scope-preview.sql",
+      "sha256": "6475dbab6b44cd3d65f0f3e78f0b44c75ed7771b0e51e53bd4a683ca9a05e258"
     }
   ]
 }

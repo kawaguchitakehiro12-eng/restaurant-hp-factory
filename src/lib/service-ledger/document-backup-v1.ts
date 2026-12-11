@@ -33,11 +33,12 @@ export function encryptedDocumentBackupV1(objects:BackupObjectMethods&{kind:'pri
   },
  };
 }
-export async function backupVerifiedDocumentPageV1(db:Db,actorId:string,after:string|null,originals:PrivateDocumentStoreV1,backup:EncryptedBackupObjects){
+export async function backupVerifiedDocumentPageV1(db:Db,actorId:string,after:string|null,originals:PrivateDocumentStoreV1,backup:EncryptedBackupObjects,siteId?:string){
  if(!supportUuid(actorId)||(after!==null&&!supportUuid(after)))throw Error('DOCUMENT_BACKUP_CURSOR');
- const {data,error}=await db.rpc('sales_document_backup_page_v1',{p_actor:actorId,p_after:after});
+ const {data,error}=await db.rpc(siteId?'sales_document_backup_page_stage5_v1':'sales_document_backup_page_v1',
+  {p_actor:actorId,p_after:after,...(siteId?{p_site:siteId}:{})});
  if(error||!Array.isArray(data)||data.length>16||data.some(file=>!file||!supportUuid(file.document_id)||
-  typeof file.site_id!=='string'||!/^synthetic-[a-zA-Z0-9_-]{1,90}$/.test(file.site_id)))throw Error('DOCUMENT_BACKUP_PAGE');
+  typeof file.site_id!=='string'||!/^synthetic-[a-zA-Z0-9_-]{1,90}$/.test(file.site_id)||(siteId!==undefined&&file.site_id!==siteId)))throw Error('DOCUMENT_BACKUP_PAGE');
  const entries=await copyVerifiedDocumentBackupV1(data,originals,backup);
  return {entries,nextAfter:data.length===16?data[15].document_id:null};
 }
