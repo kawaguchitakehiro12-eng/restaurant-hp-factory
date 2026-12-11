@@ -1,0 +1,8 @@
+{
+  "name": "sakupage-service-health-qa",
+  "main": "index.ts",
+  "compatibility_date": "2026-11-20",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {"SERVICE_HEALTH_ENABLED": "false", "SERVICE_HEALTH_RUN_LEDGER": "false", "SERVICE_HEALTH_RUN_DOCUMENT_ARCHIVE": "false", "SERVICE_HEALTH_RUN_DOCUMENT_BACKUP": "false"}
+}
