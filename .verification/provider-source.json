@@ -3243,7 +3243,7 @@
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-server.ts",
-      "sha256": "2f95204f1c30fc3b583917f3fb838976047336a36c8aff62f97d569057287346"
+      "sha256": "cc3e7cd041e5b306cc7cd1ef73b3f32fced7060c329dc60e9b82035d45df0a2d"
     },
     {
       "path": "workers/service-health/index.ts",
@@ -3251,7 +3251,7 @@
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-manifest.ts",
-      "sha256": "697f84265c340ae323a1c48f6521c1fee1b067b70125551815aa9c3d2b0be893"
+      "sha256": "af5810beaca4ae79cb49bfe471c3d7b4cadb0b54066329606c46810ab466d351"
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-restore.ts",
@@ -3260,6 +3260,10 @@
     {
       "path": "src/lib/service-ledger/stage5-backup-restore-local.ts",
       "sha256": "0fa4e6afe49da5a095be3619f1339a78c5349546d1513b5e9366edb0afcb4ef4"
+    },
+    {
+      "path": "supabase/proposals/service-backup-receipts-stage5-preview.sql",
+      "sha256": "f280770eaf469ca29b600ab28f28412efa0ad4e54df7868567571508998400ab"
     }
   ]
 }

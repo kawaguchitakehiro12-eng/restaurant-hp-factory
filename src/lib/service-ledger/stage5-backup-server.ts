@@ -34,5 +34,10 @@ export async function captureStage5Backup(db:BackupDb,actorId:string,generation:
    if(entry.kind==='financial_document')return documents.get(key);
    throw Error('BACKUP_SOURCE_SCOPE');
   },backup);
+ const receipt=await db.rpc('sales_stage5_backup_receipt_v1',{
+  p_actor:actorId,p_generation:generation,p_sha256:result.manifestSha256,
+  p_object_count:result.verifiedCount+1,p_ciphertext_bytes:result.ciphertextBytes,
+ });
+ if(receipt.error||receipt.data!==true)throw Error('BACKUP_RECEIPT_UNCONFIRMED');
  return result;
 }

@@ -102,5 +102,6 @@ export async function saveStage5BackupGeneration(
  if(!currentManifest)await backup.putIfAbsent(manifestKey,manifestBytes);
  const stored=await backup.get(manifestKey);
  if(!stored||sha256(stored)!==sha256(manifestBytes))throw Error('BACKUP_GENERATION_CONFLICT');
- return {generation:manifest.generation,verifiedCount:manifest.entries.length,manifestSha256:sha256(stored)};
+ return {generation:manifest.generation,verifiedCount:manifest.entries.length,manifestSha256:sha256(stored),
+  ciphertextBytes:total+stored.length+28*(manifest.entries.length+1)};
 }
