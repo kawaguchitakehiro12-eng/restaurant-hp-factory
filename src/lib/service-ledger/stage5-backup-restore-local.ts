@@ -3,6 +3,9 @@ import {createHash} from 'node:crypto';
 import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {dirname,join} from 'node:path';
+import {encryptedDocumentBackupV1} from './document-backup-v1';
+import {HttpStage5BackupObjects} from './http-document-objects-v1';
+import {readStage5RestoreSafety} from './stage5-backup-reader';
 import {stage5RestoreGeneration} from './stage5-backup-restore';
 
 type RestoreContext=Parameters<typeof stage5RestoreGeneration>[2];
@@ -35,4 +38,31 @@ export async function restoreStage5ToLocalDirectory(
   },
  });
  return {...result,directory};
+}
+
+/** Read one approved generation and apply current deletion evidence before local staging. */
+export async function restoreStage5HostedCopyLocally(generation:string,manifestSha256:string){
+ const origin=process.env.SALES_DOCUMENT_ORIGINALS_ORIGIN??'';
+ if(!/^qa-[a-z0-9-]{1,64}$/.test(generation)||!/^[a-f0-9]{64}$/.test(manifestSha256)||
+  !/^https:\/\/sakupage-documents-stage3-qa\.[a-z0-9-]+\.workers\.dev$/.test(origin)){
+  throw Error('BACKUP_RESTORE_SCOPE');
+ }
+ const backup=encryptedDocumentBackupV1(
+  new HttpStage5BackupObjects(origin,process.env.SALES_DOCUMENT_BACKUP_CONTROL_SECRET??''),
+  process.env.SALES_DOCUMENT_BACKUP_ENCRYPTION_KEY??'',
+ );
+ const bytes=await backup.get('generations/'+generation+'/manifest.json');
+ if(!bytes||createHash('sha256').update(bytes).digest('hex')!==manifestSha256)throw Error('BACKUP_RESTORE_MANIFEST');
+ const manifest=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+ const safety=await readStage5RestoreSafety(process.env.SALES_STAGE5_BACKUP_READER_URL??'');
+ if(typeof safety.checkedThrough!=='string'||!Number.isFinite(Date.parse(safety.checkedThrough))||
+  Math.abs(Date.now()-Date.parse(safety.checkedThrough))>90_000||!Array.isArray(safety.tombstones)||
+  !Array.isArray(safety.retiredImageVariants)){
+  throw Error('BACKUP_RESTORE_RETIREMENT_PROOF');
+ }
+ return restoreStage5ToLocalDirectory(generation,manifestSha256,{
+  sourceProject:'mesexqltlpybptifwsox',targetKind:'isolated-local',snapshotAt:manifest.snapshotAt,
+  asOf:safety.checkedThrough,tombstonesCheckedThrough:safety.checkedThrough,
+  tombstones:safety.tombstones,retiredImageVariants:safety.retiredImageVariants,
+ },backup);
 }

@@ -3259,7 +3259,7 @@
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-restore-local.ts",
-      "sha256": "0fa4e6afe49da5a095be3619f1339a78c5349546d1513b5e9366edb0afcb4ef4"
+      "sha256": "7f194128f5abd9a4b132ed6e2178b9da5661197b5c9a9cd11e9b6563f2a00a31"
     },
     {
       "path": "supabase/proposals/service-backup-receipts-stage5-preview.sql",
@@ -3287,7 +3287,11 @@
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-reader.ts",
-      "sha256": "89992bfb06614875ed558b068321354847fdedfc3badb6dd1023e2ad9866da7c"
+      "sha256": "da9aed02ee973d91c27d17abf6024014a0dcb2b2e0ea09e514bd151c9520a29b"
+    },
+    {
+      "path": "supabase/proposals/service-backup-reader-restore-stage5-preview.sql",
+      "sha256": "0c9aedf01b260d41765edf11d2102b9fbdd1932c444e0b0fccddd10e21e5e869"
     }
   ]
 }
