@@ -2547,7 +2547,7 @@
     },
     {
       "path": "src/lib/service-ledger/config.ts",
-      "sha256": "4a6ac780d321213cb3406978155e48ca6ff343e3448c2c5d172b18bcb6d2a02b"
+      "sha256": "6a0702f264b936d5147de5c7e65d0c003319ce9fed93dfff82eeebb5acce8e0b"
     },
     {
       "path": "src/lib/service-ledger/content-retention-v1.ts",
@@ -3276,6 +3276,14 @@
     {
       "path": "src/components/admin/Stage5MailTrial.tsx",
       "sha256": "6ac6a043fe96c053c867e8a3f28c434da25b32a8f32f046a85568643fb653b76"
+    },
+    {
+      "path": "supabase/proposals/service-guest-support-v1-preview.sql",
+      "sha256": "9372d85695f98c34edfd8ff1f4d29513279f885e38881c925be8f55932da74ad"
+    },
+    {
+      "path": "supabase/proposals/service-guest-support-workflow-v1-preview.sql",
+      "sha256": "ffeea7fe0bc44437299aa43452a577ef61a5115df23aa758e16f12746e076bdd"
     }
   ]
 }

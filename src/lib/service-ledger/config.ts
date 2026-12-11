@@ -42,7 +42,8 @@ export function emergencyEditPreviewEnabled(site:string,env:NodeJS.ProcessEnv=pr
  return arrearsOperationsPreviewEnabled(site,env)&&env.SALES_EMERGENCY_EDIT_HOLD_ENABLED==='true';
 }
 export function guestSupportPreviewEnabled(env:NodeJS.ProcessEnv=process.env){
- return ledgerPreviewEnabled(env)&&env.SALES_GUEST_SUPPORT_ENABLED==='true'&&env.VERCEL_GIT_COMMIT_REF==='verify/service-operations-20261202';
+ return ledgerPreviewEnabled(env)&&env.SALES_GUEST_SUPPORT_ENABLED==='true'&&
+  ['verify/service-operations-20261202','verify/integrated-service-20261206'].includes(env.VERCEL_GIT_COMMIT_REF??'');
 }
 export function providerIdentityPreviewEnabled(env:NodeJS.ProcessEnv=process.env){
  return ledgerPreviewEnabled(env)&&env.SALES_PROVIDER_IDENTITY_ENABLED==='true'&&env.VERCEL_GIT_COMMIT_REF==='verify/service-operations-20261202';
