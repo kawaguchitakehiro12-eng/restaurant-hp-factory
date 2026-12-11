@@ -30,7 +30,14 @@ export function SandboxCardChange({siteId,onVerified}:{siteId:string;onVerified:
   if(flight.current)return;
   flight.current=true;setBusy(true);
   try{
+   const resumeUrl=new URL(window.location.href);
+   const resumeId=resumeUrl.searchParams.get('cardChangeRequest');
    id.current ||= sessionStorage.getItem(storeKey)??'';
+   if(!id.current&&resumeId&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(resumeId)){
+    id.current=resumeId;sessionStorage.setItem(storeKey,resumeId);
+    resumeUrl.searchParams.delete('cardChangeRequest');
+    window.history.replaceState(window.history.state,'',resumeUrl);
+   }
    let result;
    if(confirm){
     if(!id.current||!client.current||!card.current||!secret.current)throw Error();

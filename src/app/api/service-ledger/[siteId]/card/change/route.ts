@@ -25,12 +25,13 @@ export async function POST(request:Request,{params}:{params:Promise<{siteId:stri
   }
   const {user,db,role}=await requireLedgerHpAccess(siteId);
   if(role!=='customer')return reply({state:'denied'},403);
-  if(action==='start'&&maintenanceStartBlocked())return reply({state:'maintenance'},503);
+  const maintenance=maintenanceStartBlocked();
+  if(action==='start'&&maintenance)return reply({state:'maintenance'},503);
   const repository=createCardChangeRepository(db);
   const context=await repository.context(user.id,siteId,requestId,action==='start');
   const stripe=new StripeTestPayments(config.key,createStripeTestHttpV1({...config,apiVersion:STRIPE_TEST_API_VERSION},fetch));
   const coordinator=new CardChangeCoordinator(context,repository.repo,stripe);
-  const result=action==='verify'?await coordinator.verify():await coordinator.start(action==='start');
+  const result=action==='verify'?await coordinator.verify():await coordinator.start(!maintenance);
   return reply(result.state==='requires_card'?{...result,publishableKey:config.publishableKey}:result);
  }catch(error){
   if(error instanceof CustomerAccessError||error instanceof OperatorInputError)return reply({state:'denied'},error.status);
