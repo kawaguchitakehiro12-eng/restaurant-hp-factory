@@ -351,7 +351,7 @@
     },
     {
       "path": "src/app/admin/operations/scheduler/page.tsx",
-      "sha256": "9d82ec1d52e676fb129c7f697912dd041ac21005aad49be56a0871a9bb367585"
+      "sha256": "78c5e414c2c3c3f7c1fdd1ec6887c60b42e40d0d83922bc7e93a81fe551c33e6"
     },
     {
       "path": "src/app/admin/operations/scheduler/review-run-form.tsx",
@@ -3292,6 +3292,10 @@
     {
       "path": "supabase/proposals/service-backup-reader-restore-stage5-preview.sql",
       "sha256": "0c9aedf01b260d41765edf11d2102b9fbdd1932c444e0b0fccddd10e21e5e869"
+    },
+    {
+      "path": "supabase/proposals/service-scheduler-health-history-stage5-preview.sql",
+      "sha256": "88c7b7ff363bc96cedee6adacdd7e91b7126aa0ca97a1bf86860891bb4f4e085"
     }
   ]
 }

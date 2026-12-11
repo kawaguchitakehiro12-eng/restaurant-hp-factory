@@ -20,7 +20,7 @@ function schedulerCompletionAlert(completed:Date|null){
 
 async function BackupStatus(){
  if(process.env.VERCEL_GIT_COMMIT_REF!=='verify/integrated-service-20261206')return null;
- try{
+ const report=await (async()=>{
   const {db,user}=await requireFreshLedgerOwner();
   const {data,error}=await db.rpc('sales_stage5_backup_status_v1',{p_actor:user.id});
   if(error||!data||!Number.isSafeInteger(data.verifiedBytes)||!Number.isSafeInteger(data.pendingCount)||
@@ -30,19 +30,48 @@ async function BackupStatus(){
    id:row.id,kind:row.id.startsWith('qa-daily-')?'daily':'monthly',createdAt:row.verifiedAt,
    verified:true,objects:[{key:row.id,bytes:row.bytes,sha256:row.sha256}],
   })),new Date().toISOString(),true,capacity);
-  const candidates=plan.retainedIds.length;
-  return <section>
+  return {data,plan,capacity};
+ })().catch(()=>null);
+ if(!report)return <p role="status">バックアップの保管状況を確認するには、オーナーの二要素再認証と専用台帳への接続が必要です。</p>;
+ const {data,plan,capacity}=report;
+ const candidates=plan.retainedIds.length;
+ return <section>
    <h2>バックアップの保管状況</h2>
    <p>日次7・週次4・月次3の保持対象 {candidates}世代。重複する世代は1件と数えます。</p>
    {plan.missingDailyDates.length>0&&<p>直近7日の日次バックアップ未確認 {plan.missingDailyDates.length}日</p>}
    {data.pendingCount>0&&<p role="alert">検証が完了していないバックアップ {data.pendingCount}世代</p>}
    <p>検証済み世代の暗号化データ {data.verifiedBytes.toLocaleString('ja-JP')} B。R2アカウント全体の使用量はCloudflareで確認してください。</p>
    {data.verifiedBytes>=capacity*0.8&&<p role="alert">検証済み世代の容量が、標準ストレージ無料枠10 GBの80％に達しました。</p>}
-  </section>;
- }catch{
-  return <p role="status">バックアップの保管状況を確認するには、オーナーの二要素再認証と専用台帳への接続が必要です。</p>;
- }
+ </section>;
 }
+const healthLabels:Record<string,string>={
+ healthy:'正常',missing:'実行記録なし',stale:'実行遅延',unresolved:'結果不明',unavailable:'監視対象に接続できません',
+};
+
+async function HealthHistory(){
+ if(process.env.VERCEL_GIT_COMMIT_REF!=='verify/integrated-service-20261206')return null;
+ const entries=await (async()=>{
+  const {db,user}=await requireFreshLedgerOwner();
+  const {data,error}=await db.rpc('sales_scheduler_health_history_v1',{p_owner:user.id});
+  if(error||!Array.isArray(data))throw Error('HEALTH_HISTORY_UNAVAILABLE');
+  return data.map((entry,index)=>{
+   if(typeof entry?.state!=='string'||!Object.hasOwn(healthLabels,entry.state)||
+    typeof entry.observedAt!=='string'||!Number.isFinite(Date.parse(entry.observedAt)))throw Error('HEALTH_HISTORY_INVALID');
+   const recovered=entry.state==='healthy'&&data[index+1]&&data[index+1].state!=='healthy';
+   return {time:entry.observedAt as string,label:recovered?'復旧':healthLabels[entry.state]};
+  });
+ })().catch(()=>null);
+ if(!entries)return <p role="status">監視履歴の確認にはオーナーの二要素再認証と専用台帳への接続が必要です。</p>;
+ return <section>
+   <h2>監視状態の変化</h2>
+   {entries.length===0?<p>監視の記録はまだありません。</p>:<ul>
+    {entries.map(({time,label})=><li key={time}>
+     <time dateTime={time}>{dateFormat.format(new Date(time))}</time>{' '}{label}
+    </li>)}
+   </ul>}
+ </section>;
+}
+
 async function readUnresolvedRun(){
  try{
   const {db,user}=await requireFreshLedgerOwner();
@@ -106,6 +135,7 @@ export default async function Page(){
   </>}
   {run.status==='denied'&&<p role="alert">閲覧には直近5分以内のオーナーの二要素再認証が必要です。<Link href="/admin/security">二要素再認証へ</Link></p>}
   {run.status==='unavailable'&&<p role="alert">実行記録を確認できません。状態を確認できるまで再実行しないでください。</p>}
+  <HealthHistory/>
   <BackupStatus/>
   <Link href="/admin/operations">業務運用へ戻る</Link>
  </main>;
