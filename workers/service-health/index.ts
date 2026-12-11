@@ -1,5 +1,6 @@
 type Env={
  SERVICE_HEALTH_ENABLED?:string;
+ SERVICE_HEALTH_CHECK_REPRESENTATIVE_HP?:string;
  SERVICE_HEALTH_RUN_LEDGER?:string;
  SERVICE_HEALTH_RUN_DOCUMENT_ARCHIVE?:string;
  SALES_DOCUMENT_ARCHIVE_JOBS_KEY?:string;
@@ -40,6 +41,20 @@ export async function checkServiceHealth(env:Env,send:typeof fetch=fetch){
  }catch{return 'unavailable';}
 }
 
+export async function checkRepresentativeHp(env:Env,send:typeof fetch=fetch){
+ if(env.SERVICE_HEALTH_CHECK_REPRESENTATIVE_HP!=='true')return 'disabled';
+ const origin=env.SERVICE_HEALTH_PREVIEW_ORIGIN??'';
+ if(!/^https:\/\/restaurant-hp-factory-[a-z0-9]{7,12}\.vercel\.app$/.test(origin)||
+  !env.VERCEL_PREVIEW_MONITOR_TOKEN)return 'unconfigured';
+ try{
+  const response=await send(origin+'/synthetic-stage3-recontract-qa-20261210',{
+   headers:{'x-vercel-protection-bypass':env.VERCEL_PREVIEW_MONITOR_TOKEN},
+   redirect:'error',signal:AbortSignal.timeout(10000),cache:'no-store',
+  });
+  await response.body?.cancel();
+  return response.status===200&&response.headers.get('content-type')?.startsWith('text/html')?'healthy':'unavailable';
+ }catch{return 'unavailable';}
+}
 export async function reportServiceHealth(env:Env,state:string,send:typeof fetch=fetch){
  const origin=env.SERVICE_HEALTH_PREVIEW_ORIGIN??'',key=env.SALES_LEDGER_MONITOR_REPORT_KEY??'';
  if(env.SERVICE_HEALTH_ENABLED!=='true'||!/^https:\/\/restaurant-hp-factory-[a-z0-9]{7,12}\.vercel\.app$/.test(origin)||
@@ -141,11 +156,12 @@ export default {
   if(archive!=='disabled')console.info('service-document-preview-archive',archive);
   const backup=await runDocumentBackupTick(env);
   if(backup!=='disabled')console.info('service-document-preview-backup',backup);
-  const ledgerHealth=await checkServiceHealth(env);
+  const [ledgerHealth,hp]=await Promise.all([checkServiceHealth(env),checkRepresentativeHp(env)]);
+  if(hp!=='disabled')console.info('service-representative-hp-preview-health',hp);
   const documentJobsNeedAttention=archive==='unconfirmed'||archive==='unconfigured'||archive==='review'||
    backup==='unconfirmed'||backup==='unconfigured';
   const ledgerRunNeedsAttention=run==='unconfirmed'||run==='unconfigured';
-  const status=ledgerHealth==='unconfigured'||
+  const status=ledgerHealth==='unconfigured'||hp==='unavailable'||hp==='unconfigured'||
    (ledgerHealth==='healthy'&&(ledgerRunNeedsAttention||documentJobsNeedAttention))?'unavailable':ledgerHealth;
   if(status!=='disabled'){
    const recorded=await reportServiceHealth(env,status);
