@@ -1027,7 +1027,7 @@
     },
     {
       "path": "src/components/admin/MailReservationMonitor.tsx",
-      "sha256": "a7e5965b102a72b3b32b9ddae8d117dcbd4601de2d4c211675083d4f5995461b"
+      "sha256": "1213a4deb689327f849a8ce79397b014580039bd3ce66b41fd201979edbf624c"
     },
     {
       "path": "src/components/admin/MenuManager.tsx",
@@ -2515,7 +2515,7 @@
     },
     {
       "path": "src/lib/service-ledger/backup-policy-v1.ts",
-      "sha256": "ad9e361fb9e974dd0f1cc7a3c44ec57a656b0ff37f781577f2f4673cddae7375"
+      "sha256": "9efbb75f592063cf3e50ce388f70794bd6e1a57514df35e67311b8cb886c5010"
     },
     {
       "path": "src/lib/service-ledger/cancellation-notice-v1.ts",
