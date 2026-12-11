@@ -4,7 +4,9 @@ import {planRestoreEntriesV1} from './backup-policy-v1';
 import {stageVerifiedFixtureRestoreV1} from './isolated-restore-v1';
 import {planStage5Backup,verifyStage5BackupReadback} from './stage5-backup-manifest';
 
-type Context=Parameters<typeof stageVerifiedFixtureRestoreV1>[1];
+type Context=Parameters<typeof stageVerifiedFixtureRestoreV1>[1]&{
+ retiredImageVariants:readonly {siteId:string;variantIds:readonly string[]}[];
+};
 type Lab=Omit<Parameters<typeof stageVerifiedFixtureRestoreV1>[2],'readFixture'>;
 type Reader=Pick<ReturnType<typeof import('./document-backup-v1').encryptedDocumentBackupV1>,'kind'|'get'>;
 const sha256=(bytes:Uint8Array)=>createHash('sha256').update(bytes).digest('hex');
@@ -34,6 +36,14 @@ export async function stage5RestoreGeneration(
  }
  const checked=verifyStage5BackupReadback(plan,manifest.entries);
  const restorePlan=planRestoreEntriesV1(checked.entries,context);
+ const reserved=new Set(context.retiredImageVariants.flatMap(receipt=>{
+  if(receipt.siteId!=='synthetic-hp-customer-qa-20261206'||!Array.isArray(receipt.variantIds)||
+   receipt.variantIds.some(id=>!/^[a-f0-9-]{36}$/.test(id)))throw Error('BACKUP_RESTORE_RETIREMENT_PROOF');
+  return receipt.variantIds.map(id=>prefix+'sites/'+receipt.siteId+'/'+id+'.webp');
+ }));
+ if(restorePlan.restore.some(entry=>entry.kind==='image'&&reserved.has(entry.key))){
+  throw Error('BACKUP_RESTORE_RETIRED_IMAGE');
+ }
  const databaseEntry=plan.blobs[0].entry;
  let scrubbed:Uint8Array|null=null;
  if(restorePlan.requiresDatabaseContentScrub){
