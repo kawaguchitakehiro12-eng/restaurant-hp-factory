@@ -20,22 +20,6 @@ async function main(){
   if(typeof file.path!=='string'||! /^[a-zA-Z0-9_./@()\[\] -]+$/.test(file.path)||
    file.path.split('/').some(part=>!part||part==='..'||part==='.'))throw Error('VERIFY_PROVIDER_FILE_PATH');
   if(createHash('sha256').update(readFileSync(path.join(root,file.path))).digest('hex')!==file.sha256){
-   if(file.path==='vercel.json'){
-    const raw=readFileSync(path.join(root,file.path));
-    const diagnostic={bytes:raw.length,sha256:createHash('sha256').update(raw).digest('hex')};
-    try{
-     const config=JSON.parse(raw.toString('utf8'));
-     diagnostic.keys=Object.keys(config).filter(key=>['buildCommand','git','framework','installCommand','regions','functions','rewrites','redirects','headers'].includes(key));
-     diagnostic.unknownKeys=Object.keys(config).length-diagnostic.keys.length;
-     diagnostic.extraKeys=Object.keys(config).filter(key=>!diagnostic.keys.includes(key)&&/^[$a-zA-Z][a-zA-Z0-9_-]{0,28}$/.test(key));
-     diagnostic.extraTypes=diagnostic.extraKeys.map(key=>typeof config[key]);
-     const known=Object.fromEntries(diagnostic.keys.map(key=>[key,config[key]]));
-     diagnostic.knownMatches=createHash('sha256').update(JSON.stringify(known)+'\n').digest('hex')===file.sha256;
-     diagnostic.matchesRegion=JSON.stringify(config.regions)==='["hnd1"]';
-     diagnostic.trailingLf=raw.at(-1)===10;
-    }catch{diagnostic.validJson=false;}
-    console.error('VERIFY_PROVIDER_CONFIG_DIAGNOSTIC '+JSON.stringify(diagnostic));
-   }
    console.error('VERIFY_PROVIDER_HASH_PATH '+file.path);
    throw Error('VERIFY_PROVIDER_HASH');
   }

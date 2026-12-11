@@ -215,7 +215,7 @@
     },
     {
       "path": "scripts/preview/provider-build.cjs",
-      "sha256": "b0bc22985433d36b1609cac56c35dc660dd8bd64e0cc542a2031c319e155cbe1"
+      "sha256": "76deb5dca0561340349d0bd7b2513ef57eb677240f68781d22473ab3977a3fe5"
     },
     {
       "path": "scripts/preview/provider-connection-proof.cjs",
@@ -3095,7 +3095,7 @@
     },
     {
       "path": "vercel.json",
-      "sha256": "06ae187a53890fdde7ee2c9a2ddc3c04d166102199e9778f135072d3195cbaa9"
+      "sha256": "1c93d37f45dacc67fb21ff88f7ce44e9f80ddf84befd57145d0fb4d69fe2f865"
     },
     {
       "path": "workers/media/qa-editor.ts",
