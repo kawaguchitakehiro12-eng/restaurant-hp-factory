@@ -57,6 +57,7 @@ export async function stage5RestoreGeneration(
   scrubbed=new TextEncoder().encode(JSON.stringify({
    snapshotAt:snapshot.snapshotAt,
    sites:planStageSites(snapshot.sites,deleted),
+   storeContents:planStageSites(snapshot.storeContents??[],deleted),
    publishedVersions:planStageSites(snapshot.publishedVersions,deleted),
    imageCatalogs:planStageSites(snapshot.imageCatalogs,deleted),
    ...retained,

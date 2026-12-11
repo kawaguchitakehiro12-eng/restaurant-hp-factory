@@ -7,6 +7,7 @@ import type {RestoreEntryV1} from './backup-policy-v1';
 type Snapshot = {
  snapshotAt:string;
  sites:readonly {id:string}[];
+ storeContents?:readonly {site_id:string}[];
  publishedVersions:readonly {site_id:string}[];
  imageCatalogs:readonly {site_id:string;document:ProductLibraryState}[];
  documentFiles:readonly {site_id:string;object_key:string;pdf_sha:string;byte_size:number}[];
@@ -26,6 +27,10 @@ export function planStage5Backup(generation:string,snapshot:Snapshot){
  const prefix='generations/'+generation+'/';
  const database=encode(snapshot);
  const blobs=[{bytes:database,entry:{hpId:null,kind:'database',key:prefix+'database.json',sha256:sha256(database),bytes:database.length} as Receipt}];
+ const draftSites=snapshot.storeContents?.map(draft=>draft.site_id)??[];
+ if(draftSites.some(site=>!fixtureSites.includes(site))||new Set(draftSites).size!==draftSites.length){
+  throw Error('BACKUP_DRAFT_SCOPE');
+ }
  const published=new Set<string>();
  for(const version of snapshot.publishedVersions){
   if(!fixtureSites.includes(version.site_id)||published.has(version.site_id))throw Error('BACKUP_PUBLICATION_SCOPE');
