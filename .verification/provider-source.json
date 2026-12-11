@@ -2663,7 +2663,7 @@
     },
     {
       "path": "src/lib/service-ledger/scheduler-v1.ts",
-      "sha256": "bd81b9ccf7ee7c5c9a72138162230a85453a3bac0ba3de90695c50d6c1bd803c"
+      "sha256": "5cb66d2dc025c9955e82fe8d584860c5c8c4fbf0a68c6d3eb58ffd2713d6de63"
     },
     {
       "path": "src/lib/service-ledger/server.ts",
@@ -3208,6 +3208,18 @@
     {
       "path": "supabase/proposals/service-stripe-reconcile-recovery-stage4-preview.sql",
       "sha256": "0f0bf6c808d4cb7cf85379202eef7bfd582f436b048c7fd4d85b8046bef4bd71"
+    },
+    {
+      "path": "src/app/api/internal/service-jobs/health/observe/route.ts",
+      "sha256": "076c282eb669053811a275efb2574a4baaca5f1e34773418515acbf7eaabfd9c"
+    },
+    {
+      "path": "src/app/api/internal/service-jobs/health/route.ts",
+      "sha256": "99f67140e208f95950d68c4ee9e4281b464452878e6c735b8400ac88dea0a9fa"
+    },
+    {
+      "path": "supabase/proposals/service-scheduler-health-v1-preview.sql",
+      "sha256": "26848e9568c0e1b67284a37d6cde90d1c0f61684497505998f77ac6e27aeca16"
     }
   ]
 }
