@@ -12,3 +12,38 @@ test('machine route is disabled by default, requires signed bounded body and nev
  delete process.env.SERVICE_LEDGER_SCHEDULER_ENABLED;assert.equal((await route.POST(request(body))).status,503);process.env.SERVICE_LEDGER_SCHEDULER_ENABLED='true';process.env.SERVICE_LEDGER_SCHEDULER_KEY=key;process.env.SERVICE_LEDGER_SCHEDULER_OWNER_ID=owner;
  assert.equal((await route.POST(request(body,false))).status,401);assert.equal(writes,0);assert.equal((await route.POST(request(JSON.stringify({runId,actor:'foreign',action:'charge'})))).status,400);assert.equal((await route.POST(request('a'.repeat(301)))).status,400);assert.equal((await route.POST(request(body))).status,200);assert.equal(writes,1);for(const [state,status]of [['unknown',503],['running',409],['completed',200]]){replayState=state;assert.equal((await route.POST(request(body))).status,status);}
  }finally{names.forEach((name,i)=>{if(old[i]===undefined)delete process.env[name];else process.env[name]=old[i];});}});
+test('ledger health uses a separate signature and distinguishes missing, stale, unresolved and recovery',async()=>{
+ const env={SALES_LEDGER_MONITOR_ENABLED:'true',SALES_LEDGER_MONITOR_KEY:key,SERVICE_LEDGER_SCHEDULER_OWNER_ID:owner,SALES_LEDGER_MONITOR_MAX_AGE_MINUTES:'15'};
+ const previous=Object.fromEntries(Object.keys(env).map(name=>[name,process.env[name]]));
+ try{
+  Object.assign(process.env,env);
+  let unresolved=[],completed=[];
+  const db={from(table){
+   const query={select:()=>query,eq:()=>query,in:()=>query,is:()=>query,order:()=>query,
+    maybeSingle:async()=>({data:{role:'owner'}}),
+    limit:async()=>({data:table==='sales_job_runs'?(query.checkingUnresolved?unresolved:completed):[]})};
+   query.in=()=>{query.checkingUnresolved=true;return query;};
+   return query;
+  }};
+  const route=load('src/app/api/internal/service-jobs/health/route.ts',{
+   '@/lib/service-ledger/config':{ledgerPreviewEnabled:()=>true,schedulerRecoveryEnabled:()=>false},
+   '@/lib/supabase/admin':{createAdminDbClient:()=>db},
+  });
+  const probe=async(scope='SAKUPAGE_LEDGER_HEALTH_V1')=>{
+   const ts=String(Date.now()), signature=crypto.createHmac('sha256',Buffer.from(key,'hex')).update(scope+'\n'+ts+'\n').digest('hex');
+   const response=await route.GET(new Request('https://preview.invalid/api/internal/service-jobs/health',{headers:{'x-sakupage-time':ts,'x-sakupage-signature':signature}}));
+   return [response.status,(await response.json()).state];
+  };
+  assert.deepEqual(await probe('SAKUPAGE_LEDGER_JOBS_V1'),[401,'unauthorized']);
+  assert.deepEqual(await probe(),[503,'missing']);
+  completed=[{finished_at:new Date(Date.now()-16*60_000).toISOString()}];
+  assert.deepEqual(await probe(),[503,'stale']);
+  unresolved=[{state:'unknown'}];
+  assert.deepEqual(await probe(),[503,'unresolved']);
+  unresolved=[];
+  completed=[{finished_at:new Date(Date.now()-1000).toISOString()}];
+  assert.deepEqual(await probe(),[200,'healthy']);
+ }finally{
+  for(const [name,value]of Object.entries(previous))if(value===undefined)delete process.env[name];else process.env[name]=value;
+ }
+});
