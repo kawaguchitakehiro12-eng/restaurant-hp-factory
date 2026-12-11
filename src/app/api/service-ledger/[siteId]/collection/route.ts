@@ -1,7 +1,7 @@
 import {CustomerAccessError} from '@/lib/customer/server';
 import {OperatorInputError,readOperatorJson} from '@/lib/api/operator-input';
 import {civilDate} from '@/lib/operations/model';
-import {arrearsOperationsPreviewEnabled} from '@/lib/service-ledger/config';
+import {arrearsOperationsPreviewEnabled,collectionPreviewEnabled} from '@/lib/service-ledger/config';
 import {requireLedgerHpAccess} from '@/lib/service-ledger/server';
 import {supportUuid} from '@/lib/service-ledger/support-v1';
 
@@ -12,7 +12,7 @@ function failure(error:unknown){
 }
 export async function GET(request:Request,{params}:Context){
  const {siteId}=await params;
- if(!arrearsOperationsPreviewEnabled())return reply({error:'回収履歴は準備中です。'},503);
+ if(!collectionPreviewEnabled(siteId))return reply({error:'回収履歴は準備中です。'},503);
  try{
   const search=new URL(request.url).searchParams,before=search.get('before');
   if(search.size>(before===null?0:1))return reply({error:'取得条件を確認してください。'},400);

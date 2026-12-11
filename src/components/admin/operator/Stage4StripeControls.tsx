@@ -11,6 +11,53 @@ const outcomeLabels:Record<string,string>={
  review:'台帳の照合が必要です。',
 };
 
+type RefundReservationInput={invoiceId:string;paymentEventId:string;amountYen:number;reason:string;revision:number};
+
+function SandboxRefundReservation({onReserved}:{onReserved:(id:string)=>void}){
+ const [message,setMessage]=useState('');
+ const [busy,setBusy]=useState(false);
+ const flight=useRef(false);
+ const pending=useRef<{requestId:string;input:RefundReservationInput}|null>(null);
+ async function reserve(event:React.FormEvent<HTMLFormElement>){
+  event.preventDefault();
+  if(flight.current)return;
+  const fields=new FormData(event.currentTarget);
+  const input={invoiceId:String(fields.get('invoiceId')??'').trim(),paymentEventId:String(fields.get('paymentEventId')??'').trim(),
+   amountYen:Number(fields.get('amountYen')),reason:String(fields.get('reason')??'').trim(),revision:Number(fields.get('revision'))};
+  if(pending.current&&JSON.stringify(pending.current.input)!==JSON.stringify(input)){
+   setMessage('前回の処理結果が不明です。台帳を照合するか、前回と同じ入力で再確認してください。');return;
+  }
+  pending.current??={requestId:crypto.randomUUID(),input};
+  const {requestId}=pending.current;
+  flight.current=true;setBusy(true);setMessage('');
+  try{
+   const response=await fetch('/api/service-ledger/synthetic-stripe-notice-qa-20261207/adjustments',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'refund_request',requestId,...input}),
+   });
+   const result=await response.json();
+   if(response.ok&&result.data?.requestId===requestId&&result.data.state==='requested'){
+    pending.current=null;onReserved(requestId);setMessage('Sandbox返金を予約しました。');return;
+   }
+   if([400,401,403,409].includes(response.status)){
+    if(response.status===400||response.status===409)pending.current=null;
+    setMessage(result.error??'再認証と請求状態を確認してください。');return;
+   }
+   setMessage('返金予約の結果が不明です。同じ入力で再確認してください。');
+  }catch{setMessage('返金予約の結果が不明です。同じ入力で再確認してください。');}
+  finally{flight.current=false;setBusy(false);}
+ }
+ return <form onSubmit={reserve}>
+  <h3>架空バル QAのSandbox返金予約</h3>
+  <label className="admin-form-label">請求ID<input name="invoiceId" required className="admin-form-input"/></label>
+  <label className="admin-form-label">入金イベントの台帳ID<input name="paymentEventId" required className="admin-form-input"/></label>
+  <label className="admin-form-label">請求の版<input name="revision" type="number" min="1" step="1" required className="admin-form-input"/></label>
+  <label className="admin-form-label">返金額（円）<input name="amountYen" type="number" min="1" step="1" required className="admin-form-input"/></label>
+  <label className="admin-form-label">理由<input name="reason" maxLength={2000} required className="admin-form-input"/></label>
+  <button className="admin-btn" disabled={busy}>Sandbox返金を予約</button>
+  {message&&<p role="status">{message}</p>}
+ </form>;
+}
+
 export function Stage4StripeControls(){
  const [eventId,setEventId]=useState('');
  const [reservationId,setReservationId]=useState('');
@@ -59,5 +106,6 @@ export function Stage4StripeControls(){
   <label className="admin-form-label">取り込み済みのStripeイベントID<input className="admin-form-input" value={eventId} onChange={e=>setEventId(e.target.value)}/></label>
   <button type="button" className="admin-btn" disabled={busy||!eventId.trim()} onClick={()=>void run('reconcile')}>決済結果を照合</button>
   {result&&<p role="status">{result}</p>}
+  <SandboxRefundReservation onReserved={setReservationId}/>
  </section>;
 }

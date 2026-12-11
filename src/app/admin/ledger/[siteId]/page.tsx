@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {LedgerDomainStatus} from '@/components/admin/LedgerDomainStatus';
 import {LedgerMailQueue} from '@/components/customer/LedgerMailQueue';
-import {arrearsOperationsPreviewEnabled,domainResubmissionEnabled,emergencyEditPreviewEnabled,ledgerPreviewEnabled} from '@/lib/service-ledger/config';
+import {arrearsOperationsPreviewEnabled,collectionPreviewEnabled,domainResubmissionEnabled,emergencyEditPreviewEnabled,ledgerPreviewEnabled} from '@/lib/service-ledger/config';
 import {LedgerArrearsActions} from '@/components/admin/LedgerArrearsActions';
 import {LedgerCollection} from '@/components/admin/LedgerCollection';
 import {requireLedgerHpAccess} from '@/lib/service-ledger/server';
@@ -37,7 +37,7 @@ export default async function Page({params}:{params:Promise<{siteId:string}>}){
   }
  }
  return <><Link href={'/admin/support/'+encodeURIComponent(siteId)}>この店舗のお問い合わせ</Link><p>担当店舗の請求・ドメイン・メール処理状況を確認できます。</p>{arrears}
-  {arrearsOperationsPreviewEnabled()&&<LedgerCollection siteId={siteId} canWrite={arrearsOperationsPreviewEnabled(siteId)}/>}
+  {collectionPreviewEnabled(siteId)&&<LedgerCollection siteId={siteId} canWrite={arrearsOperationsPreviewEnabled(siteId)}/>}
   <CustomerLedger siteId={siteId} title={siteId} section="payments"/><LedgerDomainStatus siteId={siteId} data={domain} candidates={domainCandidates} owner={role==='owner'}/>
   <div id="ledger-mail"><LedgerMailQueue key={siteId} siteId={siteId}/></div></>;
 }

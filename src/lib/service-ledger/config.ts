@@ -30,6 +30,11 @@ export function arrearsOperationsPreviewEnabled(site?:string,env:NodeJS.ProcessE
  return ledgerPreviewEnabled(env)&&env.SALES_ARREARS_OPERATIONS_ENABLED==='true'&&
   (site===undefined||/^synthetic-[a-zA-Z0-9_-]{1,90}$/.test(site));
 }
+export function collectionPreviewEnabled(site:string,env:NodeJS.ProcessEnv=process.env){
+ return arrearsOperationsPreviewEnabled(undefined,env)||(
+  ledgerPreviewEnabled(env)&&env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&
+  env.STRIPE_SANDBOX_STAGE4_ENABLED==='true'&&site==='synthetic-stripe-notice-qa-20261207');
+}
 export function operatorDirectoryPreviewEnabled(env:NodeJS.ProcessEnv=process.env){
  return ledgerPreviewEnabled(env)&&env.SALES_ADMIN_DIRECTORY_ENABLED==='true';
 }
