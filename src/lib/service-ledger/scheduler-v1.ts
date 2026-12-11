@@ -14,7 +14,7 @@ export function verifySchedulerSignatureV1(body:string,timestamp:string|null,sig
  const prefix=schedulerScopes[scope];
  const expected=createHmac('sha256',Buffer.from(key,'hex')).update(prefix+'\n'+timestamp+'\n'+body).digest();return timingSafeEqual(expected,Buffer.from(signature,'hex'));
 }
-export async function runScheduledLedgerPageV1(db:Db,actorId:string,runId:string,readFinishedRun?:ReadFinishedRun,recoveryEnabled=false){
+export async function runScheduledLedgerPageV1(db:Db,actorId:string,runId:string,readFinishedRun?:ReadFinishedRun,recoveryEnabled=false,fixtureOnly=false){
  if(!supportUuid(actorId)||!supportUuid(runId))throw Error('SCHEDULER_ID_INVALID');
  const claim=await db.rpc(recoveryEnabled?'sales_job_run_v2':'sales_job_run_v1',{p_actor:actorId,p_run:runId,p_action:'claim',p_data:{}});
  if(claim.error)throw Error(claim.error.code==='PT409'?'SCHEDULER_UNRESOLVED_RUN':'SCHEDULER_CLAIM_UNKNOWN');
@@ -26,7 +26,11 @@ export async function runScheduledLedgerPageV1(db:Db,actorId:string,runId:string
  if(c.state!=='running')throw Error('SCHEDULER_CLAIM_UNKNOWN');
  let nextAfter:string|null=null,outcome:'complete'|'unknown'='complete';const summary={sites:0,followUp:0,review:0};
  try{
-  const page=await db.rpc('sales_due_sites_v1',{p_actor:actorId,p_after:c.after,p_limit:5});if(page.error)throw Error();const p=page.data as {items?:unknown;hasMore?:unknown};
+  const page=fixtureOnly
+   ?{data:{items:['synthetic-stripe-notice-qa-20261207'],hasMore:false},error:null}
+   :await db.rpc('sales_due_sites_v1',{p_actor:actorId,p_after:c.after,p_limit:5});
+  if(page.error)throw Error();
+  const p=page.data as {items?:unknown;hasMore?:unknown};
   if(!p||!Array.isArray(p.items)||p.items.length>5||typeof p.hasMore!=='boolean'||(p.hasMore&&p.items.length!==5))throw Error();
   let previous=c.after??'';
   for(const id of p.items){if(typeof id!=='string'||!id||id.length>200||id<=previous)throw Error();previous=id;}
