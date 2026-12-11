@@ -3268,6 +3268,10 @@
     {
       "path": "supabase/proposals/service-backup-status-stage5-preview.sql",
       "sha256": "d17e5fe47ee76705d2fcaa859367f2d9cb24847a2db18bb550403a3a937c4535"
+    },
+    {
+      "path": "src/app/api/admin/stage5-mail/route.ts",
+      "sha256": "8873f604c7c33e4bc5eefe83f2014968d20a0636e4ff87a994b95c26cd8af40a"
     }
   ]
 }
