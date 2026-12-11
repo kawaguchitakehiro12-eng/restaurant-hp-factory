@@ -15,7 +15,9 @@ export function createStripeTestTransport(key:string,request:typeof fetch=global
   if(method==='POST'&&!/^[A-Za-z0-9:_-]{16,200}$/.test(headers['Idempotency-Key']??''))throw Error('STRIPE_IDEMPOTENCY_REQUIRED');
   // Even trusted callers cannot send raw card data through this server transport.
   if(Object.keys(fields).some(k=>/^payment_method_types(?:\[|$)/.test(k)))throw Error('STRIPE_LEGACY_METHOD_TYPES_DENIED');
-  if(Object.keys(fields).some(k=>/card|cvc|pan|number/i.test(k)))throw Error('STRIPE_RAW_CARD_DATA_DENIED');
+  const isCardChangeReference=(key:string)=>key==='metadata[card_change_id]'&&method==='POST'&&path==='/v1/setup_intents'&&
+   /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(fields[key]);
+  if(Object.keys(fields).some(k=>/card|cvc|pan|number/i.test(k)&&!isCardChangeReference(k)))throw Error('STRIPE_RAW_CARD_DATA_DENIED');
   const encoded=new URLSearchParams(fields).toString();if(encoded.length>64000)throw Error('STRIPE_REQUEST_LIMIT');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
   try{

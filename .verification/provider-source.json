@@ -2723,7 +2723,7 @@
     },
     {
       "path": "src/lib/service-ledger/stripe-test-http.ts",
-      "sha256": "90b687fb5a904aff578f2e6a5bae266dbc9132294662eac1a0ef6e5218f5e0e3"
+      "sha256": "f27ac71cffc1329ce3f6be75b24c82c5d960f134bde7d35a9563da44780b1ac2"
     },
     {
       "path": "src/lib/service-ledger/stripe-test-webhook.ts",
@@ -3084,6 +3084,10 @@
     {
       "path": "tests/stripe-test-http-v1.test.cjs",
       "sha256": "f3150a03e7cb3abadd754a78f83116d04d202ba9804fd709a1c41d93b1100191"
+    },
+    {
+      "path": "tests/stripe-test-http.test.cjs",
+      "sha256": "a13bbe44c2b292a4bf349143a39ccfaf0eca47247c657c40fd210659a64758ec"
     },
     {
       "path": "tests/stripe-worker-inbox.test.cjs",
