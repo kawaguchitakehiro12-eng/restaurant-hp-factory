@@ -43,7 +43,7 @@ export function planStage5Backup(generation:string,snapshot:Snapshot){
  });
  const documents:Receipt[]=snapshot.documentFiles.map(file=>{
   if(!fixtureSites.includes(file.site_id)||!file.object_key.startsWith('private-documents/'))throw Error('BACKUP_DOCUMENT_SCOPE');
-  return {hpId:file.site_id,kind:'financial_document',key:file.object_key,sha256:file.pdf_sha,bytes:file.byte_size};
+  return {hpId:file.site_id,kind:'financial_document',key:prefix+file.object_key,sha256:file.pdf_sha,bytes:file.byte_size};
  });
  const expected=[...blobs.map(blob=>blob.entry),...imageInventory,...documents];
  return {generation,snapshotAt:snapshot.snapshotAt,entries:expected,blobs};
@@ -61,4 +61,41 @@ export function verifyStage5BackupReadback(plan:ReturnType<typeof planStage5Back
   throw Error('BACKUP_GENERATION_INCOMPLETE');
  }
  return {generation:plan.generation,snapshotAt:plan.snapshotAt,entries:expected};
+}
+
+type EncryptedStore = ReturnType<typeof import('./document-backup-v1').encryptedDocumentBackupV1>;
+type SourceReader = (entry:Receipt,sourceKey:string)=>Promise<Uint8Array|null>;
+
+/** Save the manifest last. A retry can reuse only byte-identical objects. */
+export async function saveStage5BackupGeneration(
+ plan:ReturnType<typeof planStage5Backup>,
+ readSource:SourceReader,
+ backup:EncryptedStore,
+){
+ if(backup.kind!=='encrypted-document-backup'||plan.entries.length>100)throw Error('BACKUP_GENERATION_STORE');
+ const manifest=verifyStage5BackupReadback(plan,plan.entries);
+ const prefix='generations/'+manifest.generation+'/';
+ const blobs=new Map(plan.blobs.map(blob=>[blob.entry.key,blob.bytes]));
+ const manifestKey=prefix+'manifest.json';
+ const manifestBytes=new TextEncoder().encode(JSON.stringify(manifest));
+ const currentManifest=await backup.get(manifestKey);
+ if(currentManifest&&sha256(currentManifest)!==sha256(manifestBytes))throw Error('BACKUP_GENERATION_CONFLICT');
+ let total=0;
+ for(const entry of manifest.entries){
+  total+=entry.bytes;
+  if(total>32*1024*1024||!entry.key.startsWith(prefix))throw Error('BACKUP_GENERATION_SIZE_OR_SCOPE');
+  const matches=(bytes:Uint8Array|null)=>bytes?.length===entry.bytes&&sha256(bytes)===entry.sha256;
+  let verified=await backup.get(entry.key);
+  if(!verified&&!currentManifest){
+   const source=blobs.get(entry.key)??await readSource(entry,entry.key.slice(prefix.length));
+   if(!source||!matches(source))throw Error('BACKUP_GENERATION_SOURCE');
+   await backup.putIfAbsent(entry.key,source);
+   verified=await backup.get(entry.key);
+  }
+  if(!matches(verified))throw Error('BACKUP_GENERATION_READBACK');
+ }
+ if(!currentManifest)await backup.putIfAbsent(manifestKey,manifestBytes);
+ const stored=await backup.get(manifestKey);
+ if(!stored||sha256(stored)!==sha256(manifestBytes))throw Error('BACKUP_GENERATION_CONFLICT');
+ return {generation:manifest.generation,verifiedCount:manifest.entries.length,manifestSha256:sha256(stored)};
 }
