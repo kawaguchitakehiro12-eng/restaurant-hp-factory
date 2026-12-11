@@ -2663,7 +2663,7 @@
     },
     {
       "path": "src/lib/service-ledger/scheduler-v1.ts",
-      "sha256": "5cb66d2dc025c9955e82fe8d584860c5c8c4fbf0a68c6d3eb58ffd2713d6de63"
+      "sha256": "a52c48edda77652c3a3a364625dda71c5dc84736c795cf2197a6aa942f7afbaf"
     },
     {
       "path": "src/lib/service-ledger/server.ts",
@@ -3220,6 +3220,14 @@
     {
       "path": "supabase/proposals/service-scheduler-health-v1-preview.sql",
       "sha256": "26848e9568c0e1b67284a37d6cde90d1c0f61684497505998f77ac6e27aeca16"
+    },
+    {
+      "path": "src/app/api/internal/document-originals/backup/route.ts",
+      "sha256": "2ace6e947a51d7bd6629255b48ec41b05b3645f1f5bbcaec6adb8e43f21b2c7e"
+    },
+    {
+      "path": "supabase/proposals/service-document-backup-cursor-v1-preview.sql",
+      "sha256": "06e7cfd769c83b06059e2082d245fd2ebf005f120ff5948bb900f4acd1bc72e8"
     }
   ]
 }

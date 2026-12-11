@@ -7,7 +7,7 @@ type ReadFinishedRun=(runId:string,actorId:string)=>Promise<{state:unknown;next_
 /** Exact bytes signed with a dedicated 256-bit key, bounded timestamp; DB claim prevents replay. */
 const schedulerScopes={ledger:'SAKUPAGE_LEDGER_JOBS_V1','stripe-autopay':'SAKUPAGE_STRIPE_AUTOPAY_V1',
  'stripe-reconcile':'SAKUPAGE_STRIPE_RECONCILE_V1','stripe-costs':'SAKUPAGE_STRIPE_COSTS_V1',
- 'document-archive':'SAKUPAGE_DOCUMENT_ARCHIVE_V1',
+ 'document-archive':'SAKUPAGE_DOCUMENT_ARCHIVE_V1','document-backup':'SAKUPAGE_DOCUMENT_BACKUP_V1',
  'ledger-health':'SAKUPAGE_LEDGER_HEALTH_V1','ledger-health-report':'SAKUPAGE_LEDGER_HEALTH_REPORT_V1'} as const;
 export function verifySchedulerSignatureV1(body:string,timestamp:string|null,signature:string|null,key:string|undefined,now=Date.now(),scope:keyof typeof schedulerScopes='ledger'){
  if(!key||!/^[a-f0-9]{64}$/.test(key)||!Number.isFinite(now)||body.length>300||!timestamp||!/^\d{13}$/.test(timestamp)||!signature||!/^[a-f0-9]{64}$/.test(signature)||Math.abs(now-Number(timestamp))>60000)return false;
