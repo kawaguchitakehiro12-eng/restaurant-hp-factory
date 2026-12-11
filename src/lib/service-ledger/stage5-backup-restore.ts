@@ -1,5 +1,6 @@
 import 'server-only';
 import {createHash} from 'node:crypto';
+import {planRestoreEntriesV1} from './backup-policy-v1';
 import {stageVerifiedFixtureRestoreV1} from './isolated-restore-v1';
 import {planStage5Backup,verifyStage5BackupReadback} from './stage5-backup-manifest';
 
@@ -32,12 +33,47 @@ export async function stage5RestoreGeneration(
   throw Error('BACKUP_RESTORE_DATABASE');
  }
  const checked=verifyStage5BackupReadback(plan,manifest.entries);
- return stageVerifiedFixtureRestoreV1(checked.entries,context,{
+ const restorePlan=planRestoreEntriesV1(checked.entries,context);
+ const databaseEntry=plan.blobs[0].entry;
+ let scrubbed:Uint8Array|null=null;
+ if(restorePlan.requiresDatabaseContentScrub){
+  const deleted=new Set(context.tombstones.map(item=>item.hpId));
+  const retained=Object.fromEntries(
+   ['contracts','contractEvidence','invoices','paymentEvents','paymentAttempts','refunds','documentFiles'].map(key=>{
+    if(!Array.isArray(snapshot[key]))throw Error('BACKUP_RESTORE_FINANCIAL_SNAPSHOT');
+    return [key,snapshot[key]];
+   }),
+  );
+  scrubbed=new TextEncoder().encode(JSON.stringify({
+   snapshotAt:snapshot.snapshotAt,
+   sites:planStageSites(snapshot.sites,deleted),
+   publishedVersions:planStageSites(snapshot.publishedVersions,deleted),
+   imageCatalogs:planStageSites(snapshot.imageCatalogs,deleted),
+   ...retained,
+  }));
+ }
+ const entries=scrubbed?checked.entries.filter(entry=>entry.kind!=='database'):checked.entries;
+ const result=await stageVerifiedFixtureRestoreV1(entries,context,{
   ...lab,
   async readFixture(entry){
    const bytes=entry.kind==='database'?database:await backup.get(entry.key);
    if(!bytes)throw Error('BACKUP_RESTORE_OBJECT_MISSING');
    return bytes;
   },
+  async stageAll(items){
+   if(!scrubbed){await lab.stageAll(items);return;}
+   const bytes=scrubbed;
+   if(items.reduce((total,item)=>total+item.bytes.length,bytes.length)>32*1024*1024)throw Error('BACKUP_RESTORE_SIZE');
+   await lab.stageAll([...items,{entry:{...databaseEntry,sha256:sha256(bytes)},bytes}]);
+  },
+ });
+ return {...result,verified:result.verified+(scrubbed?1:0),scrubbedDatabase:scrubbed!==null};
+}
+
+function planStageSites<T extends {id?:string;site_id?:string}>(rows:readonly T[],deleted:ReadonlySet<string>){
+ return rows.filter(row=>{
+  const id=row.site_id??row.id;
+  if(typeof id!=='string')throw Error('BACKUP_RESTORE_SITE_BINDING');
+  return !deleted.has(id);
  });
 }
