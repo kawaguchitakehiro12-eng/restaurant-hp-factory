@@ -11,11 +11,11 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "ec0eafb5283f62f024f34001cc0651626ec7b13f2897a891c137cea540012f8a"
+      "sha256": "3e24d67d707b9d9e0f82c71bd06f52366b392debe8a4c5787e32fa6f488dc81e"
     },
     {
       "path": "package.json",
-      "sha256": "96b360c1b0d39b2d446e475c629f4ed4155cf8fd25b490cdcf4aafe6f0f8d28e"
+      "sha256": "216889042ffdf6cc85112573d32e95729bbd2d4f4a4b55391d872e9b3d296720"
     },
     {
       "path": "postcss.config.mjs",
@@ -3243,7 +3243,7 @@
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-server.ts",
-      "sha256": "cc3e7cd041e5b306cc7cd1ef73b3f32fced7060c329dc60e9b82035d45df0a2d"
+      "sha256": "2ee72aeaba7409ab90cba2d1db094c7041871ec418915a0ccc82c093796ffbf2"
     },
     {
       "path": "workers/service-health/index.ts",
@@ -3284,6 +3284,10 @@
     {
       "path": "supabase/proposals/service-guest-support-workflow-v1-preview.sql",
       "sha256": "ffeea7fe0bc44437299aa43452a577ef61a5115df23aa758e16f12746e076bdd"
+    },
+    {
+      "path": "src/lib/service-ledger/stage5-backup-reader.ts",
+      "sha256": "89992bfb06614875ed558b068321354847fdedfc3badb6dd1023e2ad9866da7c"
     }
   ]
 }

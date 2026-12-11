@@ -1,3 +1,4 @@
+import {readStage5BackupFixture} from './stage5-backup-reader';
 import {HttpObjects} from '@/lib/media/http-objects';
 import {isolatedEditingMediaEnabled} from '@/lib/media/isolated-editor-service';
 import {isolatedRestoreSite} from '@/lib/media/product-backup-storage';
@@ -26,9 +27,17 @@ export async function captureStage5Backup(db:BackupDb,actorId:string,generation:
   const documents=new HttpDocumentObjectsV1(documentsOrigin,originalKey);
   const images=new HttpObjects(mediaOrigin,process.env.MEDIA_EDITOR_CONTROL_SECRET??'');
   const backup=encryptedDocumentBackupV1(new HttpStage5BackupObjects(documentsOrigin,backupKey),process.env.SALES_DOCUMENT_BACKUP_ENCRYPTION_KEY??'');
-  const {data,error}=await db.rpc('sales_stage5_backup_capture_v1',{p_actor:actorId,p_generation:generation});
-  if(error||!data)throw Error('BACKUP_CAPTURE');
-  const plan=planStage5Backup(generation,data);
+  const captureArgs={p_actor:actorId,p_generation:generation};
+  const previous=await db.rpc('sales_stage5_backup_capture_readonly_v1',captureArgs);
+  if(previous.error)throw Error('BACKUP_CAPTURE');
+  let snapshot=previous.data;
+  if(!snapshot){
+   const incoming=await readStage5BackupFixture(process.env.SALES_STAGE5_BACKUP_READER_URL??'');
+   const saved=await db.rpc('sales_stage5_backup_capture_readonly_v1',{...captureArgs,p_snapshot:incoming});
+   if(saved.error||!saved.data)throw Error('BACKUP_CAPTURE');
+   snapshot=saved.data;
+  }
+  const plan=planStage5Backup(generation,snapshot);
   const result=await saveStage5BackupGeneration(plan,(entry,key)=>{
    if(entry.kind==='image')return images.get(key);
    if(entry.kind==='financial_document')return documents.get(key);
