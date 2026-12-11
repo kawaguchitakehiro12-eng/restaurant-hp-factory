@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {readOperatorJson,OperatorInputError} from '@/lib/api/operator-input';
 import {CustomerAccessError} from '@/lib/customer/server';
 import {dispatchMessage} from '@/lib/delivery/core';
@@ -7,6 +8,7 @@ import {requireFreshLedgerOwner} from '@/lib/service-ledger/owner-server';
 import {supportUuid} from '@/lib/service-ledger/support-v1';
 
 const fixture='synthetic-stripe-notice-qa-20261207';
+const auditAddress=(value:string)=>createHash('sha256').update(value).digest('hex')+'@approved-preview.invalid';
 const email=/^[^\s<>@]+@[^\s<>@]+\.[a-z]{2,}$/i;
 const reply=(outcome:string,status=200)=>Response.json({outcome,testOnly:true},{status,headers:{'Cache-Control':'private, no-store'}});
 
@@ -43,7 +45,7 @@ export async function POST(request:Request){
     return {state:'unknown'};
    },
   },requestId,{
-   from:'owner-preview@example.invalid',to:'approved-preview@example.invalid',
+   from:auditAddress(from),to:auditAddress(to),
    subject:'SAKUPAGE 検証用 契約成立通知',
    text:'架空店舗のテスト契約が成立しました。このメールはPreviewの通知配信試験です。',
    testOnly:true,
