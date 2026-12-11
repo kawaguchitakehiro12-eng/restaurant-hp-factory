@@ -54,7 +54,8 @@ function verifyIntegratedProfile(env){
  const documentBackup=env.SALES_DOCUMENT_BACKUP_ENABLED==='true';
  const backupJobs=env.SALES_DOCUMENT_BACKUP_JOBS_ENABLED==='true';
  const hexKey=(value)=>/^[a-f0-9]{64}$/.test(value??'');
- if((monitor&&(!hexKey(env.SALES_LEDGER_MONITOR_KEY)||
+ if((env.SALES_STAGE5_BACKUP_ENABLED==='true'&&!documentBackup)||
+  (monitor&&(!hexKey(env.SALES_LEDGER_MONITOR_KEY)||
   !/^[1-9][0-9]{0,4}$/.test(env.SALES_LEDGER_MONITOR_MAX_AGE_MINUTES??'')||
   Number(env.SALES_LEDGER_MONITOR_MAX_AGE_MINUTES)>10080))||
   (monitorReport&&(!monitor||!hexKey(env.SALES_LEDGER_MONITOR_REPORT_KEY)||

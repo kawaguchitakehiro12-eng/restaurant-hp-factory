@@ -203,7 +203,7 @@
     },
     {
       "path": "scripts/preview/integrated-profile.cjs",
-      "sha256": "d65c46ac1e19ee75bdc17248704468b18e38cb121eb8d394852b00856f09f71a"
+      "sha256": "e688454108ace8ea003b570a821055c5232e126f8ff4765e426e63ff19c27b3c"
     },
     {
       "path": "scripts/preview/mail-qa-fixture.sql",
@@ -3232,6 +3232,14 @@
     {
       "path": "supabase/proposals/service-document-backup-stage5-scope-preview.sql",
       "sha256": "6475dbab6b44cd3d65f0f3e78f0b44c75ed7771b0e51e53bd4a683ca9a05e258"
+    },
+    {
+      "path": "src/app/api/admin/service-backup/route.ts",
+      "sha256": "3a34db347dfdd9aa2234fe200dc29ba917285c3b33344abfaa0bfcf0d90f07b5"
+    },
+    {
+      "path": "supabase/proposals/service-backup-capture-stage5-preview.sql",
+      "sha256": "d30c03834b4d184c33dcdb3f4bd80058c658c32f9db927a8f6fea3fa8c25f539"
     }
   ]
 }
