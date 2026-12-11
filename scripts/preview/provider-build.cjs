@@ -51,7 +51,9 @@ async function main(){
  const result=spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build',...(contractBuild?['--webpack']:[])],
   {cwd:root,env,stdio:'inherit',windowsHide:true});
  if(result.status!==0)throw Error('VERIFY_PROVIDER_BUILD_FAILED');
- for(const key of ['SUPABASE_SERVICE_ROLE_KEY','STRIPE_TEST_SECRET_KEY','STRIPE_INBOX_READ_SECRET','RESEND_API_KEY','MEDIA_EDITOR_CONTROL_SECRET','SALES_DOCUMENT_ORIGINALS_CONTROL_SECRET']){
+ for(const key of ['SUPABASE_SERVICE_ROLE_KEY','STRIPE_TEST_SECRET_KEY','STRIPE_INBOX_READ_SECRET','RESEND_API_KEY','MEDIA_EDITOR_CONTROL_SECRET','SALES_DOCUMENT_ORIGINALS_CONTROL_SECRET',
+  'SALES_LEDGER_MONITOR_KEY','SALES_LEDGER_MONITOR_REPORT_KEY','SALES_DOCUMENT_BACKUP_JOBS_KEY',
+  'SALES_DOCUMENT_BACKUP_CONTROL_SECRET','SALES_DOCUMENT_BACKUP_ENCRYPTION_KEY']){
   if(p[key])scanArtifacts(root,Buffer.from(p[key]));
  }
  console.log('PASS: protected candidate compiled and secret scan passed');

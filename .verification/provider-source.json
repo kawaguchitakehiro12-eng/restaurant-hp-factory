@@ -203,7 +203,7 @@
     },
     {
       "path": "scripts/preview/integrated-profile.cjs",
-      "sha256": "07c661e75ac62e965a38fa96c233734864f02923033c292583166e1ae71fc793"
+      "sha256": "d65c46ac1e19ee75bdc17248704468b18e38cb121eb8d394852b00856f09f71a"
     },
     {
       "path": "scripts/preview/mail-qa-fixture.sql",
@@ -215,7 +215,7 @@
     },
     {
       "path": "scripts/preview/provider-build.cjs",
-      "sha256": "76deb5dca0561340349d0bd7b2513ef57eb677240f68781d22473ab3977a3fe5"
+      "sha256": "2da2d3aade6be51148025c8ee3588219005c05e0d79579c723f28767f5139a2b"
     },
     {
       "path": "scripts/preview/provider-connection-proof.cjs",
