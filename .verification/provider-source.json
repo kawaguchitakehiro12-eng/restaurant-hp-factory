@@ -2575,7 +2575,7 @@
     },
     {
       "path": "src/lib/service-ledger/document-object-wire.ts",
-      "sha256": "1e304ea798a4b58f2f0ee08fc226f8a1301cd1ff16f5e6c7daece7daf77ffe32"
+      "sha256": "7b783b4cd03574d1ec14c3bfca1bf260faf8831f563ff6ff78492216ec5646e6"
     },
     {
       "path": "src/lib/service-ledger/document-pdf-v1.ts",
@@ -2591,7 +2591,7 @@
     },
     {
       "path": "src/lib/service-ledger/http-document-objects-v1.ts",
-      "sha256": "af4d136680daa2115903b0a48aa3bcc98ae3655efe9a94537b1fd35d4e861af9"
+      "sha256": "de0a6c69c8de32159a639c6a3fda3d1026016a8c8335141668257129c01c0af6"
     },
     {
       "path": "src/lib/service-ledger/invoice-period-v4.ts",
@@ -3155,7 +3155,7 @@
     },
     {
       "path": "workers/documents/index.ts",
-      "sha256": "67748c59eb1ef0306b5743cc065d7c27dc02a7e656f6e3b980a762a19eb8366c"
+      "sha256": "f5d8742cca176f30ce3a6dca3861a58c177d696bc69a797fc8cf1f8438a3f462"
     },
     {
       "path": "workers/documents/wrangler.example.jsonc",

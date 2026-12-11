@@ -1,10 +1,10 @@
 import {verifyControl} from '../../src/lib/media/control-auth';
-import {documentBackupObjectLimit,documentObjectBytes,documentObjectKey} from '../../src/lib/service-ledger/document-object-wire';
+import {documentBackupObjectLimit,documentObjectBytes,documentObjectKey,stage5BackupObjectKey} from '../../src/lib/service-ledger/document-object-wire';
 import {PrivateDocumentObjectsV1} from '../../src/lib/service-ledger/private-document-objects-v1';
 
 type Bucket=ConstructorParameters<typeof PrivateDocumentObjectsV1>[0];
 type Env={DOCUMENTS:Bucket;DOCUMENT_BACKUPS?:Bucket;DOCUMENTS_DEPLOYMENT_APPROVED?:string;DOCUMENTS_CONTROL_SECRET?:string;
- DOCUMENT_BACKUPS_APPROVED?:string;DOCUMENT_BACKUPS_CONTROL_SECRET?:string};
+ DOCUMENT_BACKUPS_APPROVED?:string; STAGE5_BACKUP_APPROVED?:string;DOCUMENT_BACKUPS_CONTROL_SECRET?:string};
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'};
 const stop=(status:number)=>new Response(null,{status,headers});
 async function digest(bytes:Uint8Array){
@@ -14,6 +14,7 @@ async function digest(bytes:Uint8Array){
 const worker={async fetch(request:Request,env:Env){
  if(env.DOCUMENTS_DEPLOYMENT_APPROVED!=='approved-separately'||!env.DOCUMENTS||!env.DOCUMENTS_CONTROL_SECRET)return stop(503);
  const path=new URL(request.url).pathname;
+ if(path.startsWith('/internal/stage5-backup/'))return backup(request,path.slice('/internal/stage5-backup/'.length),env,true);
  if(path.startsWith('/internal/backup/'))return backup(request,path.slice('/internal/backup/'.length),env);
  if(!path.startsWith('/internal/')||!documentObjectKey.test(path.slice(10)))return stop(404);
  if(request.method!=='GET'&&request.method!=='PUT')return stop(405);
@@ -33,16 +34,16 @@ const worker={async fetch(request:Request,env:Env){
  }catch{return stop(503);}
 }};
 
-async function backup(request:Request,key:string,env:Env){
+async function backup(request:Request,key:string,env:Env,generation=false){
  const store=env.DOCUMENT_BACKUPS,secret=env.DOCUMENT_BACKUPS_CONTROL_SECRET;
  if(!store||store===env.DOCUMENTS||!secret||secret===env.DOCUMENTS_CONTROL_SECRET||
-  env.DOCUMENT_BACKUPS_APPROVED!=='approved-separately')return stop(503);
- if(!documentObjectKey.test(key))return stop(404);
+  env.DOCUMENT_BACKUPS_APPROVED!=='approved-separately'||(generation&&env.STAGE5_BACKUP_APPROVED!=='approved-separately'))return stop(503);
+ if(!(generation?stage5BackupObjectKey(key):documentObjectKey.test(key)))return stop(404);
  if(request.method!=='GET'&&request.method!=='PUT')return stop(405);
  try{
   const bytes=await documentObjectBytes(request,documentBackupObjectLimit);
   if(!await verifyControl(request,bytes,secret))return stop(403);
-  const objectKey=key.replace(/\.pdf$/,'.bin');
+  const objectKey=generation?'stage5-ciphertext/'+key+'.bin':key.replace(/\.pdf$/,'.bin');
   if(request.method==='PUT'){
    if(bytes.length<38||request.headers.get('content-type')!=='application/octet-stream')return stop(400);
    return stop(await store.put(objectKey,bytes,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'application/octet-stream'}})?201:409);

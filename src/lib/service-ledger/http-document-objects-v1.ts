@@ -1,7 +1,7 @@
 import 'server-only';
 import {signControl} from '@/lib/media/control-auth';
 import {ledgerPreviewEnabled} from './config';
-import {documentBackupObjectLimit,documentObjectBytes,documentObjectKey,documentObjectLimit} from './document-object-wire';
+import {documentBackupObjectLimit,documentObjectBytes,documentObjectKey,documentObjectLimit,stage5BackupObjectKey} from './document-object-wire';
 import type {PrivateDocumentStoreV1} from './document-archive-v1';
 
 export function documentArchivePreviewEnabled(site:string,env:NodeJS.ProcessEnv=process.env){
@@ -13,12 +13,12 @@ export function documentArchivePreviewEnabled(site:string,env:NodeJS.ProcessEnv=
 }
 
 class SignedDocumentObjectsV1{
- constructor(private origin:string,private secret:string,private transport:typeof fetch,private prefix:string,private contentType:string,private limit:number){
+ constructor(private origin:string,private secret:string,private transport:typeof fetch,private prefix:string,private contentType:string,private limit:number,private acceptsKey=(key:string)=>documentObjectKey.test(key)){
   const parsed=new URL(origin);
   if(parsed.protocol!=='https:'||parsed.origin!==origin||secret.length<32)throw Error('DOCUMENT_STORE_CONFIG');
  }
  private async request(method:'GET'|'PUT',key:string,bytes:Uint8Array=new Uint8Array()){
-  if(!documentObjectKey.test(key)||bytes.length>this.limit)throw Error('DOCUMENT_OBJECT_KEY');
+  if(!this.acceptsKey(key)||bytes.length>this.limit)throw Error('DOCUMENT_OBJECT_KEY');
   const path=this.prefix+key,time=String(Date.now());
   return this.transport(this.origin+path,{method,headers:{
    'x-media-time':time,'x-media-signature':await signControl(method,path,time,bytes,this.secret),
@@ -48,5 +48,12 @@ export class HttpDocumentBackupObjectsV1 extends SignedDocumentObjectsV1{
  readonly kind='private-backup-ciphertext' as const;
  constructor(origin:string,secret:string,transport:typeof fetch=fetch){
   super(origin,secret,transport,'/internal/backup/','application/octet-stream',documentBackupObjectLimit);
+ }
+}
+
+export class HttpStage5BackupObjects extends SignedDocumentObjectsV1{
+ readonly kind='private-backup-ciphertext' as const;
+ constructor(origin:string,secret:string,transport:typeof fetch=fetch){
+  super(origin,secret,transport,'/internal/stage5-backup/','application/octet-stream',documentBackupObjectLimit,stage5BackupObjectKey);
  }
 }
