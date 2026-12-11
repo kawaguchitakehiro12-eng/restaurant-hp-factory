@@ -27,6 +27,10 @@ async function main(){
      const config=JSON.parse(raw.toString('utf8'));
      diagnostic.keys=Object.keys(config).filter(key=>['buildCommand','git','framework','installCommand','regions','functions','rewrites','redirects','headers'].includes(key));
      diagnostic.unknownKeys=Object.keys(config).length-diagnostic.keys.length;
+     diagnostic.extraKeys=Object.keys(config).filter(key=>!diagnostic.keys.includes(key)&&/^[$a-zA-Z][a-zA-Z0-9_-]{0,28}$/.test(key));
+     diagnostic.extraTypes=diagnostic.extraKeys.map(key=>typeof config[key]);
+     const known=Object.fromEntries(diagnostic.keys.map(key=>[key,config[key]]));
+     diagnostic.knownMatches=createHash('sha256').update(JSON.stringify(known)+'\n').digest('hex')===file.sha256;
      diagnostic.matchesRegion=JSON.stringify(config.regions)==='["hnd1"]';
      diagnostic.trailingLf=raw.at(-1)===10;
     }catch{diagnostic.validJson=false;}
