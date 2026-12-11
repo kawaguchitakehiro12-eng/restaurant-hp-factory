@@ -1,4 +1,5 @@
 import 'server-only';
+import {Stage5MailTrial} from './Stage5MailTrial';
 import {createAdminDbClient} from '@/lib/supabase/admin';
 
 function count(value:{count:number|null;error:unknown}){
@@ -44,6 +45,8 @@ export async function MailReservationMonitor(){
     <dt>当月の処理中・結果不明</dt><dd>{unresolved}件</dd>
    </dl>
    {near&&<p role="alert">待機中のテスト通知を含めると、日次{dailyWarning}件または月次{monthlyWarning}件の警告基準に達する見込みです。</p>}
+   {process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&
+    process.env.SALES_STAGE5_MAIL_ENABLED==='true'&&<Stage5MailTrial/>}
    <p>メール事業者の総使用量と請求額は、別途事業者の明細で確認します。</p>
  </section>;
 }

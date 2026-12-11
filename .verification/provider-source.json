@@ -1027,7 +1027,7 @@
     },
     {
       "path": "src/components/admin/MailReservationMonitor.tsx",
-      "sha256": "1213a4deb689327f849a8ce79397b014580039bd3ce66b41fd201979edbf624c"
+      "sha256": "47af57275e9dcde75227d572259ee827716d8c7f0fce08e32a567482147e43c8"
     },
     {
       "path": "src/components/admin/MenuManager.tsx",
@@ -3272,6 +3272,10 @@
     {
       "path": "src/app/api/admin/stage5-mail/route.ts",
       "sha256": "a417902627b75293ec26384c753b85fe35d3bff341f10a237a32da12d510d623"
+    },
+    {
+      "path": "src/components/admin/Stage5MailTrial.tsx",
+      "sha256": "6ac6a043fe96c053c867e8a3f28c434da25b32a8f32f046a85568643fb653b76"
     }
   ]
 }
