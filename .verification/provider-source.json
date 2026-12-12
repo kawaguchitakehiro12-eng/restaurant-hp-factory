@@ -215,7 +215,7 @@
     },
     {
       "path": "scripts/preview/provider-build.cjs",
-      "sha256": "9bc05bf42e5dec47f4a0bc3b843aad1095863c4947551ae54ae6c35b5af77ec4"
+      "sha256": "5a928fa745478f7f81ff8f4d3d0aba64a857a963e565356e45674ecdea1c0a78"
     },
     {
       "path": "scripts/preview/provider-connection-proof.cjs",
@@ -351,7 +351,7 @@
     },
     {
       "path": "src/app/admin/operations/scheduler/page.tsx",
-      "sha256": "78c5e414c2c3c3f7c1fdd1ec6887c60b42e40d0d83922bc7e93a81fe551c33e6"
+      "sha256": "bc132cb149ca73b8f3afef447c55d76bf873b726a2b6992d43fe7ba5c18b3baa"
     },
     {
       "path": "src/app/admin/operations/scheduler/review-run-form.tsx",
@@ -3287,7 +3287,7 @@
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-reader.ts",
-      "sha256": "bc420397b938cdf11377933dfffb0fdbfbacd5ba71df7eedb2bf2539101e837a"
+      "sha256": "5c87f2a86a7281a83c1eef4d96e0e65506593eb4bb4b7b1bf348730ad27655a7"
     },
     {
       "path": "supabase/proposals/service-backup-reader-restore-stage5-preview.sql",
