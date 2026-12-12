@@ -1,3 +1,4 @@
+import {ledgerPreviewEnabled} from './config';
 import {readStage5BackupFixture} from './stage5-backup-reader';
 import {HttpObjects} from '@/lib/media/http-objects';
 import {isolatedEditingMediaEnabled} from '@/lib/media/isolated-editor-service';
@@ -11,9 +12,13 @@ type BackupDb=Awaited<ReturnType<typeof requireFreshLedgerOwner>>['db'];
 const fixture='synthetic-stripe-notice-qa-20261207';
 
 export function stage5BackupEnabled(){
+ const dedicatedQa=ledgerPreviewEnabled()&&
+  process.env.VERCEL_PROJECT_ID==='prj_0gYnSB9xPMExdtPuthfykVE95GF3'&&
+  process.env.SALES_DOCUMENT_ORIGINALS_ENABLED==='true'&&
+  process.env.SALES_DOCUMENT_ORIGINALS_BRANCH==='verify/integrated-service-20261206';
  return process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&
   process.env.SALES_STAGE5_BACKUP_ENABLED==='true'&&process.env.SALES_DOCUMENT_BACKUP_ENABLED==='true'&&
-  documentArchivePreviewEnabled(fixture)&&isolatedEditingMediaEnabled(isolatedRestoreSite);
+  (dedicatedQa||(documentArchivePreviewEnabled(fixture)&&isolatedEditingMediaEnabled(isolatedRestoreSite)));
 }
 
 export async function captureStage5Backup(db:BackupDb,actorId:string,generation:string){

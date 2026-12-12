@@ -203,7 +203,7 @@
     },
     {
       "path": "scripts/preview/integrated-profile.cjs",
-      "sha256": "bbb48f39f9f473e90d0144f04a8d934d133cdacf1fa319af04c19e570bd15340"
+      "sha256": "7de124353b7571f51c891c86e8d112b6a99be014a1acb4978be3858308de3b36"
     },
     {
       "path": "scripts/preview/mail-qa-fixture.sql",
@@ -3223,7 +3223,7 @@
     },
     {
       "path": "src/app/api/internal/document-originals/backup/route.ts",
-      "sha256": "b2feb9a88ef9df746ad1a0850916c39f8d21462945bbc7a23da373c6cc6a6ef1"
+      "sha256": "1c34ca33c81c33fe162693a742e22ca7ef029e0c73ad42f4ba4b955a61b91882"
     },
     {
       "path": "supabase/proposals/service-document-backup-cursor-v1-preview.sql",
@@ -3243,7 +3243,7 @@
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-server.ts",
-      "sha256": "2ee72aeaba7409ab90cba2d1db094c7041871ec418915a0ccc82c093796ffbf2"
+      "sha256": "4bd289491249265269babeb02e23bae881bdfb7332b1d1b4e3de73619615a5c9"
     },
     {
       "path": "workers/service-health/index.ts",

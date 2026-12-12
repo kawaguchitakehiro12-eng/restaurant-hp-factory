@@ -53,6 +53,10 @@ function verifyIntegratedProfile(env){
  const monitorReport=env.SALES_LEDGER_MONITOR_REPORT_ENABLED==='true';
  const documentBackup=env.SALES_DOCUMENT_BACKUP_ENABLED==='true';
  const backupJobs=env.SALES_DOCUMENT_BACKUP_JOBS_ENABLED==='true';
+ const dedicatedQaBackup=env.VERCEL_PROJECT_ID==='prj_0gYnSB9xPMExdtPuthfykVE95GF3'&&
+  env.SALES_STAGE5_BACKUP_ENABLED==='true'&&backupJobs&&
+  /^https:\/\/sakupage-media-editor-qa\.[a-z0-9-]+\.workers\.dev$/.test(env.NEXT_PUBLIC_MEDIA_ORIGIN??'')&&
+  (env.MEDIA_EDITOR_CONTROL_SECRET??'').length>=32;
  const hexKey=(value)=>/^[a-f0-9]{64}$/.test(value??'');
  if((env.SALES_STAGE5_BACKUP_ENABLED==='true'&&(!documentBackup||!env.SALES_STAGE5_BACKUP_READER_URL?.trim()))||
   (monitor&&(!hexKey(env.SALES_LEDGER_MONITOR_KEY)||
@@ -60,7 +64,7 @@ function verifyIntegratedProfile(env){
   Number(env.SALES_LEDGER_MONITOR_MAX_AGE_MINUTES)>10080))||
   (monitorReport&&(!monitor||!hexKey(env.SALES_LEDGER_MONITOR_REPORT_KEY)||
    env.SALES_LEDGER_MONITOR_KEY===env.SALES_LEDGER_MONITOR_REPORT_KEY))||
-  (documentBackup&&(!stripe||env.SALES_DOCUMENT_ORIGINALS_ENABLED!=='true'||
+  (documentBackup&&((!stripe&&!dedicatedQaBackup)||env.SALES_DOCUMENT_ORIGINALS_ENABLED!=='true'||
    env.SALES_DOCUMENT_ORIGINALS_BRANCH!==branch||
    (env.SALES_DOCUMENT_ORIGINALS_CONTROL_SECRET??'').length<32||
    (env.SALES_DOCUMENT_BACKUP_CONTROL_SECRET??'').length<32||

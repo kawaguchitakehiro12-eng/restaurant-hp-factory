@@ -9,7 +9,8 @@ const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cach
 
 export async function POST(request:Request){
  const site=process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'?'synthetic-stripe-notice-qa-20261207':undefined;
- if(!documentArchivePreviewEnabled(site??'synthetic-backup')||
+ const stage5=Boolean(site)&&stage5BackupEnabled();
+ if((!stage5&&!documentArchivePreviewEnabled(site??'synthetic-backup'))||
   process.env.SALES_DOCUMENT_BACKUP_ENABLED!=='true'||process.env.SALES_DOCUMENT_BACKUP_JOBS_ENABLED!=='true'){
   return reply({state:'disabled'},503);
  }
@@ -45,7 +46,7 @@ export async function POST(request:Request){
   const originalSecret=process.env.SALES_DOCUMENT_ORIGINALS_CONTROL_SECRET??'';
   const backupSecret=process.env.SALES_DOCUMENT_BACKUP_CONTROL_SECRET??'';
   if(!supportUuid(owner)||originalSecret===backupSecret)return reply({state:'disabled'},503);
-  if(site&&stage5BackupEnabled()){
+  if(stage5){
    if(!scheduled)return reply({state:'invalid'},400);
    const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
    const result=await captureStage5Backup(createAdminDbClient(),owner,'qa-daily-'+day);
