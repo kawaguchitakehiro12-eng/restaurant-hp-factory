@@ -15,7 +15,19 @@ export async function POST(request:Request,{params}:{params:Promise<{siteId:stri
   !/^synthetic-[a-zA-Z0-9_-]{1,90}$/.test(siteId))return reply({state:'disabled'},503);
  try{
   checkOperatorMutation(request);
-  if(request.body)return reply({state:'invalid'},400);
+  const reader=request.body?.getReader();
+  if(reader){
+   try{
+    for(;;){
+     const {done,value}=await reader.read();
+     if(done)break;
+     if(value.byteLength>0){
+      await reader.cancel();
+      return reply({state:'invalid'},400);
+     }
+    }
+   }finally{reader.releaseLock();}
+  }
   const {user,db,reauthenticatedAt,sessionId}=await requireFreshLedgerOwner();
   const {data,error}=await db.rpc('sales_domain_read_v1',{p_actor:user.id,p_site:siteId});
   if(error||data?.role!=='owner'||!data.item||!['requested','approved'].includes(data.item.state))return reply({state:'unconfirmed'},409);
