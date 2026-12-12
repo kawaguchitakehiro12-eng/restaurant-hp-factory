@@ -28,10 +28,17 @@ export async function POST(request:Request){
   const parts=/^(\d{1,3}):(\d{1,4}):(\d{13})$/.exec(usage);
   const now=Date.now();
   if(!parts||Number(parts[3])>now||now-Number(parts[3])>15*60_000)return reply('usage-unconfirmed',503);
+  const kind=env.SALES_STAGE5_MAIL_KIND??'contract_confirmed';
+  const warning=kind==='operations_warning';
+  if(kind!=='contract_confirmed'&&!warning)return reply('disabled',503);
+  if(warning&&(env.VERCEL_PROJECT_ID!=='prj_0gYnSB9xPMExdtPuthfykVE95GF3'||
+   from!=='no-reply@mail.saku-page.com'))return reply('disabled',503);
+  const dispatchId=warning?outboxId:requestId;
   const {data,error}=await db.from('sales_mail_outbox').select('kind,payload')
    .eq('id',outboxId).eq('site_id',fixture).maybeSingle();
-  if(error||data?.kind!=='contract_confirmed'||data.payload?.testOnly!==true)return reply('unavailable',409);
-  const repository=createTestMailRepositoryV1(db,{actorId:user.id,outboxId,requestId,quota:{
+  if(error||data?.kind!==kind||data.payload?.testOnly!==true||
+   (warning&&data.payload?.warningCode!=='preview_db_capacity_threshold'))return reply('unavailable',409);
+  const repository=createTestMailRepositoryV1(db,{actorId:user.id,outboxId,requestId:dispatchId,quota:{
    dayLimit:80,monthLimit:2400,externalDay:Number(parts[1]),externalMonth:Number(parts[2]),checkedAt:new Date(now).toISOString(),
   }});
   // The existing ledger binds the synthetic envelope before contacting the provider.
@@ -44,10 +51,11 @@ export async function POST(request:Request){
     if(result.status==='failed')return {state:'rejected',code:'PROVIDER_REJECTED'};
     return {state:'unknown'};
    },
-  },requestId,{
+  },dispatchId,{
    from:auditAddress(from),to:auditAddress(to),
-   subject:'SAKUPAGE 検証用 契約成立通知',
-   text:'架空店舗のテスト契約が成立しました。このメールはPreviewの通知配信試験です。',
+   subject:warning?'SAKUPAGE 検証用 DB容量警告':'SAKUPAGE 検証用 契約成立通知',
+   text:warning?'検証用の値でDB容量が80％に達した場合の通知試験です。実際のDB使用量に対する警告ではありません。':
+    '架空店舗のテスト契約が成立しました。このメールはPreviewの通知配信試験です。',
    testOnly:true,
   });
   return reply(outcome.outcome,outcome.outcome==='unknown'?503:outcome.outcome==='deferred'?429:200);

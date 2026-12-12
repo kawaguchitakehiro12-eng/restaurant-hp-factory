@@ -46,7 +46,7 @@ export async function MailReservationMonitor(){
    </dl>
    {near&&<p role="alert">待機中のテスト通知を含めると、日次{dailyWarning}件または月次{monthlyWarning}件の警告基準に達する見込みです。</p>}
    {process.env.VERCEL_ENV==='preview'&&process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&
-    process.env.SALES_STAGE5_MAIL_ENABLED==='true'&&<Stage5MailTrial/>}
+    process.env.SALES_STAGE5_MAIL_ENABLED==='true'&&<Stage5MailTrial warning={process.env.SALES_STAGE5_MAIL_KIND==='operations_warning'}/>}
    <p>メール事業者の総使用量と請求額は、別途事業者の明細で確認します。</p>
  </section>;
 }

@@ -2,7 +2,7 @@
 
 import {useRef,useState} from 'react';
 
-export function Stage5MailTrial(){
+export function Stage5MailTrial({warning=false}:{warning?:boolean}={}){
  const requestId=useRef<string|null>(null);
  const [busy,setBusy]=useState(false);
  const [status,setStatus]=useState('');
@@ -39,8 +39,8 @@ export function Stage5MailTrial(){
  }
 
  return <div>
-  <p>架空契約の成立通知を、承認済みの試験宛先1件に送信します。</p>
-  <button type="button" disabled={busy||finished} onClick={send}>検証用の契約成立通知を送信</button>
+  <p>{warning?'検証用のDB容量警告を、承認済みの試験宛先1件に送信します。':'架空契約の成立通知を、承認済みの試験宛先1件に送信します。'}</p>
+  <button type="button" disabled={busy||finished} onClick={send}>{warning?'検証用のDB容量警告を送信':'検証用の契約成立通知を送信'}</button>
   {status&&<p role="status">{status}</p>}
  </div>;
 }

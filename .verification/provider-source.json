@@ -1027,7 +1027,7 @@
     },
     {
       "path": "src/components/admin/MailReservationMonitor.tsx",
-      "sha256": "47af57275e9dcde75227d572259ee827716d8c7f0fce08e32a567482147e43c8"
+      "sha256": "5dc5780cbdfe85a62afa2d034ba6bef726cd4e45a0eff09844f6adca60b05d4b"
     },
     {
       "path": "src/components/admin/MenuManager.tsx",
@@ -3271,11 +3271,11 @@
     },
     {
       "path": "src/app/api/admin/stage5-mail/route.ts",
-      "sha256": "a417902627b75293ec26384c753b85fe35d3bff341f10a237a32da12d510d623"
+      "sha256": "11036f8f6aafbe2aaaa9af19cd0ad85cb54177d9f74c097c4f834292b017e6ab"
     },
     {
       "path": "src/components/admin/Stage5MailTrial.tsx",
-      "sha256": "6ac6a043fe96c053c867e8a3f28c434da25b32a8f32f046a85568643fb653b76"
+      "sha256": "50d8ff823837e4718e597d2f660e77aa5b045d9183aa5e8209531094e04f22bd"
     },
     {
       "path": "supabase/proposals/service-guest-support-v1-preview.sql",
