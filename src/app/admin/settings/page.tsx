@@ -1,3 +1,5 @@
+import {Stage5BackupForm} from '@/components/admin/Stage5BackupForm';
+import {stage5BackupEnabled} from '@/lib/service-ledger/stage5-backup-server';
 import {PaymentMaintenanceForm} from '@/components/admin/PaymentMaintenanceForm';
 import {ImageBackupControl} from '@/components/admin/ImageBackupControl';
 import {ImageRetirementControl} from '@/components/admin/ImageRetirementControl';
@@ -35,5 +37,5 @@ export default async function Page(){
   {maintenance.revision!==null&&<PaymentMaintenanceForm key={maintenance.revision} revision={maintenance.revision}
    start={'start' in maintenance&&maintenance.start?jstInput(maintenance.start):''}
    end={'end' in maintenance&&maintenance.end?jstInput(maintenance.end):''}/>}
- </section>{process.env.SALES_IMAGE_RECOVERY_STATUS_ENABLED==='true'&&<ImageRecoveryStatus/>}{process.env.MEDIA_EDITOR_BACKUP_ENABLED==='true'&&isolatedEditingMediaEnabled()&&<ImageBackupControl/>}{process.env.MEDIA_EDITOR_RETIREMENT_ENABLED==='true'&&isolatedEditingMediaEnabled()&&<ImageRetirementControl/>}</section>;
+ </section>{stage5BackupEnabled()&&<Stage5BackupForm/>}{process.env.SALES_IMAGE_RECOVERY_STATUS_ENABLED==='true'&&<ImageRecoveryStatus/>}{process.env.MEDIA_EDITOR_BACKUP_ENABLED==='true'&&isolatedEditingMediaEnabled()&&<ImageBackupControl/>}{process.env.MEDIA_EDITOR_RETIREMENT_ENABLED==='true'&&isolatedEditingMediaEnabled()&&<ImageRetirementControl/>}</section>;
 }

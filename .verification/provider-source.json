@@ -363,7 +363,7 @@
     },
     {
       "path": "src/app/admin/settings/page.tsx",
-      "sha256": "0774a6c4ec2a21b9ba75c4c948a9ebc1af2f887224400e014fe0dd820d88b3d0"
+      "sha256": "b8b80cc826bae3b019c2030dde85ede2c31337d8a66b9a9061b47ca25733cc65"
     },
     {
       "path": "src/app/admin/settings/provider/page.tsx",
@@ -3308,6 +3308,10 @@
     {
       "path": "src/app/api/admin/payment-maintenance/route.ts",
       "sha256": "2e1abee7e0ab7ab8e9e2fa844ad51c47e52816278b8bc59cb75ab4bcf5e9608f"
+    },
+    {
+      "path": "src/components/admin/Stage5BackupForm.tsx",
+      "sha256": "b85d6328323ba54b72ef8e1f9d4bafde5292dd8aa6e08be88463f5e301780141"
     }
   ]
 }
