@@ -13,7 +13,12 @@ export function Stage5BackupForm(){
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
   if(inFlight.current||locked)return;
-  const generation=new FormData(event.currentTarget).get('generation');
+  const generation=String(new FormData(event.currentTarget).get('generation')??'').trim();
+  if(!/^qa-[a-z0-9-]{1,64}$/.test(generation)){
+   setReauth(false);
+   setMessage('世代名は qa- で始め、半角の小文字・数字・ハイフンで入力してください。');
+   return;
+  }
   inFlight.current=true;
   setBusy(true);
   setReauth(false);
@@ -53,7 +58,7 @@ export function Stage5BackupForm(){
   <form onSubmit={submit}>
    <fieldset disabled={busy||locked}>
     <label>バックアップ世代名 <input name="generation" placeholder="qa-stage5-example"
-     pattern="qa-[a-z0-9\-]{1,64}" maxLength={67} required/></label>
+     autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={67} required/></label>
     <button type="submit">{busy?'保存・照合中':'バックアップを保存して照合'}</button>
    </fieldset>
   </form>
