@@ -787,7 +787,7 @@
     },
     {
       "path": "src/app/customer/auth/callback/route.ts",
-      "sha256": "708020c1d9b72d0dac0a4410c14fde37ef76ce02294c8257b7907cef57263bb0"
+      "sha256": "03f4254af5c8ad7ac8ae14f1fef9394055b6f55ac790c7b728d3c1dc648aaeea"
     },
     {
       "path": "src/app/customer/customer.css",

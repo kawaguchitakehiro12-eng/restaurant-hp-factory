@@ -3,7 +3,7 @@ import {createServerSupabaseClient} from "@/lib/supabase/server";
 import {stage5QaDomainOrigin} from '@/lib/stores/domain-connection-preview';
 
 const privateHeaders={"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer"};
-const recoveryToken=/^[a-f0-9]{56,64}$/i;
+const recoveryToken=/^(?:pkce_)?[a-f0-9]{56,64}$/i;
 
 function callbackOrigin(request:Request) {
  const host=request.headers.get("host");
