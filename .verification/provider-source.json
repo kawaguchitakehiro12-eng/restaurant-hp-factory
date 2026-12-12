@@ -203,7 +203,7 @@
     },
     {
       "path": "scripts/preview/integrated-profile.cjs",
-      "sha256": "e688454108ace8ea003b570a821055c5232e126f8ff4765e426e63ff19c27b3c"
+      "sha256": "bbb48f39f9f473e90d0144f04a8d934d133cdacf1fa319af04c19e570bd15340"
     },
     {
       "path": "scripts/preview/mail-qa-fixture.sql",
