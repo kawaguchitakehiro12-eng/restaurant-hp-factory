@@ -45,6 +45,17 @@ export function Stage5BackupForm(){
    throw Error('BACKUP_RESULT_UNCONFIRMED');
   }catch{
    setLocked(true);
+   try{
+    const status=await fetch('/api/admin/service-backup?generation='+encodeURIComponent(generation),{cache:'no-store'});
+    const receipt=await status.json();
+    if(status.ok&&receipt.state==='verified'&&receipt.generation===generation&&
+     /^[a-f0-9]{64}$/.test(receipt.manifestSha256)){
+     setMessage('完了台帳で保存・照合済みを確認しました。マニフェスト SHA-256 '+receipt.manifestSha256);
+     return;
+    }
+   }catch{
+    // The write outcome remains unknown when the read cannot be confirmed.
+   }
    setMessage('保存結果を確認できません。別の世代で再実行せず、運営記録を確認してください。');
   }finally{
    inFlight.current=false;
