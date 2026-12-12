@@ -5,7 +5,7 @@ import {notFound,redirect} from "next/navigation";
 import { StaticStorePage } from "@/components/public/StaticStorePage";
 import { getStoreBySlug } from "@/data/stores";
 import { isPublished } from "@/lib/stores/helpers";
-import {domainConnectionPreviewEnabled,previewComDomain,verifiedDomainRoute} from "@/lib/stores/domain-connection-preview";
+import {domainConnectionPreviewEnabled,previewComDomain,stage5QaDomain,verifiedDomainRoute} from "@/lib/stores/domain-connection-preview";
 import {readPublicSite} from "@/lib/stores/public-contract-gate";
 import {getDemoSiteRepository} from "@/lib/repositories";
 import {PublicStoreView} from "@/components/public/PublicStoreView";
@@ -25,14 +25,15 @@ function isProviderPreview(){
   ["verify/stripe-payments-sandbox-20261202","verify/mail-delivery-20261204","verify/integrated-service-20261206"].includes(process.env.VERCEL_GIT_COMMIT_REF??"");
 }
 const customDomainSite=cache(async ()=>{
- if(!domainConnectionPreviewEnabled())return null;
  const host=(await headers()).get('host');
- if(!previewComDomain(host))return null;
+ if(!host)return null;
+ const stage5Qa=host===stage5QaDomain;
+ if(!stage5Qa&&(!domainConnectionPreviewEnabled()||!previewComDomain(host)))return null;
  const primary=process.env.NEXT_PUBLIC_APP_URL;
- if(primary&&new URL(primary).hostname===host)return null;
+ if(!stage5Qa&&primary&&new URL(primary).hostname===host)return null;
  const binding=await verifiedDomainRoute({domain:host}).catch(()=>null);
  if(!binding)notFound();
- const site=await getDemoSiteRepository().findBySlug(binding.slug);
+ const site=await getDemoSiteRepository().findBySlug(binding.slug,stage5Qa?{preferPublishedVersion:true}:undefined);
  if(!site||site.id!==binding.siteId)notFound();
  const published=await readPublicSite(site);
  if(!published)notFound();

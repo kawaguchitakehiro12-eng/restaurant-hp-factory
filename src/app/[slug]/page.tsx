@@ -7,7 +7,7 @@ import { getDemoSiteRepository } from "@/lib/repositories";
 import { readPublicSite } from "@/lib/stores/public-contract-gate";
 import { resolveDemoStore } from "@/lib/stores/demo-content-resolver";
 import { PublicStoreView } from "@/components/public/PublicStoreView";
-import { domainHostAllowsSite,verifiedDomainRoute } from "@/lib/stores/domain-connection-preview";
+import { domainHostAllowsSite,stage5QaFixtureRedirect,verifiedDomainRoute } from "@/lib/stores/domain-connection-preview";
 import { buildStoreMetaDescription, storeRecordToSeoInput } from "@/lib/stores/store-seo";
 export const dynamic="force-dynamic";
 type Props={params:Promise<{slug:string}>};
@@ -19,7 +19,10 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 }
 export default async function Page({params}:Props){
  const {slug}=await params,site=await visibleSite(slug);
+ const host=(await headers()).get('host');
+ const qaRedirect=stage5QaFixtureRedirect(host,site);
+ if(qaRedirect)redirect(qaRedirect);
  const connection=await verifiedDomainRoute({siteId:site.id}).catch(()=>null);
- if(connection?.slug===site.storeSlug&&(await headers()).get('host')!==connection.domain)redirect('https://'+connection.domain+'/');
+ if(connection?.slug===site.storeSlug&&host!==connection.domain)redirect('https://'+connection.domain+'/');
  return <PublicStoreView isDemo={false} resolution={publicEditingMediaLinks({status:"found" as const,...await visibleResolution(slug)},site.id,site.storeSlug)} canonicalPath={'/'+encodeURIComponent(slug)} />;
 }

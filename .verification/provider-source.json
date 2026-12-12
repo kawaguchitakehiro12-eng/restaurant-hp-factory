@@ -303,7 +303,7 @@
     },
     {
       "path": "src/app/[slug]/page.tsx",
-      "sha256": "853c90b39e8a7be4af80e798f3c50675e609ca2ea7ad23f666e4e977e87fc25e"
+      "sha256": "9f9bfe4f082d56f6e6c57c680cf5dec1a864cb60d93bdf68b241e30e1cb04bce"
     },
     {
       "path": "src/app/admin/admin.css",
@@ -911,7 +911,7 @@
     },
     {
       "path": "src/app/page.tsx",
-      "sha256": "09b5a1a2e4e61e9e64aad121a935916ab48900afab2333c2f3d666472f004fc8"
+      "sha256": "02877524bbaaf579582e331779bb3e242e7e9cba76f0530b0ef7b1a2379770ac"
     },
     {
       "path": "src/app/qa/product-spec/page.tsx",
@@ -2791,7 +2791,7 @@
     },
     {
       "path": "src/lib/stores/domain-connection-preview.ts",
-      "sha256": "85af9ef2f216cf21657a6472e2e3328c3fb1504bdd8560f08ee5bb6c4c99546d"
+      "sha256": "336c309efe25eb3512945f68d4416307ccedc8817077e8f52b6e1064c0710ff8"
     },
     {
       "path": "src/lib/stores/format-menu-price.ts",

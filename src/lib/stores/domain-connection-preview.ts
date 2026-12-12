@@ -1,6 +1,6 @@
 import 'server-only';
 import {createAdminDbClient} from '@/lib/supabase/admin';
-import {ledgerPreviewEnabled} from '@/lib/service-ledger/config';
+import {ledgerPreviewEnabled,stage3RecontractFixtureId} from '@/lib/service-ledger/config';
 
 const syntheticSite=/^synthetic-[a-zA-Z0-9_-]{1,90}$/;
 export const previewComDomain=(value:unknown):value is string=>typeof value==='string'&&
@@ -10,7 +10,25 @@ export function domainConnectionPreviewEnabled(){
   process.env.SALES_DOMAIN_CONNECTION_ENABLED==='true';
 }
 
+export const stage5QaDomain='qa-shop.saku-page.com';
+const stage5QaBinding={siteId:stage3RecontractFixtureId,slug:stage3RecontractFixtureId,domain:stage5QaDomain};
+
+function stage5QaDomainEnabled(){
+ return ledgerPreviewEnabled()&&process.env.SALES_PUBLIC_CONTRACT_GATE_ENABLED==='true'&&
+  process.env.SALES_STAGE5_DOMAIN_QA_ENABLED==='true'&&
+  process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&
+  process.env.VERCEL_PROJECT_PRODUCTION_URL==='sakupage-stage5-qa-kawaguchitakehiro12-8449s-projects.vercel.app';
+}
+
+export function stage5QaFixtureRedirect(host:string|null,site:{id:string;storeSlug:string}){
+ if(!stage5QaDomainEnabled()||site.id!==stage5QaBinding.siteId||site.storeSlug!==stage5QaBinding.slug)return null;
+ if(host===stage5QaDomain)return '/';
+ if(host&&[process.env.VERCEL_URL,process.env.VERCEL_BRANCH_URL].includes(host))return 'https://'+stage5QaDomain+'/';
+ return null;
+}
+
 export async function verifiedDomainRoute(input:{siteId:string}|{domain:string}){
+ if('domain' in input&&input.domain===stage5QaDomain)return stage5QaDomainEnabled()?stage5QaBinding:null;
  if(!domainConnectionPreviewEnabled())return null;
  if('siteId' in input?!syntheticSite.test(input.siteId):!previewComDomain(input.domain))return null;
  const {data,error}=await createAdminDbClient().rpc('sales_public_domain_connection_v1',{
@@ -30,6 +48,9 @@ export function isCustomDomainRoutingHost(host:unknown){
  catch{return true;}
 }
 export async function domainHostAllowsSite(host:string|null,site:{id:string;storeSlug:string}){
+ if(host===stage5QaDomain){
+  return stage5QaDomainEnabled()&&site.id===stage5QaBinding.siteId&&site.storeSlug===stage5QaBinding.slug;
+ }
  if(!isCustomDomainRoutingHost(host))return true;
  const binding=await verifiedDomainRoute({domain:host!}).catch(()=>null);
  return binding?.siteId===site.id&&binding.slug===site.storeSlug;
