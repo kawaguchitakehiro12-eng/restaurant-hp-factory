@@ -3287,7 +3287,7 @@
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-reader.ts",
-      "sha256": "da9aed02ee973d91c27d17abf6024014a0dcb2b2e0ea09e514bd151c9520a29b"
+      "sha256": "bc420397b938cdf11377933dfffb0fdbfbacd5ba71df7eedb2bf2539101e837a"
     },
     {
       "path": "supabase/proposals/service-backup-reader-restore-stage5-preview.sql",
