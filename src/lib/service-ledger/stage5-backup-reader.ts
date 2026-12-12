@@ -3,6 +3,8 @@ import postgres from 'postgres';
 
 const project='mesexqltlpybptifwsox';
 const login='sakupage_stage5_backup_login';
+const qaLogin='sakupage_stage5_qa_backup_login';
+const qaProjectId='prj_0gYnSB9xPMExdtPuthfykVE95GF3';
 // Supabase Root 2021 CA from the dedicated Preview DB SSL settings.
 const supabasePreviewCa = `-----BEGIN CERTIFICATE-----
 MIIDxDCCAqygAwIBAgIUbLxMod62P2ktCiAkxnKJwtE9VPYwDQYJKoZIhvcNAQEL
@@ -30,8 +32,10 @@ o/bKiIz+Fq8=
 
 async function readFixture(connection:string,query:string){
  const url=new URL(connection);
+ const expectedLogin=process.env.VERCEL_PROJECT_ID===qaProjectId&&process.env.VERCEL_ENV==='preview'&&
+  process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'?qaLogin:login;
  if(url.protocol!=='postgresql:'||url.pathname!=='/postgres'||url.search||url.hash||
-  url.username!==login+'.'+project||!url.password||url.port!=='5432'||
+  url.username!==expectedLogin+'.'+project||!url.password||url.port!=='5432'||
   !/^aws-[0-9]+-[a-z0-9-]+\.pooler\.supabase\.com$/.test(url.hostname)){
   throw Error('BACKUP_READER_CONFIGURATION');
  }
