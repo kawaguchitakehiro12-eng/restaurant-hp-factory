@@ -41,7 +41,8 @@ export async function GET(request:Request) {
 <main><h1>パスワードの再設定</h1><form method="post" action="/customer/auth/callback">
 <input type="hidden" name="token_hash" value="${hash}">
 <button type="submit">パスワードの設定に進む</button></form></main></html>`,{
-   headers:{...privateHeaders,"Content-Type":"text/html; charset=utf-8",
+   // Keep the site's origin on the form POST without sending the token in Referer.
+   headers:{...privateHeaders,"Referrer-Policy":"strict-origin","Content-Type":"text/html; charset=utf-8",
     "X-Robots-Tag":"noindex, nofollow","Content-Security-Policy":"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"},
   });
  }
