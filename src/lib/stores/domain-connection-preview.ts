@@ -20,6 +20,10 @@ function stage5QaDomainEnabled(){
   process.env.VERCEL_PROJECT_ID==='prj_0gYnSB9xPMExdtPuthfykVE95GF3';
 }
 
+export function stage5QaDomainOrigin(host:string|null){
+ return host===stage5QaDomain&&stage5QaDomainEnabled()?'https://'+stage5QaDomain:null;
+}
+
 export function stage5QaFixtureRedirect(host:string|null,site:{id:string;storeSlug:string}){
  if(!stage5QaDomainEnabled()||site.id!==stage5QaBinding.siteId||site.storeSlug!==stage5QaBinding.slug)return null;
  if(host===stage5QaDomain)return '/';

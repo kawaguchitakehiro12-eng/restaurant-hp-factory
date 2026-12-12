@@ -1,7 +1,8 @@
 import {NextResponse} from "next/server";
 import {createServerSupabaseClient} from "@/lib/supabase/server";
+import {stage5QaDomainOrigin} from '@/lib/stores/domain-connection-preview';
 export async function GET(request:Request) {
- let base=request.url;
+ let base=stage5QaDomainOrigin(request.headers.get("host"))??request.url;
  try{const configured=new URL(process.env.NEXT_PUBLIC_APP_URL??"");if(["http:","https:"].includes(configured.protocol)&&!configured.username&&!configured.password&&request.headers.get("host")===configured.host)base=configured.origin;}catch{/* Development can omit the canonical URL. */}
  const params=new URL(request.url).searchParams;
  const emailChange=params.get("flow")==="email-change";

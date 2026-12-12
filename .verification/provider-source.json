@@ -787,7 +787,7 @@
     },
     {
       "path": "src/app/customer/auth/callback/route.ts",
-      "sha256": "0f3040e3fecdf1b33c51ecd34e92ef91061897e115cfce4cef8c47b483eeb770"
+      "sha256": "037fe08fa075953bc5b545fda191a3daa6735376a651cf4ae5074fed941657db"
     },
     {
       "path": "src/app/customer/customer.css",
@@ -2791,7 +2791,7 @@
     },
     {
       "path": "src/lib/stores/domain-connection-preview.ts",
-      "sha256": "ac1f4335faeec13e33e03488a508e01ce9a5b0f3b206ec17b38d5a55c2ff6620"
+      "sha256": "32d432cd4b9f3c0e07237bd25341999c09122334ae001a37e9ec361bf2708027"
     },
     {
       "path": "src/lib/stores/format-menu-price.ts",
