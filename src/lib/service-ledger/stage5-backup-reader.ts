@@ -56,3 +56,9 @@ export function readStage5BackupFixture(connection:string){
 export function readStage5RestoreSafety(connection:string){
  return readFixture(connection,'select stage5_backup_reader.restore_safety() as snapshot');
 }
+
+export async function readStage5DatabaseBytes(connection:string):Promise<number>{
+ const bytes=Number(await readFixture(connection,'select pg_catalog.pg_database_size(pg_catalog.current_database()) as snapshot'));
+ if(!Number.isSafeInteger(bytes)||bytes<=0)throw Error('BACKUP_READER_INVALID_SIZE');
+ return bytes;
+}

@@ -5,6 +5,7 @@ import {ledgerPreviewEnabled,schedulerRecoveryEnabled} from '@/lib/service-ledge
 import {ReviewRunForm} from './review-run-form';
 import {requireFreshLedgerOwner} from '@/lib/service-ledger/owner-server';
 import {supportUuid} from '@/lib/service-ledger/support-v1';
+import {readStage5DatabaseBytes} from '@/lib/service-ledger/stage5-backup-reader';
 
 const dateFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'medium',timeStyle:'medium'});
 
@@ -35,6 +36,8 @@ async function BackupStatus(){
  if(!report)return <p role="status">バックアップの保管状況を確認するには、オーナーの二要素再認証と専用台帳への接続が必要です。</p>;
  const {data,plan,capacity}=report;
  const candidates=plan.retainedIds.length;
+ const databaseLimit=500_000_000;
+ const databaseBytes=await readStage5DatabaseBytes(process.env.SALES_STAGE5_BACKUP_READER_URL??'').catch(()=>null);
  return <section>
    <h2>バックアップの保管状況</h2>
    <p>日次7・週次4・月次3の保持対象 {candidates}世代。重複する世代は1件と数えます。</p>
@@ -42,6 +45,9 @@ async function BackupStatus(){
    {data.pendingCount>0&&<p role="alert">検証が完了していないバックアップ {data.pendingCount}世代</p>}
    <p>検証済み世代の暗号化データ {data.verifiedBytes.toLocaleString('ja-JP')} B。R2アカウント全体の使用量はCloudflareで確認してください。</p>
    {data.verifiedBytes>=capacity*0.8&&<p role="alert">検証済み世代の容量が、標準ストレージ無料枠10 GBの80％に達しました。</p>}
+   {databaseBytes===null?<p role="status">検証用DBの容量を取得できませんでした。</p>:
+    <p>検証用DBの容量 {databaseBytes.toLocaleString('ja-JP')} B / 500 MB</p>}
+   {databaseBytes!==null&&databaseBytes>=databaseLimit*0.8&&<p role="alert">検証用DBの容量が無料枠の80％に達しました。</p>}
  </section>;
 }
 const healthLabels:Record<string,string>={
