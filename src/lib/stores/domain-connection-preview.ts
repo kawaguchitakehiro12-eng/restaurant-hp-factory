@@ -17,7 +17,7 @@ function stage5QaDomainEnabled(){
  return ledgerPreviewEnabled()&&process.env.SALES_PUBLIC_CONTRACT_GATE_ENABLED==='true'&&
   process.env.SALES_STAGE5_DOMAIN_QA_ENABLED==='true'&&
   process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&
-  process.env.VERCEL_PROJECT_PRODUCTION_URL==='sakupage-stage5-qa-kawaguchitakehiro12-8449s-projects.vercel.app';
+  process.env.VERCEL_PROJECT_ID==='prj_0gYnSB9xPMExdtPuthfykVE95GF3';
 }
 
 export function stage5QaFixtureRedirect(host:string|null,site:{id:string;storeSlug:string}){

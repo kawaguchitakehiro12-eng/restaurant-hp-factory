@@ -2791,7 +2791,7 @@
     },
     {
       "path": "src/lib/stores/domain-connection-preview.ts",
-      "sha256": "336c309efe25eb3512945f68d4416307ccedc8817077e8f52b6e1064c0710ff8"
+      "sha256": "ac1f4335faeec13e33e03488a508e01ce9a5b0f3b206ec17b38d5a55c2ff6620"
     },
     {
       "path": "src/lib/stores/format-menu-price.ts",
