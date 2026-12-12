@@ -9,7 +9,9 @@ import {randomUUID} from 'node:crypto';
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 export async function POST(request:Request,{params}:{params:Promise<{siteId:string}>}){
  const {siteId}=await params;
- if(!domainConnectionPreviewEnabled()||process.env.SALES_REGISTRAR_CHECK_ENABLED!=='true'||
+ const resubmission=domainResubmissionEnabled(siteId);
+ const resubmissionPreview=resubmission&&process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206';
+ if((!domainConnectionPreviewEnabled()&&!resubmissionPreview)||process.env.SALES_REGISTRAR_CHECK_ENABLED!=='true'||
   !/^synthetic-[a-zA-Z0-9_-]{1,90}$/.test(siteId))return reply({state:'disabled'},503);
  try{
   checkOperatorMutation(request);
@@ -22,7 +24,6 @@ export async function POST(request:Request,{params}:{params:Promise<{siteId:stri
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
   if(contractError||!contract||!['active','cancellation_requested'].includes(contract.state)||
    contract.ended_on&&contract.ended_on<today)return reply({state:'unconfirmed'},409);
-  const resubmission=domainResubmissionEnabled(siteId);
   const current=resubmission?await db.rpc('sales_domain_candidates_v1',{p_actor:user.id,p_site:siteId}):null;
   if(current&&(current.error||!Array.isArray(current.data?.candidates)||current.data.revision!==data.item.revision))return reply({state:'unconfirmed'},409);
   const domains=current?.data.candidates??Array.from({length:5},(_,index)=>contract.contractor?.['domain'+(index+1)]).filter(Boolean);

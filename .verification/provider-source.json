@@ -215,7 +215,7 @@
     },
     {
       "path": "scripts/preview/provider-build.cjs",
-      "sha256": "5a928fa745478f7f81ff8f4d3d0aba64a857a963e565356e45674ecdea1c0a78"
+      "sha256": "eeed7c704fe714d552458c51f78b4a54bcb4e761bf1edab3577d852c177cccca"
     },
     {
       "path": "scripts/preview/provider-connection-proof.cjs",
@@ -659,7 +659,7 @@
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/domain/check/route.ts",
-      "sha256": "14344c516ef9c54a4edd6f859bbf9a1e9da450cf973df6dbbf71ab1e5e380689"
+      "sha256": "2522ea2befbce43c404b9b326e6df21b68ccc8cb9ceb69da0789564b0550acfe"
     },
     {
       "path": "src/app/api/service-ledger/[siteId]/domain/connection/route.ts",
