@@ -16,7 +16,8 @@ export default {async fetch(request:Request,env:Env){
  if(env.MEDIA_EDITOR_PREVIEW_ENABLED!=='true'||!secret||secret.length<32)return stop(503);
  if(backupPath&&(env.MEDIA_EDITOR_BACKUP_ENABLED!=='true'||!env.BACKUPS))return stop(404);
  const readerSecret=env.STAGE5_BACKUP_MEDIA_READER_SECRET;
- const readerRequest=!backupPath&&request.method==='GET'&&readerSecret&&readerSecret.length>=32&&readerSecret!==secret&&
+ const readerRequest=url.pathname.startsWith('/internal/sites/synthetic-hp-customer-qa-20261206/')&&
+  request.method==='GET'&&readerSecret&&readerSecret.length>=32&&readerSecret!==secret&&
   await verifyControl(request,new Uint8Array(),readerSecret);
  return controlWorker(request,env.IMAGES,env.POLICIES,readerRequest?readerSecret:secret,backupPath?env.BACKUPS:undefined,backupPath);
 }};

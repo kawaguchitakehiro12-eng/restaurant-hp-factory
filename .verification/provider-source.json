@@ -3103,7 +3103,7 @@
     },
     {
       "path": "workers/media/qa-editor.ts",
-      "sha256": "ead514230aafea281d2431cde76d0d7ded8f9876021d2e06871f8144e6aa6eb5"
+      "sha256": "b6e66c1c41eaace5338ea2f1d35d228e646f8f6b8d322393ccc29ca9a34fec7f"
     },
     {
       "path": "workers/media/qa-fixture-control.ts",
