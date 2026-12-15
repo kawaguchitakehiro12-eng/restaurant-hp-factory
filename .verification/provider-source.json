@@ -203,7 +203,7 @@
     },
     {
       "path": "scripts/preview/integrated-profile.cjs",
-      "sha256": "7de124353b7571f51c891c86e8d112b6a99be014a1acb4978be3858308de3b36"
+      "sha256": "7be730c83d52c247691bea8a27b6a1389ce4a8b594b2c738db40888738c419e2"
     },
     {
       "path": "scripts/preview/mail-qa-fixture.sql",
@@ -215,7 +215,7 @@
     },
     {
       "path": "scripts/preview/provider-build.cjs",
-      "sha256": "eeed7c704fe714d552458c51f78b4a54bcb4e761bf1edab3577d852c177cccca"
+      "sha256": "8d8e50c2bf885a53e3737efca30646a08a4e3f1ec7be8e9671f32c74678351fd"
     },
     {
       "path": "scripts/preview/provider-connection-proof.cjs",
@@ -3103,7 +3103,7 @@
     },
     {
       "path": "workers/media/qa-editor.ts",
-      "sha256": "4d48830ad7569c1df1895bcd8fe84cdd3547a8e432c990371e4b9046dc4602b9"
+      "sha256": "ead514230aafea281d2431cde76d0d7ded8f9876021d2e06871f8144e6aa6eb5"
     },
     {
       "path": "workers/media/qa-fixture-control.ts",
@@ -3155,7 +3155,7 @@
     },
     {
       "path": "workers/documents/index.ts",
-      "sha256": "f5d8742cca176f30ce3a6dca3861a58c177d696bc69a797fc8cf1f8438a3f462"
+      "sha256": "8baee4b4894cfb15a0872bda55e933c731694e730332655b381e6ff7fd3fb4eb"
     },
     {
       "path": "workers/documents/wrangler.example.jsonc",
@@ -3223,7 +3223,7 @@
     },
     {
       "path": "src/app/api/internal/document-originals/backup/route.ts",
-      "sha256": "1c34ca33c81c33fe162693a742e22ca7ef029e0c73ad42f4ba4b955a61b91882"
+      "sha256": "6495b92a6147567a24aebd9f28485369511e52dc311bfe9531ce522eb89a13bd"
     },
     {
       "path": "supabase/proposals/service-document-backup-cursor-v1-preview.sql",
@@ -3243,11 +3243,11 @@
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-server.ts",
-      "sha256": "4bd289491249265269babeb02e23bae881bdfb7332b1d1b4e3de73619615a5c9"
+      "sha256": "7e1a5a46979bc392f110e9b49505a24462d925cd7e2b79a35b8341d76386a60a"
     },
     {
       "path": "workers/service-health/index.ts",
-      "sha256": "0d26414818f816b99b4d99ad3199dcd5af67ee23cbf288ca62539edb866e2d2d"
+      "sha256": "b7b7fdfc92b476dfffd16be9a1cb93b6f2f92c2ff207a92daffce7919a25b867"
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-manifest.ts",
@@ -3259,7 +3259,7 @@
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-restore-local.ts",
-      "sha256": "7f194128f5abd9a4b132ed6e2178b9da5661197b5c9a9cd11e9b6563f2a00a31"
+      "sha256": "fad2cb8a822c37fa65a10872e3e861f55d7019ed1c1366671fea99d4c7c8d863"
     },
     {
       "path": "supabase/proposals/service-backup-receipts-stage5-preview.sql",

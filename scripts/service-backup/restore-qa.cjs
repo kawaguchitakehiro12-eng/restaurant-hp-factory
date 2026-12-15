@@ -9,8 +9,10 @@ async function main(){
   process.exitCode=2;
   return;
  }
+ const daily=/^qa-daily-v2-20\d{2}-\d{2}-\d{2}$/.test(generation);
  const required=['SALES_STAGE5_BACKUP_READER_URL','SALES_DOCUMENT_ORIGINALS_ORIGIN',
-  'SALES_DOCUMENT_BACKUP_CONTROL_SECRET','SALES_DOCUMENT_BACKUP_ENCRYPTION_KEY'];
+  ...(daily?['SALES_STAGE5_DAILY_STORAGE_SECRET','SALES_STAGE5_DAILY_ENCRYPTION_KEY']:
+   ['SALES_DOCUMENT_BACKUP_CONTROL_SECRET','SALES_DOCUMENT_BACKUP_ENCRYPTION_KEY'])];
  if(required.some(key=>!process.env[key])){
   console.error('Restore stopped: required QA connection settings are missing.');
   process.exitCode=2;

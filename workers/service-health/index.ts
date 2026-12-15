@@ -5,6 +5,7 @@ type Env={
  SERVICE_HEALTH_RUN_DOCUMENT_ARCHIVE?:string;
  SALES_DOCUMENT_ARCHIVE_JOBS_KEY?:string;
  SERVICE_HEALTH_RUN_DOCUMENT_BACKUP?:string;
+ SERVICE_HEALTH_DOCUMENT_BACKUP_ORIGIN?:string;
  SALES_DOCUMENT_BACKUP_JOBS_KEY?:string;
  SERVICE_LEDGER_SCHEDULER_KEY?:string;
  SALES_LEDGER_MONITOR_REPORT_KEY?:string;
@@ -12,6 +13,11 @@ type Env={
  SALES_LEDGER_MONITOR_KEY?:string;
  VERCEL_PREVIEW_MONITOR_TOKEN?:string;
 };
+
+function isAllowedPreviewOrigin(origin:string){
+ return origin==='https://sakupage-stage5-e4apgddgt-kawaguchitakehiro12-8449s-projects.vercel.app'||
+  /^https:\/\/restaurant-hp-factory-[a-z0-9]{7,12}\.vercel\.app$/.test(origin);
+}
 
 async function signature(key:string,time:string,scope="SAKUPAGE_LEDGER_HEALTH_V1",body=""){
  const bytes=Uint8Array.from(key.match(/../g)??[],piece=>Number.parseInt(piece,16));
@@ -23,7 +29,7 @@ async function signature(key:string,time:string,scope="SAKUPAGE_LEDGER_HEALTH_V1
 export async function checkServiceHealth(env:Env,send:typeof fetch=fetch){
  if(env.SERVICE_HEALTH_ENABLED!=='true')return 'disabled';
  const origin=env.SERVICE_HEALTH_PREVIEW_ORIGIN??'',key=env.SALES_LEDGER_MONITOR_KEY??'';
- if(!/^https:\/\/restaurant-hp-factory-[a-z0-9]{7,12}\.vercel\.app$/.test(origin)||
+ if(!isAllowedPreviewOrigin(origin)||
   !/^[a-f0-9]{64}$/.test(key)||!env.VERCEL_PREVIEW_MONITOR_TOKEN)return 'unconfigured';
  try{
   const time=String(Date.now());
@@ -44,7 +50,7 @@ export async function checkServiceHealth(env:Env,send:typeof fetch=fetch){
 export async function checkRepresentativeHp(env:Env,send:typeof fetch=fetch){
  if(env.SERVICE_HEALTH_CHECK_REPRESENTATIVE_HP!=='true')return 'disabled';
  const origin=env.SERVICE_HEALTH_PREVIEW_ORIGIN??'';
- if(!/^https:\/\/restaurant-hp-factory-[a-z0-9]{7,12}\.vercel\.app$/.test(origin)||
+ if(!isAllowedPreviewOrigin(origin)||
   !env.VERCEL_PREVIEW_MONITOR_TOKEN)return 'unconfigured';
  try{
   const response=await send(origin+'/synthetic-stage3-recontract-qa-20261210',{
@@ -57,7 +63,7 @@ export async function checkRepresentativeHp(env:Env,send:typeof fetch=fetch){
 }
 export async function reportServiceHealth(env:Env,state:string,send:typeof fetch=fetch){
  const origin=env.SERVICE_HEALTH_PREVIEW_ORIGIN??'',key=env.SALES_LEDGER_MONITOR_REPORT_KEY??'';
- if(env.SERVICE_HEALTH_ENABLED!=='true'||!/^https:\/\/restaurant-hp-factory-[a-z0-9]{7,12}\.vercel\.app$/.test(origin)||
+ if(env.SERVICE_HEALTH_ENABLED!=='true'||!isAllowedPreviewOrigin(origin)||
   !/^[a-f0-9]{64}$/.test(key)||key===env.SALES_LEDGER_MONITOR_KEY||!env.VERCEL_PREVIEW_MONITOR_TOKEN||
   !['healthy','missing','stale','unresolved','unavailable'].includes(state))return false;
  try{
@@ -75,7 +81,7 @@ export async function reportServiceHealth(env:Env,state:string,send:typeof fetch
 export async function runLedgerTick(env:Env,scheduledTime:number,send:typeof fetch=fetch){
  if(env.SERVICE_HEALTH_RUN_LEDGER!=='true')return 'disabled';
  const origin=env.SERVICE_HEALTH_PREVIEW_ORIGIN??'',key=env.SERVICE_LEDGER_SCHEDULER_KEY??'';
- if(!/^https:\/\/restaurant-hp-factory-[a-z0-9]{7,12}\.vercel\.app$/.test(origin)||
+ if(!isAllowedPreviewOrigin(origin)||
   !/^[a-f0-9]{64}$/.test(key)||key===env.SALES_LEDGER_MONITOR_KEY||key===env.SALES_LEDGER_MONITOR_REPORT_KEY||
   !env.VERCEL_PREVIEW_MONITOR_TOKEN||!Number.isSafeInteger(scheduledTime)||scheduledTime<=0)return 'unconfigured';
  try{
@@ -99,7 +105,7 @@ export async function runLedgerTick(env:Env,scheduledTime:number,send:typeof fet
 export async function runDocumentArchiveTick(env:Env,send:typeof fetch=fetch){
  if(env.SERVICE_HEALTH_RUN_DOCUMENT_ARCHIVE!=='true')return 'disabled';
  const origin=env.SERVICE_HEALTH_PREVIEW_ORIGIN??'',key=env.SALES_DOCUMENT_ARCHIVE_JOBS_KEY??'';
- if(!/^https:\/\/restaurant-hp-factory-[a-z0-9]{7,12}\.vercel\.app$/.test(origin)||
+ if(!isAllowedPreviewOrigin(origin)||
   !/^[a-f0-9]{64}$/.test(key)||!env.VERCEL_PREVIEW_MONITOR_TOKEN||
   [env.SERVICE_LEDGER_SCHEDULER_KEY,env.SALES_LEDGER_MONITOR_KEY,env.SALES_LEDGER_MONITOR_REPORT_KEY].includes(key))return 'unconfigured';
  try{
@@ -123,8 +129,11 @@ export async function runDocumentArchiveTick(env:Env,send:typeof fetch=fetch){
 
 export async function runDocumentBackupTick(env:Env,send:typeof fetch=fetch){
  if(env.SERVICE_HEALTH_RUN_DOCUMENT_BACKUP!=='true')return 'disabled';
- const origin=env.SERVICE_HEALTH_PREVIEW_ORIGIN??'',key=env.SALES_DOCUMENT_BACKUP_JOBS_KEY??'';
- if(!/^https:\/\/restaurant-hp-factory-[a-z0-9]{7,12}\.vercel\.app$/.test(origin)||
+ const origin=env.SERVICE_HEALTH_DOCUMENT_BACKUP_ORIGIN??env.SERVICE_HEALTH_PREVIEW_ORIGIN??'';
+ const key=env.SALES_DOCUMENT_BACKUP_JOBS_KEY??'';
+ const allowedOrigin=env.SERVICE_HEALTH_DOCUMENT_BACKUP_ORIGIN
+  ?origin==='https://qa-shop.saku-page.com':isAllowedPreviewOrigin(origin);
+ if(!allowedOrigin||
   !/^[a-f0-9]{64}$/.test(key)||!env.VERCEL_PREVIEW_MONITOR_TOKEN||
   [env.SALES_DOCUMENT_ARCHIVE_JOBS_KEY,env.SERVICE_LEDGER_SCHEDULER_KEY,env.SALES_LEDGER_MONITOR_KEY,env.SALES_LEDGER_MONITOR_REPORT_KEY].includes(key))return 'unconfigured';
  try{
@@ -139,7 +148,7 @@ export async function runDocumentBackupTick(env:Env,send:typeof fetch=fetch){
   const d=await response.json() as {testOnly?:boolean;verifiedCount?:number;nextAfter?:string|null;generation?:string;manifestSha256?:string}|null;
   if(d?.testOnly!==true||typeof d.verifiedCount!=='number'||!Number.isInteger(d.verifiedCount))return 'unconfirmed';
   if(d.generation!==undefined){
-   return /^qa-daily-20\d{2}-\d{2}-\d{2}$/.test(d.generation)&&
+   return /^qa-daily-v2-20\d{2}-\d{2}-\d{2}$/.test(d.generation)&&
     /^[0-9a-f]{64}$/.test(d.manifestSha256??'')&&d.nextAfter===null&&d.verifiedCount>=1&&d.verifiedCount<=100
     ?'scan-completed':'unconfirmed';
   }
@@ -149,17 +158,20 @@ export async function runDocumentBackupTick(env:Env,send:typeof fetch=fetch){
 }
 
 export default {
- async scheduled(event:{scheduledTime:number},env:Env){
+ async scheduled(event:{scheduledTime:number;cron?:string},env:Env){
+  if(event.cron==='7 16 * * *'){
+   const backup=await runDocumentBackupTick(env);
+   if(backup!=='disabled')console.info('service-document-preview-backup',backup);
+   if(backup==='unconfirmed'||backup==='unconfigured')await reportServiceHealth(env,'unavailable');
+   return;
+  }
   const run=await runLedgerTick(env,event.scheduledTime);
   if(run!=='disabled')console.info('service-ledger-preview-run',run);
   const archive=await runDocumentArchiveTick(env);
   if(archive!=='disabled')console.info('service-document-preview-archive',archive);
-  const backup=await runDocumentBackupTick(env);
-  if(backup!=='disabled')console.info('service-document-preview-backup',backup);
   const [ledgerHealth,hp]=await Promise.all([checkServiceHealth(env),checkRepresentativeHp(env)]);
   if(hp!=='disabled')console.info('service-representative-hp-preview-health',hp);
-  const documentJobsNeedAttention=archive==='unconfirmed'||archive==='unconfigured'||archive==='review'||
-   backup==='unconfirmed'||backup==='unconfigured';
+  const documentJobsNeedAttention=archive==='unconfirmed'||archive==='unconfigured'||archive==='review';
   const ledgerRunNeedsAttention=run==='unconfirmed'||run==='unconfigured';
   const status=ledgerHealth==='unconfigured'||hp==='unavailable'||hp==='unconfigured'||
    (ledgerHealth==='healthy'&&(ledgerRunNeedsAttention||documentJobsNeedAttention))?'unavailable':ledgerHealth;

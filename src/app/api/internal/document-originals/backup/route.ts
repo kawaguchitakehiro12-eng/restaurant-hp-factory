@@ -45,11 +45,11 @@ export async function POST(request:Request){
   const origin=process.env.SALES_DOCUMENT_ORIGINALS_ORIGIN??'';
   const originalSecret=process.env.SALES_DOCUMENT_ORIGINALS_CONTROL_SECRET??'';
   const backupSecret=process.env.SALES_DOCUMENT_BACKUP_CONTROL_SECRET??'';
-  if(!supportUuid(owner)||originalSecret===backupSecret)return reply({state:'disabled'},503);
+  if(!supportUuid(owner)||(!stage5&&originalSecret===backupSecret))return reply({state:'disabled'},503);
   if(stage5){
    if(!scheduled)return reply({state:'invalid'},400);
    const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
-   const result=await captureStage5Backup(createAdminDbClient(),owner,'qa-daily-'+day);
+   const result=await captureStage5Backup(createAdminDbClient(),owner,'qa-daily-v2-'+day);
    return reply({...result,nextAfter:null,testOnly:true});
   }
   const originals=new HttpDocumentObjectsV1(origin,originalSecret);

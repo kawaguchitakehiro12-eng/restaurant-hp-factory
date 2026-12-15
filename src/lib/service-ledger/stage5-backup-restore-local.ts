@@ -47,9 +47,10 @@ export async function restoreStage5HostedCopyLocally(generation:string,manifestS
   !/^https:\/\/sakupage-documents-stage3-qa\.[a-z0-9-]+\.workers\.dev$/.test(origin)){
   throw Error('BACKUP_RESTORE_SCOPE');
  }
+ const daily=/^qa-daily-v2-20\d{2}-\d{2}-\d{2}$/.test(generation);
  const backup=encryptedDocumentBackupV1(
-  new HttpStage5BackupObjects(origin,process.env.SALES_DOCUMENT_BACKUP_CONTROL_SECRET??''),
-  process.env.SALES_DOCUMENT_BACKUP_ENCRYPTION_KEY??'',
+  new HttpStage5BackupObjects(origin,process.env[daily?'SALES_STAGE5_DAILY_STORAGE_SECRET':'SALES_DOCUMENT_BACKUP_CONTROL_SECRET']??''),
+  process.env[daily?'SALES_STAGE5_DAILY_ENCRYPTION_KEY':'SALES_DOCUMENT_BACKUP_ENCRYPTION_KEY']??'',
  );
  const bytes=await backup.get('generations/'+generation+'/manifest.json');
  if(!bytes||createHash('sha256').update(bytes).digest('hex')!==manifestSha256)throw Error('BACKUP_RESTORE_MANIFEST');

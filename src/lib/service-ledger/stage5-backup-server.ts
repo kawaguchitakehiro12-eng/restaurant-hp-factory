@@ -23,15 +23,17 @@ export function stage5BackupEnabled(){
 
 export async function captureStage5Backup(db:BackupDb,actorId:string,generation:string){
  if(!stage5BackupEnabled())throw Error('BACKUP_SCOPE');
+  const daily=/^qa-daily-v2-20\d{2}-\d{2}-\d{2}$/.test(generation);
   const documentsOrigin=process.env.SALES_DOCUMENT_ORIGINALS_ORIGIN??'';
-  const originalKey=process.env.SALES_DOCUMENT_ORIGINALS_CONTROL_SECRET??'';
-  const backupKey=process.env.SALES_DOCUMENT_BACKUP_CONTROL_SECRET??'';
+  const originalKey=process.env[daily?'SALES_STAGE5_DAILY_DOCUMENT_READER_SECRET':'SALES_DOCUMENT_ORIGINALS_CONTROL_SECRET']??'';
+  const backupKey=process.env[daily?'SALES_STAGE5_DAILY_STORAGE_SECRET':'SALES_DOCUMENT_BACKUP_CONTROL_SECRET']??'';
   if(!/^https:\/\/sakupage-documents-stage3-qa\.[a-z0-9-]+\.workers\.dev$/.test(documentsOrigin)||originalKey===backupKey)throw Error('BACKUP_SCOPE');
   const mediaOrigin=process.env.NEXT_PUBLIC_MEDIA_ORIGIN??'';
   if(!/^https:\/\/sakupage-media-editor-qa\.[a-z0-9-]+\.workers\.dev$/.test(mediaOrigin))throw Error('BACKUP_SCOPE');
   const documents=new HttpDocumentObjectsV1(documentsOrigin,originalKey);
-  const images=new HttpObjects(mediaOrigin,process.env.MEDIA_EDITOR_CONTROL_SECRET??'');
-  const backup=encryptedDocumentBackupV1(new HttpStage5BackupObjects(documentsOrigin,backupKey),process.env.SALES_DOCUMENT_BACKUP_ENCRYPTION_KEY??'');
+  const images=new HttpObjects(mediaOrigin,process.env[daily?'SALES_STAGE5_DAILY_MEDIA_READER_SECRET':'MEDIA_EDITOR_CONTROL_SECRET']??'');
+  const encryptionKey=process.env[daily?'SALES_STAGE5_DAILY_ENCRYPTION_KEY':'SALES_DOCUMENT_BACKUP_ENCRYPTION_KEY']??'';
+  const backup=encryptedDocumentBackupV1(new HttpStage5BackupObjects(documentsOrigin,backupKey),encryptionKey);
   const captureArgs={p_actor:actorId,p_generation:generation};
   const previous=await db.rpc('sales_stage5_backup_capture_readonly_v1',captureArgs);
   if(previous.error)throw Error('BACKUP_CAPTURE');
