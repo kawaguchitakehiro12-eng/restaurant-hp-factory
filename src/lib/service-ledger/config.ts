@@ -9,10 +9,18 @@ export function domainResubmissionEnabled(site:string,env:NodeJS.ProcessEnv=proc
  return ledgerPreviewEnabled(env)&&env.SALES_DOMAIN_RESUBMISSION_ENABLED==='true'&&/^synthetic-[a-zA-Z0-9_-]{1,90}$/.test(site);
 }
 export const stage3RecontractFixtureId='synthetic-stage3-recontract-qa-20261210';
+export const stage6ScenarioSite='synthetic-stripe-stage6-qa-20261215';
+export function isStage6ScenarioSite(site:unknown,env:NodeJS.ProcessEnv=process.env){
+ return site===stage6ScenarioSite&&ledgerPreviewEnabled(env)&&
+  env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&
+  env.VERCEL_PROJECT_ID==='prj_KPJVwrOmk46IkaSnx3BbqK0cWOFl'&&
+  env.SAKUPAGE_INTEGRATED_STAGE==='editor-media-stripe'&&
+  env.STRIPE_SANDBOX_INTEGRATED_ENABLED==='true'&&env.SALES_STAGE6_SCENARIO_ENABLED==='true';
+}
 function isIntegratedContractPublicationFixture(site:string,env:NodeJS.ProcessEnv){
  return env.VERCEL_GIT_COMMIT_REF==="verify/integrated-service-20261206"&&
   env.SAKUPAGE_INTEGRATED_STAGE==="editor-media-stripe"&&env.STRIPE_SANDBOX_INTEGRATED_ENABLED==="true"&&
-  (site==="synthetic-stripe-notice-qa-20261207"||site===stage3RecontractFixtureId);
+  (site==="synthetic-stripe-notice-qa-20261207"||site===stage3RecontractFixtureId||isStage6ScenarioSite(site,env));
 }
 export function customerPublicationPreviewEnabled(site:string,env:NodeJS.ProcessEnv=process.env){
  if(env.VERCEL_GIT_COMMIT_REF==="verify/integrated-service-20261206"&&site!=="synthetic-hp-customer-qa-20261206"&&
@@ -33,7 +41,7 @@ export function arrearsOperationsPreviewEnabled(site?:string,env:NodeJS.ProcessE
 export function collectionPreviewEnabled(site:string,env:NodeJS.ProcessEnv=process.env){
  return arrearsOperationsPreviewEnabled(undefined,env)||(
   ledgerPreviewEnabled(env)&&env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&
-  env.STRIPE_SANDBOX_STAGE4_ENABLED==='true'&&site==='synthetic-stripe-notice-qa-20261207');
+  env.STRIPE_SANDBOX_STAGE4_ENABLED==='true'&&(site==='synthetic-stripe-notice-qa-20261207'||isStage6ScenarioSite(site,env)));
 }
 export function operatorDirectoryPreviewEnabled(env:NodeJS.ProcessEnv=process.env){
  return ledgerPreviewEnabled(env)&&env.SALES_ADMIN_DIRECTORY_ENABLED==='true';

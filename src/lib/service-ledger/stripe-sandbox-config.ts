@@ -1,5 +1,5 @@
 import 'server-only';
-import {applicationPreconsentEnabled,ledgerPreviewEnabled} from './config';
+import {applicationPreconsentEnabled,isStage6ScenarioSite,ledgerPreviewEnabled} from './config';
 
 export const STRIPE_SANDBOX_PREVIEW_BRANCH='verify/stripe-payments-sandbox-20261202';
 export const isStripeTestServerKey=(key:string)=>/^(?:sk|rk)_test_[A-Za-z0-9]+$/.test(key);
@@ -7,7 +7,7 @@ export const isStripeSandboxFixture=(siteId:unknown)=>typeof siteId==='string'&&
 
 export function isStripeApplicationFixture(siteId:unknown,env:NodeJS.ProcessEnv=process.env){
  return env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'
-  ?siteId===integratedStage4StripeSite
+  ?siteId===integratedStage4StripeSite||isStage6ScenarioSite(siteId,env)
   :isStripeSandboxFixture(siteId);
 }
 

@@ -203,7 +203,7 @@
     },
     {
       "path": "scripts/preview/integrated-profile.cjs",
-      "sha256": "7be730c83d52c247691bea8a27b6a1389ce4a8b594b2c738db40888738c419e2"
+      "sha256": "13a41f787832da7871e8d41f46e754ae4311e523105f6926b9f009382f7cfb39"
     },
     {
       "path": "scripts/preview/mail-qa-fixture.sql",
@@ -571,7 +571,7 @@
     },
     {
       "path": "src/app/api/demo-sites/route.ts",
-      "sha256": "d60aee31d1543758349aa58b368c6540fbea8a570cbdfb32a38ca670ac944be3"
+      "sha256": "63949a9ffdeb040f04cea635f2e8c2cc4bdc16f93c7e5f3ed919ace751194b8c"
     },
     {
       "path": "src/app/api/guest-support/route.ts",
@@ -2547,7 +2547,7 @@
     },
     {
       "path": "src/lib/service-ledger/config.ts",
-      "sha256": "6a0702f264b936d5147de5c7e65d0c003319ce9fed93dfff82eeebb5acce8e0b"
+      "sha256": "82700671e9153ee4419a0308162a70e9f46dc34694e77999514aa723ba642591"
     },
     {
       "path": "src/lib/service-ledger/content-retention-v1.ts",
@@ -2591,7 +2591,7 @@
     },
     {
       "path": "src/lib/service-ledger/http-document-objects-v1.ts",
-      "sha256": "de0a6c69c8de32159a639c6a3fda3d1026016a8c8335141668257129c01c0af6"
+      "sha256": "3218130b0d15e4d499c69a26006447db4bd765eeb035a34943d5f8a21ed7f030"
     },
     {
       "path": "src/lib/service-ledger/invoice-period-v4.ts",
@@ -2711,7 +2711,7 @@
     },
     {
       "path": "src/lib/service-ledger/stripe-sandbox-config.ts",
-      "sha256": "2016036d59bdf90ac73dff1a607af63509f15f4cebb11b8756c04ba32bc04315"
+      "sha256": "a229bf2892cf675307dca4e05d0772777ed4c6a8e2527e448fcd1b748ce9653f"
     },
     {
       "path": "src/lib/service-ledger/stripe-sandbox-events.ts",
@@ -3199,7 +3199,7 @@
     },
     {
       "path": "src/lib/service-ledger/stage4-stripe-reservation.ts",
-      "sha256": "2bab370ba8e28d8409b7b3b7b53b48e77a71792f73067144620144146ca019fe"
+      "sha256": "35417a72f1f146511e9213d7267908ba06be66be63e5ccc97fe3a566d63fcc9a"
     },
     {
       "path": "supabase/proposals/service-stripe-autopay-due-stage4-preview.sql",

@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 import { requireSupabaseAdmin } from "@/lib/api/supabase-route";
 import { requireOperatorApi } from "@/lib/auth/operator";
 import { getDemoSiteRepository } from "@/lib/repositories";
+import { isStage6ScenarioSite,stage6ScenarioSite } from "@/lib/service-ledger/config";
 
 export async function GET(request:Request) {
   const denied = await requireOperatorApi();
@@ -40,7 +41,12 @@ export async function POST(request: Request) {
   if (blocked) return blocked;
 
   try {
-    const site = validateOperatorSite(await readOperatorJson(request));
+    const input = validateOperatorSite(await readOperatorJson(request));
+    if ((input.id===stage6ScenarioSite||input.storeSlug===stage6ScenarioSite)&&
+      (input.storeSlug!==stage6ScenarioSite||!isStage6ScenarioSite(input.storeSlug))) {
+      return NextResponse.json({error:"予約済みの検証店舗URLです。"},{status:403});
+    }
+    const site = isStage6ScenarioSite(input.storeSlug)?{...input,id:stage6ScenarioSite}:input;
     if(productWriteBlocked(site.content))throw new OperatorInputError("新しいHP仕様の保存はDB互換性承認後に有効化します。");
     if(site.siteContractStatus!=="demo" || site.publishStatus!=="draft" || site.customerId || site.initialPassword) {
       return NextResponse.json({error:"新規デモ以外の作成には専用の契約処理を使用してください。"},{status:400});

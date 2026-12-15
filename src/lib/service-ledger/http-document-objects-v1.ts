@@ -1,12 +1,13 @@
 import 'server-only';
 import {signControl} from '@/lib/media/control-auth';
-import {ledgerPreviewEnabled} from './config';
+import {isStage6ScenarioSite,ledgerPreviewEnabled} from './config';
 import {documentBackupObjectLimit,documentObjectBytes,documentObjectKey,documentObjectLimit,stage5BackupObjectKey} from './document-object-wire';
 import type {PrivateDocumentStoreV1} from './document-archive-v1';
 
 export function documentArchivePreviewEnabled(site:string,env:NodeJS.ProcessEnv=process.env){
  if(env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'&&
-  (env.SAKUPAGE_INTEGRATED_STAGE!=='editor-media-stripe'||site!=='synthetic-stripe-notice-qa-20261207'))return false;
+  (env.SAKUPAGE_INTEGRATED_STAGE!=='editor-media-stripe'||
+   (site!=='synthetic-stripe-notice-qa-20261207'&&!isStage6ScenarioSite(site,env))))return false;
  return ledgerPreviewEnabled(env)&&env.SALES_DOCUMENT_ORIGINALS_ENABLED==='true'&&/^synthetic-[a-zA-Z0-9_-]{1,90}$/.test(site)&&
   /^verify\/[a-z0-9-]+$/.test(env.SALES_DOCUMENT_ORIGINALS_BRANCH??'')&&
   env.VERCEL_GIT_COMMIT_REF===env.SALES_DOCUMENT_ORIGINALS_BRANCH;
