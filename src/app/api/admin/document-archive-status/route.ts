@@ -4,6 +4,7 @@ import {documentArchivePreviewEnabled,HttpDocumentObjectsV1} from '@/lib/service
 import {readOperatorJson,OperatorInputError} from '@/lib/api/operator-input';
 import {runDocumentArchiveJobsV1} from '@/lib/service-ledger/document-archive-jobs-v1';
 import {readOriginalLedgerPdfV1} from '@/lib/service-ledger/original-document-v1';
+import {isStage6ScenarioSite,stage6ScenarioSite} from '@/lib/service-ledger/config';
 
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 export async function GET(){
@@ -18,7 +19,7 @@ export async function GET(){
 
 /** Runs the existing issuance queue once for the stage-three fixture under owner MFA. */
 export async function POST(request:Request){
- const siteId='synthetic-stripe-notice-qa-20261207';
+ const siteId=isStage6ScenarioSite(stage6ScenarioSite)?stage6ScenarioSite:'synthetic-stripe-notice-qa-20261207';
  if(process.env.VERCEL_GIT_COMMIT_REF!=='verify/integrated-service-20261206'||
   process.env.SAKUPAGE_INTEGRATED_STAGE!=='editor-media-stripe'||!documentArchivePreviewEnabled(siteId)){
   return reply({state:'disabled'},503);

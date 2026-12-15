@@ -203,7 +203,7 @@
     },
     {
       "path": "scripts/preview/integrated-profile.cjs",
-      "sha256": "13a41f787832da7871e8d41f46e754ae4311e523105f6926b9f009382f7cfb39"
+      "sha256": "12c1b6913184751de777cab224ff6f7c8467f32220effd1dc4cae16a04060056"
     },
     {
       "path": "scripts/preview/mail-qa-fixture.sql",
@@ -431,7 +431,7 @@
     },
     {
       "path": "src/app/api/admin/document-archive-status/route.ts",
-      "sha256": "588dd35d68758bd7923bc886ad6cb6bdd8ad122577888bef44e71f9b768f0868"
+      "sha256": "adb62a89f9a24b8515ee30fe51c58327e927d71feaa04ce34176b510f8f5a273"
     },
     {
       "path": "src/app/api/admin/document-backup/route.ts",
@@ -3223,7 +3223,7 @@
     },
     {
       "path": "src/app/api/internal/document-originals/backup/route.ts",
-      "sha256": "6495b92a6147567a24aebd9f28485369511e52dc311bfe9531ce522eb89a13bd"
+      "sha256": "0d457cfca267da80d4260d473394dc5e7a526ce4b59a2cf60db65e2b8ba09b66"
     },
     {
       "path": "supabase/proposals/service-document-backup-cursor-v1-preview.sql",

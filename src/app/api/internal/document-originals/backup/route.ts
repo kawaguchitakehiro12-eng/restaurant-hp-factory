@@ -1,4 +1,5 @@
 import {captureStage5Backup,stage5BackupEnabled} from '@/lib/service-ledger/stage5-backup-server';
+import {isStage6ScenarioSite,stage6ScenarioSite} from '@/lib/service-ledger/config';
 import {createAdminDbClient} from '@/lib/supabase/admin';
 import {backupVerifiedDocumentPageV1,encryptedDocumentBackupV1} from '@/lib/service-ledger/document-backup-v1';
 import {documentArchivePreviewEnabled,HttpDocumentBackupObjectsV1,HttpDocumentObjectsV1} from '@/lib/service-ledger/http-document-objects-v1';
@@ -8,6 +9,7 @@ import {supportUuid} from '@/lib/service-ledger/support-v1';
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'private, no-store'}});
 
 export async function POST(request:Request){
+ if(isStage6ScenarioSite(stage6ScenarioSite))return reply({state:'disabled'},503);
  const site=process.env.VERCEL_GIT_COMMIT_REF==='verify/integrated-service-20261206'?'synthetic-stripe-notice-qa-20261207':undefined;
  const stage5=Boolean(site)&&stage5BackupEnabled();
  if((!stage5&&!documentArchivePreviewEnabled(site??'synthetic-backup'))||
