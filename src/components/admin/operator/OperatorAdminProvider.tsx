@@ -237,7 +237,7 @@ export function OperatorAdminProvider({ children }: { children: ReactNode }) {
       const saved=useRemote?await runRemote(()=>createDemoSiteViaApi(demoSite)):demoSite;
       setDemoSites(prev=>[saved,...prev.filter(site=>site.id!==saved.id)]);
       pendingCreate.current=null;
-      return result;
+      return {...result,demoSiteId:saved.id};
     },[useRemote,runRemote]);
 
   const publishSite = useCallback(
