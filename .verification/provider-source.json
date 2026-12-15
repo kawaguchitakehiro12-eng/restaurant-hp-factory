@@ -3247,7 +3247,7 @@
     },
     {
       "path": "workers/service-health/index.ts",
-      "sha256": "b7b7fdfc92b476dfffd16be9a1cb93b6f2f92c2ff207a92daffce7919a25b867"
+      "sha256": "47698c813399799a9da15c0abe2a7c25a79b17a36b190fb0ecf072685c150c3c"
     },
     {
       "path": "src/lib/service-ledger/stage5-backup-manifest.ts",

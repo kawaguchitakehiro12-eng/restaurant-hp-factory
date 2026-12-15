@@ -132,7 +132,8 @@ export async function runDocumentBackupTick(env:Env,send:typeof fetch=fetch){
  const origin=env.SERVICE_HEALTH_DOCUMENT_BACKUP_ORIGIN??env.SERVICE_HEALTH_PREVIEW_ORIGIN??'';
  const key=env.SALES_DOCUMENT_BACKUP_JOBS_KEY??'';
  const allowedOrigin=env.SERVICE_HEALTH_DOCUMENT_BACKUP_ORIGIN
-  ?origin==='https://qa-shop.saku-page.com':isAllowedPreviewOrigin(origin);
+  ?origin==='https://sakupage-stage5-ds4dgrefo-kawaguchitakehiro12-8449s-projects.vercel.app'
+  :isAllowedPreviewOrigin(origin);
  if(!allowedOrigin||
   !/^[a-f0-9]{64}$/.test(key)||!env.VERCEL_PREVIEW_MONITOR_TOKEN||
   [env.SALES_DOCUMENT_ARCHIVE_JOBS_KEY,env.SERVICE_LEDGER_SCHEDULER_KEY,env.SALES_LEDGER_MONITOR_KEY,env.SALES_LEDGER_MONITOR_REPORT_KEY].includes(key))return 'unconfigured';
@@ -142,9 +143,13 @@ export async function runDocumentBackupTick(env:Env,send:typeof fetch=fetch){
    method:'POST',body,headers:{'content-type':'application/json','x-sakupage-time':time,
     'x-sakupage-signature':await signature(key,time,'SAKUPAGE_DOCUMENT_BACKUP_V1',body),
     'x-vercel-protection-bypass':env.VERCEL_PREVIEW_MONITOR_TOKEN},
-   redirect:'error',signal:AbortSignal.timeout(25000),cache:'no-store',
+   redirect:'manual',signal:AbortSignal.timeout(25000),cache:'no-store',
   });
-  if(response.status!==200||!response.headers.get('content-type')?.startsWith('application/json'))return 'unconfirmed';
+  if(response.status!==200||!response.headers.get('content-type')?.startsWith('application/json')){
+   console.warn('service-document-preview-backup-http',response.status);
+   await response.body?.cancel();
+   return 'unconfirmed';
+  }
   const d=await response.json() as {testOnly?:boolean;verifiedCount?:number;nextAfter?:string|null;generation?:string;manifestSha256?:string}|null;
   if(d?.testOnly!==true||typeof d.verifiedCount!=='number'||!Number.isInteger(d.verifiedCount))return 'unconfirmed';
   if(d.generation!==undefined){
@@ -154,7 +159,10 @@ export async function runDocumentBackupTick(env:Env,send:typeof fetch=fetch){
   }
   if(d.nextAfter===null&&d.verifiedCount>=0&&d.verifiedCount<16)return 'scan-completed';
   return d.verifiedCount===16&&typeof d.nextAfter==='string'&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(d.nextAfter)?'page-saved':'unconfirmed';
- }catch{return 'unconfirmed';}
+ }catch(error){
+  console.warn('service-document-preview-backup-network',error instanceof Error?error.name:'unknown');
+  return 'unconfirmed';
+ }
 }
 
 export default {
