@@ -27,8 +27,13 @@ async function verifyProviderConnection(env,fetcher=fetch,clock=Date.now){
   if(env.STRIPE_SANDBOX_INBOX_IMPORT_ENABLED==='true')await verifyInbox(env.STRIPE_INBOX_READ_SECRET,fetcher,clock);
   if(stage==='editor-media'||stage==='editor-media-stripe')await verifyEditorMedia(env,fetcher,clock);
   if(env.SALES_DOCUMENT_ORIGINALS_ENABLED==='true'){
-   if(stage!=='editor-media-stripe'||env.SALES_DOCUMENT_ORIGINALS_BRANCH!==integrated)throw Error('PREVIEW_DOCUMENT_CONFIGURATION');
-   await verifyDocumentOriginals(env,fetcher,clock);
+   if(env.SALES_DOCUMENT_ORIGINALS_BRANCH!==integrated)throw Error('PREVIEW_DOCUMENT_CONFIGURATION');
+   if(env.VERCEL_PROJECT_ID==='prj_0gYnSB9xPMExdtPuthfykVE95GF3'&&env.SALES_STAGE5_BACKUP_ENABLED==='true'){
+    await verifyDailyBackupAccess(env,fetcher,clock);
+   }else{
+    if(stage!=='editor-media-stripe')throw Error('PREVIEW_DOCUMENT_CONFIGURATION');
+    await verifyDocumentOriginals(env,fetcher,clock);
+   }
   }
   return;
  }
@@ -42,6 +47,26 @@ async function verifyProviderConnection(env,fetcher=fetch,clock=Date.now){
   throw Error('PREVIEW_STRIPE_INBOX_CONFIGURATION');
  }
  await verifyInbox(env.STRIPE_INBOX_READ_SECRET,fetcher,clock);
+}
+
+async function verifyDailyBackupAccess(env,fetcher,clock){
+ const documents=env.SALES_DOCUMENT_ORIGINALS_ORIGIN;
+ const media=env.NEXT_PUBLIC_MEDIA_ORIGIN;
+ if(!/^https:\/\/sakupage-documents-stage3-qa\.[a-z0-9-]+\.workers\.dev$/.test(documents??'')||
+  !/^https:\/\/sakupage-media-editor-qa\.[a-z0-9-]+\.workers\.dev$/.test(media??''))throw Error('PREVIEW_DAILY_BACKUP_ORIGIN');
+ const uuid='00000000-0000-4000-8000-000000000000';
+ const site=hash('synthetic-stripe-notice-qa-20261207');
+ const documentSuffix='/'+uuid+'/'+hash('preview-connection-proof')+'.pdf';
+ const daily='/internal/stage5-backup/generations/qa-daily-v2-2099-12-31/manifest.json';
+ const legacy='/internal/stage5-backup/generations/qa-daily-2099-12-31/manifest.json';
+ await Promise.all([
+  verifySignedMissingRead(media,'/internal/sites/synthetic-hp-customer-qa-20261206/'+uuid+'.webp',
+   env.SALES_STAGE5_DAILY_MEDIA_READER_SECRET,fetcher,clock,'PREVIEW_DAILY_MEDIA_PROOF'),
+  verifySignedMissingRead(documents,'/internal/private-documents/'+site+documentSuffix,
+   env.SALES_STAGE5_DAILY_DOCUMENT_READER_SECRET,fetcher,clock,'PREVIEW_DAILY_DOCUMENT_PROOF'),
+  verifySignedMissingRead(documents,daily,env.SALES_STAGE5_DAILY_STORAGE_SECRET,fetcher,clock,'PREVIEW_DAILY_STORAGE_PROOF'),
+  verifySignedMissingRead(documents,legacy,env.SALES_STAGE5_DAILY_STORAGE_SECRET,fetcher,clock,'PREVIEW_DAILY_LEGACY_SCOPE',403),
+ ]);
 }
 
 async function verifyEditorMedia(env,fetcher,clock){
@@ -62,7 +87,7 @@ async function verifyDocumentOriginals(env,fetcher,clock){
  await verifySignedMissingRead(origin,path,secret,fetcher,clock,'PREVIEW_DOCUMENT_PROOF');
 }
 
-async function verifySignedMissingRead(origin,path,secret,fetcher,clock,failure){
+async function verifySignedMissingRead(origin,path,secret,fetcher,clock,failure,expected=404){
  const time=String(clock());
  const signature=createHmac('sha256',secret).update(['GET',path,time,hash('')].join('\n')).digest('hex');
  async function status(headers){
@@ -71,7 +96,7 @@ async function verifySignedMissingRead(origin,path,secret,fetcher,clock,failure)
   return response.status;
  }
  try{
-  if(await status({})!==403||await status({'x-media-time':time,'x-media-signature':signature})!==404){
+  if(await status({})!==403||await status({'x-media-time':time,'x-media-signature':signature})!==expected){
    throw Error(failure);
   }
  }catch{throw Error(failure);}
